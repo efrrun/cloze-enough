@@ -8,4 +8,4 @@
 - No scraping of Google Translate or other services whose terms forbid reuse.
 - After each change, add a dated line to the tracker's Update log tab and update the language's Status.
 - A deck is never marked Ready until a native speaker has reviewed `native_review_sample.csv`.
-- Never commit downloaded data or built decks (see .gitignore).
+- Never commit downloaded data or built decks to main (see .gitignore). The workflow publishes each build to the separate `builds` branch (one force-pushed commit) so Claude can fetch it for review; nothing else writes to that branch.

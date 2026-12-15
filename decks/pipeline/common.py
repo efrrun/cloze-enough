@@ -266,3 +266,63 @@ def credits_block(cfg, sources, audio_people):
     lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor.</p>" + store_h)
     lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor."]
     return "".join(lines_h), "\n".join(lines_t) + "\n"
+
+
+# ------------------------------------------------------------------ meanings
+STOP = set("""a an the of to in on at for by with from as is are be was were it its this that these those or and
+not no used use usually also e.g etc something someone one ones person thing things which who what when where how
+very more most some any can may might will would should could do does did have has had into out up down over about""".split())
+SKIP_SENSE = re.compile(r"(name of the .*letter|the letter |^letter |only used in|romanization of|misspelling|"
+                        r"abbreviation of|initialism of|surname|given name|alternative (form|spelling) of)", re.I)
+
+
+def content_words(text):
+    return [w for w in re.findall(r"[a-z]+", text.lower()) if w not in STOP and len(w) > 2]
+
+
+def english_profile(pairs_for_word):
+    """Counter of content words in the English translations of sentences that contain the word."""
+    c = collections.Counter()
+    for p in pairs_for_word[:60]:
+        c.update(set(content_words(p["en"])))
+    return c
+
+
+def gloss_score(gloss, prof):
+    ws = content_words(gloss)
+    if not ws or not prof:
+        return 0.0
+    return sum(1 for w in ws if prof.get(w) or prof.get(w.rstrip("s")) or prof.get(w + "s")) / len(ws) ** 0.5
+
+
+def shorten(g, limit=45):
+    g = re.sub(r"\s*\([^)]{25,}\)", "", g).strip(" ;,.")
+    if len(g) > limit:
+        for sep in ("; ", ", ", " – ", " - "):
+            i = g.find(sep, 12)
+            if 0 < i <= limit + 10:
+                return g[:i]
+        g = g[:limit].rsplit(" ", 1)[0] + "…"
+    return g
+
+
+def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
+    """gloss_groups: list of lists of glosses (one list per dictionary entry, in dictionary order).
+    Picks the entry whose glosses best match how the word is translated in real sentences, then its best senses.
+    Returns (meaning, index of the chosen entry)."""
+    groups = [[g for g in gl if g and not SKIP_SENSE.search(g)] for gl in gloss_groups]
+    if not any(groups):
+        return "", -1
+    scored = [(max(gloss_score(g, prof) for g in gl), -i, i) for i, gl in enumerate(groups) if gl]
+    idx = max(scored)[2]
+    gl = groups[idx]
+    order = sorted(range(len(gl)), key=lambda i: (-gloss_score(gl[i], prof), i))
+    out = []
+    for i in order:
+        s = shorten(gl[i])
+        if s and s.lower() not in (x.lower() for x in out):
+            out.append(s)
+        if len(out) >= max_senses:
+            break
+    m = "; ".join(out)
+    return (m if len(m) <= max_len else out[0]), idx

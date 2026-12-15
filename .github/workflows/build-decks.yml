@@ -9,7 +9,7 @@ on:
         default: "yue tgl vie"
 
 permissions:
-  contents: read
+  contents: write   # publishes build output to the separate "builds" branch
 
 jobs:
   build:
@@ -24,6 +24,7 @@ jobs:
       CLOZE_DATA: data/cloze_data
       CLOZE_OUT: out
       CLOZE_NO_ZIP: "1"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -69,13 +70,16 @@ jobs:
           path: decks/out_noaudio
           retention-days: 14
 
+      - name: Publish no-audio build to the builds branch
+        run: bash scripts/publish_build.sh out_noaudio "no audio, run ${{ github.run_number }}"
+
       - name: Download audio (time-limited)
         continue-on-error: true
         env:
           CLOZE_STEPS: audio
           CLOZE_WORKERS: "6"
           CLOZE_DELAY: "0.2"
-          CLOZE_AUDIO_MINUTES: "120"
+          CLOZE_AUDIO_MINUTES: "90"   # per source
         run: python -u scripts/fetch_data.py
 
       - name: Save downloaded data (even if a later step fails)
@@ -100,6 +104,10 @@ jobs:
         run: |
           mkdir -p out
           { echo "== data files"; find data/cloze_data -maxdepth 2 -not -path '*/_raw*' | head -200; du -sh data/cloze_data/* 2>/dev/null; } > out/data_summary.txt
+
+      - name: Publish full build to the builds branch
+        if: always()
+        run: bash scripts/publish_build.sh out "with audio, run ${{ github.run_number }}"
 
       - name: Upload decks and reports
         if: always()

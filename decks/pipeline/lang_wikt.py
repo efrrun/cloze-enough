@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, english_profile, best_meaning
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -93,17 +93,28 @@ def build(code):
             lem = t if t in lemmas else form2lemma.get(t)
             if lem in lemmas:
                 cnt[lem] += 1
+    # which translated sentences contain each word (used to pick the right sense and the example)
+    pair_toks = []
+    pairs_by_lemma = collections.defaultdict(list)
+    for p in pairs:
+        toks = tokens(p["text"], multi, vocab)
+        lem_toks = [t if t in lemmas else form2lemma.get(t, t) for t in toks]
+        pair_toks.append((p, toks, lem_toks))
+        for lt in set(lem_toks):
+            if lt in lemmas:
+                pairs_by_lemma[lt].append(p)
     entries, rank_of = [], {}
     for w, c in cnt.most_common():
         if c < int(os.environ.get("MINCOUNT", 3)):
             break
         ents = lemmas[w]
-        main = max(ents, key=lambda e: len(e["_glosses"]))
-        gl = [g for e in sorted(ents, key=lambda e: -len(e["_glosses"])) for g in e["_glosses"]]
-        mean = short_meaning(gl)
+        prof = english_profile(pairs_by_lemma.get(w, []))
+        mean, idx = best_meaning([e["_glosses"] for e in ents], prof)
         if not mean:
             continue
-        ipa = next((s["ipa"] for e in ents for s in e.get("sounds", []) if s.get("ipa")), "")
+        main = ents[idx]
+        ipa = next((s["ipa"] for s in main.get("sounds", []) if s.get("ipa")), "") or \
+              next((s["ipa"] for e in ents for s in e.get("sounds", []) if s.get("ipa")), "")
         rank_of[w] = len(entries) + 1
         entries.append({"word": w, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
@@ -113,9 +124,7 @@ def build(code):
     s_audio = load_tatoeba_audio(code)
     w_audio = load_commons_audio(code)
     by_word = collections.defaultdict(list)
-    for p in pairs:
-        toks = tokens(p["text"], multi, vocab)
-        lem_toks = [t if t in lemmas else form2lemma.get(t, t) for t in toks]
+    for p, toks, lem_toks in pair_toks:
         for t, lt in zip(toks, lem_toks):
             if lt in rank_of:
                 by_word[lt].append((p, lem_toks, t))
