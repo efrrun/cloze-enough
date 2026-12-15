@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
 UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.0 (personal flashcard project; contact via Anki deck page)"}
 # Tatoeba code -> English Wiktionary (kaikki.org) language name; None = no Wiktionary download needed
-KAIKKI_NAMES = {"yue": None, "cmn": None, "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German"}
+KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -274,6 +274,18 @@ def dictionaries():
     mark("dicts")
 
 
+def jmdict():
+    """JMdict (EDRDG, CC BY-SA 4.0) as JSON, from the jmdict-simplified project's latest GitHub release."""
+    if "jpn" not in LANGS or done("jmdict"):
+        return
+    rel = json.loads(get("https://api.github.com/repos/scriptin/jmdict-simplified/releases/latest"))
+    asset = next(a for a in rel["assets"] if a["name"].startswith("jmdict-eng-") and a["name"][11:12].isdigit()
+                 and a["name"].endswith(".json.zip"))
+    download(asset["browser_download_url"], f"{OUT}/dict/{asset['name']}")
+    log(f"  JMdict: {asset['name']}")
+    mark("jmdict")
+
+
 # ---------------------------------------------------------------- helpers
 AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
 # Overall audio limit, shared between sources, so the GitHub job (300-minute limit) is not killed when several
@@ -320,7 +332,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
-             ("Chinese dictionaries", dictionaries)]
+             ("Chinese dictionaries", dictionaries), ("JMdict", jmdict)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:

@@ -9,6 +9,12 @@ def one(code):
         if code == "yue":
             import lang_yue
             cfg, entries, sources, people = lang_yue.build()
+        elif code == "jpn":
+            import lang_jpn
+            cfg, entries, sources, people = lang_jpn.build()
+        elif code == "kor":
+            import lang_kor
+            cfg, entries, sources, people = lang_kor.build()
         elif code == "cmn":
             import lang_cmn
             cfg, entries, sources, people = lang_cmn.build()

@@ -173,7 +173,7 @@ def build_deck(cfg, entries, credits_html, credits_txt):
             esc(e["word"]), esc(e.get("reading", "")), esc(e.get("pos", "")), esc(e["meaning"]),
             e.get("sentence", ""), e.get("cloze", ""), esc(e.get("sentence_en", "")),
             wa, sa, str(e["rank"]), esc(e.get("credit", "")), tpl["cls"], cfg.get("bcp47", ""),
-            "y" if tpl["write_card"] else "", bf],
+            "y" if tpl["write_card"] and e.get("write", True) else "", bf],
             tags=e.get("tags", []))
         decks[b].add_note(n)
     # copy media under the names used in the notes
