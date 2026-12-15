@@ -1,10 +1,9 @@
 # Cloze Enough deck pipeline
 
 Build with the "Build decks" GitHub workflow (language codes, e.g. `yue tgl vie`). Each build is published to the
-`builds` branch (`out_noaudio/<code>/` first, then `out/<code>/` with audio) of the private repo named by the
-`BUILDS_REPO` Actions variable, pushed with the `BUILDS_TOKEN` secret. This repo is public, so builds are never
-published here and no build artifacts are uploaded; without those two settings the workflow builds but publishes
-nothing. Run one build at a time.
+Google Drive folder "Cloze Enough/Deck builds" (`out_noaudio/<code>/` first, then `out/<code>/` with audio),
+uploaded with rclone using the `RCLONE_DRIVE_TOKEN` secret. This repo is public, so builds are never published
+here and no build artifacts are uploaded; without that secret the workflow builds but publishes nothing. Run one build at a time.
 
 ## Languages
 
