@@ -80,10 +80,11 @@ def meaning_words(meaning):
     return out
 
 
-def pick_sentence(cands, used, known_rank, max_len=14, ok=None, meaning=""):
+def pick_sentence(cands, used, known_rank, max_len=14, ok=None, meaning="", audio=()):
     """cands: list of (pair, tokens, hit) ; prefer sentences whose English translation uses a word of the
     card's meaning (so the example shows that sense), then short sentences made of common words, not used before.
-    ok(pair, hit) can reject a candidate (rude sentence, word inside a longer compound, ...)."""
+    ok(pair, hit) can reject a candidate (rude sentence, word inside a longer compound, ...).
+    Among equally easy sentences, ones with a licensed recording (ids in audio) win."""
     mw = meaning_words(meaning)
     scored = []
     for n, (pair, toks, hit) in enumerate(cands):
@@ -91,7 +92,7 @@ def pick_sentence(cands, used, known_rank, max_len=14, ok=None, meaning=""):
             continue
         unknown = sum(1 for t in toks if known_rank.get(t, 10**6) > 3000)
         miss = bool(mw) and not (mw & set(re.findall(r"[a-z]+", pair["en"].lower())))
-        scored.append(((miss, unknown, abs(len(toks) - 7), len(pair["text"]), n), pair, hit))
+        scored.append(((miss, unknown, pair["id"] not in audio, abs(len(toks) - 7), len(pair["text"]), n), pair, hit))
     scored.sort(key=lambda x: x[0])
     for _, pair, hit in scored:
         if ok is None or ok(pair, hit):

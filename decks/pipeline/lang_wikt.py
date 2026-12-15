@@ -209,7 +209,7 @@ def build(code):
 
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"])
+        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=s_audio)
         if best:
             p, surface = best
             m = find_span(p["text"], surface)

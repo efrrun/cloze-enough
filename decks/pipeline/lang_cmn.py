@@ -101,7 +101,7 @@ def build():
 
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"])
+        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=audio)
         if best:
             p, _ = best
             t = p["text"]

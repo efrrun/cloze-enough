@@ -41,6 +41,9 @@ def log(*a):
     print(*a, flush=True)
 
 
+LAST_ERROR = [""]
+
+
 def get(url, tries=4, timeout=120, data=None):
     for i in range(tries):
         try:
@@ -48,12 +51,18 @@ def get(url, tries=4, timeout=120, data=None):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
+            LAST_ERROR[0] = f"HTTP {e.code}"
             if e.code in (403, 404, 410):
                 raise
+            if e.code in (429, 503):     # rate limited: wait as long as the server asks (Wikimedia does this)
+                ra = e.headers.get("Retry-After", "")
+                time.sleep(min(120, int(ra)) if ra.isdigit() else 15 * (i + 1))
+            else:
+                time.sleep(3 * (i + 1))
+        except Exception as e:
+            LAST_ERROR[0] = type(e).__name__
             time.sleep(3 * (i + 1))
-        except Exception:
-            time.sleep(3 * (i + 1))
-    raise RuntimeError("failed: " + url)
+    raise RuntimeError(f"failed ({LAST_ERROR[0]}): " + url)
 
 
 def download(url, path):
@@ -226,11 +235,11 @@ def commons_audio():
         meta = {}
         for i in range(0, len(names), 25):
             batch = names[i:i + 25]
-            q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo",
+            q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo", "maxlag": "5",
                                         "iiprop": "extmetadata", "iiextmetadatafilter": "LicenseShortName|Artist|Credit",
-                                        "titles": "|".join("File:" + n for n in batch)}).encode()
+                                        "titles": "|".join("File:" + n for n in batch)})
             try:
-                data = json.loads(get("https://commons.wikimedia.org/w/api.php", data=q))
+                data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q, tries=6))
             except Exception as ex:
                 log("   metadata batch failed:", ex); continue
             for p in data.get("query", {}).get("pages", {}).values():
@@ -241,7 +250,8 @@ def commons_audio():
                     "artist": ii.get("Artist", {}).get("value", ""),
                     "credit": ii.get("Credit", {}).get("value", ""),
                 }
-            time.sleep(0.5)
+            time.sleep(1.0)
+        log(f"  Commons {name}: licence details for {len(meta) // 2} of {len(names)} files")
         d = f"{OUT}/audio_commons/{L}"
         os.makedirs(d, exist_ok=True)
         jobs = []
@@ -258,8 +268,10 @@ def commons_audio():
                 artist = " ".join(m.get("artist", "").replace("\t", " ").split())
                 o.write(f"{fn}\t{word}\t{lic}\t{artist}\t{saved}\n")
                 jobs.append(([url], f"{d}/{saved}"))
-        c = fetch_many(jobs)
-        if c["budget"] == 0:
+        # upload.wikimedia.org rate-limits bulk downloads hard: fewer parallel downloads, longer pauses
+        c = fetch_many(jobs, workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "2")),
+                       delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.0")))
+        if c["budget"] == 0 and c["failed"] < 50:
             mark("commons_v2_" + L)
 
 
@@ -295,7 +307,7 @@ AUDIO_DEADLINE = [0.0]
 _fail_streak = {"n": 0}
 
 
-def fetch_one(job):
+def fetch_one(job, delay=None):
     urls, path = job
     if os.path.exists(path) and os.path.getsize(path) > 0:
         return "skip"
@@ -307,20 +319,22 @@ def fetch_one(job):
             _fail_streak["n"] = 0
             with open(path, "wb") as f:
                 f.write(data)
-            time.sleep(float(os.environ.get("CLOZE_DELAY", "0.4")))
+            time.sleep(delay if delay is not None else float(os.environ.get("CLOZE_DELAY", "0.4")))
             return "ok"
-        except Exception:
+        except Exception as e:
+            if _fail_streak["n"] < 3:
+                log(f"   download failed: {e}")
             continue
     _fail_streak["n"] += 1
     return "failed"
 
 
-def fetch_many(jobs):
+def fetch_many(jobs, workers=None, delay=None):
     _fail_streak["n"] = 0
     AUDIO_DEADLINE[0] = time.time() + 60 * AUDIO_MINUTES
     counts = {"ok": 0, "skip": 0, "failed": 0, "budget": 0}
-    with ThreadPoolExecutor(int(os.environ.get("CLOZE_WORKERS", "3"))) as pool:
-        for i, r in enumerate(pool.map(fetch_one, jobs), 1):
+    with ThreadPoolExecutor(workers or int(os.environ.get("CLOZE_WORKERS", "3"))) as pool:
+        for i, r in enumerate(pool.map(lambda j: fetch_one(j, delay), jobs), 1):
             counts[r] += 1
             if i % 250 == 0:
                 log(f"   {i}/{len(jobs)} {counts}")
