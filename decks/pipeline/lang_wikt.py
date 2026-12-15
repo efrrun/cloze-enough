@@ -117,7 +117,8 @@ def tokens(text, multi, vocab, maxn=4, elision=False):
 
 
 def load_form_overrides(code):
-    """overrides/<code>_forms.tsv: token<TAB>base word, for tokens the automatic choice gets wrong."""
+    """overrides/<code>_forms.tsv: token<TAB>base word, for tokens the automatic choice gets wrong.
+    Base word '-' drops the token; the token itself as base word keeps it as its own word."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", f"{code}_forms.tsv")
     out = {}
     if os.path.exists(path):
@@ -174,7 +175,7 @@ def build(code):
     # A token can be a dictionary word and also a form of another word: French est ('east' / 'is'), German einen
     # ('to unite' / 'a'), Spanish casa ('house' / 'marries'). Decide by how its sentences are translated.
     amb = {t for t in raw if t in lemmas and form2lemma.get(t) in lemmas and form2lemma[t] != t and raw[t] >= 3}
-    prefer_form = set(load_form_overrides(code))
+    prefer_form = {t for t, b in load_form_overrides(code).items() if b not in ("-", t)}
     if amb:
         tok_pairs = collections.defaultdict(list)
         for p in pairs:
@@ -189,7 +190,14 @@ def build(code):
             if tgt > own:
                 prefer_form.add(t)
     for t, target in load_form_overrides(code).items():
-        form2lemma[t] = target
+        if target == "-":            # not a word to teach (e.g. the name Maria read as a form of German Mare)
+            form2lemma.pop(t, None)
+            lemmas.pop(t, None)
+            prefer_form.discard(t)
+        elif target == t:            # the token is its own word, not a form of another (German ein)
+            prefer_form.discard(t)
+        else:
+            form2lemma[t] = target
 
     def lemma_of(t):
         return form2lemma.get(t) if t in prefer_form or t not in lemmas else t
