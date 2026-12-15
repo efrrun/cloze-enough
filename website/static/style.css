@@ -1,5 +1,5 @@
 /* Hallmark · shape: the table, a jade felt band holding the tile tray, decks laid out below as racks · genre: editorial · theme: custom · redesign: full · job: buy · idea: "the top of every page is a mahjong table: jade felt, and on it an ivory tray where the Cantonese sentence sits as tiles with the missing word face down" · vibe: "ivory tiles, jade felt, tile-ink blue and red"
- * paper: oklch(96.5% 0.02 92) ivory tile face · accent: oklch(52% 0.2 27) the red of the 中 tile, on prices, Buy and the turned-over word · display: Alegreya · body: Hanken Grotesk · outlier: Noto Serif HK for Chinese, Noto Serif JP and KR cut to the daily sentences as one family, tiles only in the felt tray · hero: head left on the felt, the tile tray right with one tile face down · nav: wordmark with its cloze underline left, four links right, on the felt · footer: one hairline, the Anki and licence lines, then the policy links · imagery: the product (real cards from the deck), no photographs · signature: the face-down green tile in the tray that turns over to show the missing word, a new sentence each day
+ * paper: oklch(96.5% 0.02 92) ivory tile face · accent: oklch(52% 0.2 27) the red of the 中 tile, on prices, Buy and the turned-over word · display: Alegreya · body: Hanken Grotesk · outlier: Noto Serif HK for Chinese, Noto Serif JP and KR cut to the daily sentences as one family, tiles only in the felt tray · hero: head left on the felt, the tile tray right with one tile face down · nav: wordmark with its cloze underline left, four links right, on the felt · footer: one hairline, the Anki and licence lines, then the policy links · imagery: the product (real cards from the deck), no photographs · signature: the face-down green tile in the tray that flips over, lands with a puff of dust and a 碰 call, to show the missing word, a new sentence each day
  * axes: light+felt/roman-serif/chromatic-red · posture: committed, the felt band is a declared surface · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H and R, ivory tray on jade felt on ivory paper is three surfaces; kept the tray the only raised thing on the felt and set everything else on it flat */
 /* Hallmark · ivory paper, Alegreya and the 中-tile red are by request: Ethan asked for an ivory ground with the mahjong green, blue and red as accents, and picked this mix of G1 and G3 by name */
@@ -22,7 +22,7 @@
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 140ms;
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -38,7 +38,7 @@
   --color-felt-ink: oklch(95% 0.022 92); --color-felt-ink-2: oklch(86% 0.035 120); --color-felt-reading: oklch(82% 0.08 165);
   /* Tiles and the tray they sit in */
   --color-tile: oklch(99.3% 0.006 92); --color-tile-edge: oklch(84% 0.03 88); --color-tile-ink: oklch(22% 0.04 168);
-  --color-tile-back: oklch(52% 0.11 165); --color-tile-back-hover: oklch(56% 0.11 165);
+  --color-dust: oklch(72% 0.045 88); --color-tile-back: oklch(52% 0.11 165); --color-tile-back-hover: oklch(56% 0.11 165);
   --color-tile-shadow: oklch(30% 0.05 168 / 0.25); --color-tray: oklch(93% 0.026 92); --color-tray-shadow: oklch(20% 0.05 168 / 0.45);
   /* Red is kept for prices, Buy and the revealed word */
   --color-accent: oklch(52% 0.2 27); --color-accent-text: oklch(50% 0.2 27); --color-accent-ink: oklch(97% 0.015 92); --color-accent-hover: oklch(47% 0.2 27);
@@ -128,27 +128,52 @@ a { color: var(--color-blue); }
 .sample-card:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 8px; }
 .tray { background: var(--color-tray); color: var(--color-tile-ink); border-radius: var(--radius-tray); padding: var(--space-xl) var(--space-lg) var(--space-lg);
   box-shadow: inset 0 2px 6px var(--color-tile-shadow), 0 18px 32px var(--color-tray-shadow); margin-bottom: var(--space-xs); }
-.tiles { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-md) var(--space-2xs); }
+.tiles { --w: 52px; --h: 72px; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-md) var(--space-2xs); }
 .tiles:lang(ja) .tile, .tiles:lang(ja) .punct { font-family: var(--font-outlier-ja); }
 .tiles:lang(ko) .tile, .tiles:lang(ko) .punct { font-family: var(--font-outlier-ko); }
 .tiles .sp { inline-size: var(--space-sm); flex: none; }
-.tile { --w: 52px; inline-size: var(--w); block-size: 72px; display: grid; place-items: center; flex: none; background: var(--color-tile); color: var(--color-tile-ink);
+.tile { inline-size: var(--w); block-size: var(--h); display: grid; place-items: center; flex: none; background: var(--color-tile); color: var(--color-tile-ink);
   border-radius: var(--radius-tile); box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow);
   font: 700 2.1rem/1 var(--font-outlier); margin-bottom: var(--space-xs); }
 .punct { align-self: flex-end; font: 700 1.75rem/1 var(--font-outlier); color: var(--color-muted); padding-bottom: var(--space-sm); }
 .col { display: grid; justify-items: center; gap: var(--space-xs); }
-.turn { position: relative; background: none; box-shadow: none; }
-/* The flip: the green back narrows to nothing, then the face widens from nothing. Transform only,
-   on two stacked faces, so nothing around the tile moves and the browser only composites. */
-.turn .face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius-tile); will-change: transform; }
-.turn .back { background: var(--color-tile-back); box-shadow: 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile), 0 12px 14px var(--color-tile-shadow);
-  transition: transform var(--dur-flip) var(--ease-out) var(--dur-flip); }
-.turn .front { background: var(--color-tile); color: var(--color-accent-text); transform: scaleX(0);
-  box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow);
-  transition: transform var(--dur-flip) var(--ease-in); }
+.col { position: relative; }
+/* The flip: the face-down tile lifts, turns over in 3D and lands face up, kicking up a little dust,
+   and the tray calls 碰. Transform and opacity only, so nothing around the tile moves. */
+.turn { position: relative; perspective: 500px; background: none; box-shadow: none; }
+.flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform var(--dur-flip) var(--ease-in-out); }
+.turn .face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius-tile);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.turn .back { background: var(--color-tile-back); box-shadow: 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile), 0 12px 14px var(--color-tile-shadow); }
+.turn .front { background: var(--color-tile); color: var(--color-accent-text); transform: rotateY(180deg); visibility: hidden;
+  box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow); }
 .sample-card:hover .back { background: var(--color-tile-back-hover); }
-.revealed .turn .back { transform: scaleX(0); transition: transform var(--dur-flip) var(--ease-in); }
-.revealed .turn .front { transform: none; transition: transform var(--dur-flip) var(--ease-out) var(--dur-flip); }
+.revealed .flip { transform: rotateY(180deg); }
+.revealed .turn { animation: tile-lift var(--dur-flip) var(--ease-in-out); }
+.col + .col .flip { transition-delay: var(--stagger); }
+/* The face is also hidden while it faces away, swapped at the half-way point when the tile is edge on */
+.turn .face { transition: visibility 0s linear calc(var(--dur-flip) / 2); }
+.col + .col .turn .face { transition-delay: calc(var(--dur-flip) / 2 + var(--stagger)); }
+.revealed .turn .front { visibility: visible; }
+.revealed .col + .col .turn { animation-delay: var(--stagger); }
+@keyframes tile-lift { 0% { transform: none; } 45% { transform: translateY(-16px); } 82% { transform: translateY(1px); } 90% { transform: translateY(-2px); } 100% { transform: none; } }
+/* Dust where the tile lands: six specks thrown out from its foot, across the tray in front of it */
+.dust { position: absolute; z-index: 1; inset-block-start: calc(var(--h) + var(--space-2xs)); inset-inline-start: 50%; pointer-events: none; }
+.dust i { position: absolute; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-dust); opacity: 0; }
+.dust i:nth-child(even) { background: var(--color-tile-back); inline-size: 6px; block-size: 6px; }
+.dust i:nth-child(-n+3) { --x0: calc(var(--w) / -2); } .dust i:nth-child(n+4) { --x0: calc(var(--w) / 2); }
+.dust i:nth-child(1) { --dx: -20px; --dy: 6px; } .dust i:nth-child(2) { --dx: -10px; --dy: 14px; } .dust i:nth-child(3) { --dx: -28px; --dy: -2px; }
+.dust i:nth-child(4) { --dx: 20px; --dy: 6px; } .dust i:nth-child(5) { --dx: 10px; --dy: 14px; } .dust i:nth-child(6) { --dx: 28px; --dy: -2px; }
+.revealed .dust i { animation: dust var(--dur-dust) var(--ease-out) var(--land) forwards; }
+.revealed .col + .col .dust i { animation-delay: calc(var(--land) + var(--stagger)); }
+@keyframes dust { 0% { opacity: 1; transform: translate(var(--x0), 0) scale(1); } 100% { opacity: 0; transform: translate(calc(var(--x0) + var(--dx)), var(--dy)) scale(0.3); } }
+/* The call: 碰 stamped in the corner of the tray as the tile lands, then gone */
+.tray { position: relative; }
+.call { position: absolute; inset-block-start: var(--space-sm); inset-inline-end: var(--space-md); font: 700 1.75rem/1 var(--font-outlier);
+  color: var(--color-accent-text); opacity: 0; pointer-events: none; }
+.revealed .call { animation: call var(--dur-call) var(--ease-out) var(--land) both; }
+@keyframes call { 0% { opacity: 0; transform: scale(0.6) rotate(-10deg); } 20% { opacity: 1; transform: scale(1.15) rotate(-4deg); }
+  35% { transform: scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(-4deg); } }
 .jp { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-accent-text); visibility: hidden; }
 .revealed .jp { visibility: visible; }
 .tray .sent { font: 600 clamp(1.75rem, 2vw + 1rem, 2.5rem)/1.3 var(--font-display); color: var(--color-tile-ink); }
@@ -280,6 +305,7 @@ main { padding-bottom: var(--space-3xl); }
   /* Eight tiles always fit one row: the width comes from the screen, less gutters, tray padding and gaps */
   .tiles { gap: var(--space-sm) var(--space-2xs); }
   .tiles .sp { inline-size: var(--space-2xs); }
-  .tile { --w: min(40px, calc((100vw - 112px) / 8)); block-size: calc(var(--w) * 1.36); font-size: calc(var(--w) * 0.6); }
+  .tiles { --w: min(40px, calc((100vw - 112px) / 8)); --h: calc(var(--w) * 1.36); }
+  .tile { font-size: calc(var(--w) * 0.6); }
   .punct { font-size: 1.4rem; }
 }

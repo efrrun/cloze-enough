@@ -14,10 +14,11 @@
      aria-label="Sample {{ language }} card. Activate to reveal the missing word.">
   <div class="tray">
     {% if cjk %}
+    <span class="call" lang="zh-HK" aria-hidden="true">碰</span>
     {% set rd = (s.reading or "").split() if lg != "ko" else [] %}
     {# the reading line is always there, empty if unused, so the tray keeps one height every day #}
     {% set per_tile = rd | length == s.blank | length %}
-    <div class="tiles" lang="{{ s.lang }}">{{ tiles(s.before) }}{% for ch in s.blank %}<span class="col"><span class="tile turn"><span class="face back" aria-hidden="true"></span><span class="face front">{{ ch }}</span></span><span class="jp">{{ rd[loop.index0] if per_tile else "\u00a0" }}</span></span>{% endfor %}{{ tiles((s.after or "").rstrip(punct)) }}</div>
+    <div class="tiles" lang="{{ s.lang }}">{{ tiles(s.before) }}{% for ch in s.blank %}<span class="col"><span class="tile turn"><span class="flip"><span class="face back" aria-hidden="true"></span><span class="face front">{{ ch }}</span></span></span><span class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="jp">{{ rd[loop.index0] if per_tile else "\u00a0" }}</span></span>{% endfor %}{{ tiles((s.after or "").rstrip(punct)) }}</div>
     {% else %}
     <div class="sent"{% if s.lang %} lang="{{ s.lang }}"{% endif %}>{{ s.before }}<span class="blank"><span class="t">{{ s.blank }}</span></span>{{ s.after }}</div>
     {% endif %}
