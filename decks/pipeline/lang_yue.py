@@ -2,7 +2,7 @@
 in Traditional characters with Jyutping, for heritage speakers learning to read what they say."""
 import collections, io, json, os, re, zipfile
 import pycantonese
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, english_profile, best_meaning
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, english_profile, best_meaning, EnglishStats
 
 import brand
 CFG = {"code": "yue", "name": "Cantonese", "title": brand.deck_title("Cantonese", "Spoken 2000"),
@@ -60,6 +60,7 @@ def clean_glosses(gl):
                 continue
             part = re.sub(r"\s*\((Cantonese|Cant\.)\)\s*", " ", part).strip()
             part = re.sub(r"\s*\[[^\]]*\]", "", part)          # embedded pinyin in brackets
+            part = re.sub(r"\s*\b(M|CL):\s*\S+", "", part).strip()   # measure-word notes
             part = re.sub(r"\|\S+", "", part)                     # trad|simp pairs
             if part and part not in out:
                 out.append(part)
@@ -96,6 +97,7 @@ def build():
         pair_toks.append((p, toks))
         for t in set(toks):
             pairs_by_word[t].append(p)
+    stats = EnglishStats(pairs)
     entries, rank_of, seen = [], {}, set()
     for w, sc in freq:
         w = "".join(VARIANTS.get(ch, ch) for ch in w)
@@ -106,7 +108,7 @@ def build():
         if "?" in jp or not jp:
             r = readings.get(w)
             jp = r[0] if r else ""
-        mean, src = meaning_for(w, jp, canto, cedict, english_profile(pairs_by_word.get(w, [])))
+        mean, src = meaning_for(w, jp, canto, cedict, english_profile(pairs_by_word.get(w, []), stats))
         if not mean or not jp:
             continue
         rank_of[w] = len(entries) + 1

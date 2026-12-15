@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, english_profile, best_meaning
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, english_profile, best_meaning, EnglishStats
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -16,6 +16,8 @@ SKIP_TAGS = {"obsolete", "archaic", "rare", "dated", "misspelling", "nonstandard
 POS_NAMES = {"noun": "noun", "verb": "verb", "adj": "adjective", "adv": "adverb", "pron": "pronoun",
              "prep": "preposition", "conj": "conjunction", "intj": "interjection", "particle": "particle",
              "num": "number", "det": "determiner", "classifier": "classifier", "postp": "postposition"}
+BAD_FORM_TAGS = {"romanization", "canonical", "Baybayin", "alternative", "obsolete", "abbreviation", "archaic",
+                 "dialectal", "nonstandard", "misspelling", "table-tags", "inflection-template", "class"}
 WORD_RE = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*", re.U)
 
 
@@ -49,8 +51,10 @@ def load_wikt(code):
                 lemmas[w].append(e)
             for fm in e.get("forms", []):
                 f_ = norm(fm.get("form", ""))
-                if f_ and f_ != w and " " not in f_:
-                    form2lemma.setdefault(f_, w)
+                tags = set(fm.get("tags", []))
+                if not f_ or f_ == w or " " in f_ or not tags or tags & BAD_FORM_TAGS:
+                    continue
+                form2lemma.setdefault(f_, w)
     return lemmas, form2lemma
 
 
@@ -87,12 +91,21 @@ def build(code):
     lemmas, form2lemma = load_wikt(code)
     pairs, all_sents = load_tatoeba(code)
     vocab = set(lemmas) | set(form2lemma)
-    cnt = collections.Counter()
+    raw = collections.Counter()
     for text, _ in all_sents.values():
-        for t in tokens(text, multi, vocab):
-            lem = t if t in lemmas else form2lemma.get(t)
-            if lem in lemmas:
-                cnt[lem] += 1
+        raw.update(tokens(text, multi, vocab))
+    if code == "tgl":
+        # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
+        for t in list(raw):
+            base = t[:-2]
+            if t.endswith("ng") and len(base) >= 2 and base[-1] in "aeiou" and base in lemmas and raw[base] >= 3 * raw[t]:
+                form2lemma[t] = base
+                lemmas.pop(t, None)
+    cnt = collections.Counter()
+    for t, n in raw.items():
+        lem = t if t in lemmas else form2lemma.get(t)
+        if lem in lemmas:
+            cnt[lem] += n
     # which translated sentences contain each word (used to pick the right sense and the example)
     pair_toks = []
     pairs_by_lemma = collections.defaultdict(list)
@@ -103,12 +116,13 @@ def build(code):
         for lt in set(lem_toks):
             if lt in lemmas:
                 pairs_by_lemma[lt].append(p)
+    stats = EnglishStats(pairs)
     entries, rank_of = [], {}
     for w, c in cnt.most_common():
         if c < int(os.environ.get("MINCOUNT", 3)):
             break
         ents = lemmas[w]
-        prof = english_profile(pairs_by_lemma.get(w, []))
+        prof = english_profile(pairs_by_lemma.get(w, []), stats)
         mean, idx = best_meaning([e["_glosses"] for e in ents], prof)
         if not mean:
             continue
