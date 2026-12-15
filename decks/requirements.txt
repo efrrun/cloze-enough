@@ -2,3 +2,6 @@ genanki==0.13.1
 pycantonese==5.0.0
 jieba==0.42.1
 opencc-python-reimplemented==0.1.7
+sudachipy==0.7.0
+sudachidict_core==20261015
+kiwipiepy==0.26.0

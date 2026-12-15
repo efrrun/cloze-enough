@@ -2,7 +2,7 @@
 in Traditional characters with Jyutping, for heritage speakers learning to read what they say."""
 import collections, io, json, os, re, zipfile
 import pycantonese
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, english_profile, best_meaning, EnglishStats
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
 
 import brand
 CFG = {"code": "yue", "name": "Cantonese", "title": brand.deck_title("Cantonese", "Spoken 2000"),
@@ -122,9 +122,15 @@ def build():
         for t in set(toks):
             if t in rank_of:
                 by_word[t].append((p, toks, t))
+    vocab = set(canto) | set(cedict)
+
+    def ok(p, w):
+        i = p["text"].find(w)
+        return i >= 0 and sentence_ok("yue", p) and not inside_longer_han_word(p["text"], i, i + len(w), vocab)
+
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12)
+        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"])
         if best:
             p, hit = best
             used.add(p["id"])

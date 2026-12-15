@@ -240,3 +240,46 @@ def test_robots_sitemap_and_share_tags(client):
     assert '<link rel="canonical" href="http://localhost:8000/decks/test-deck">' in page
     assert 'name="robots"' not in page
     assert 'content="noindex"' in c.get("/cancel").text
+def test_real_previews_match_catalog():
+    """Every previews/<slug>.json belongs to a catalog deck and has well-formed cards."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    slugs = {p["slug"] for p in json.loads((root / "catalog.json").read_text(encoding="utf-8"))["products"]}
+    for f in (root / "previews").glob("*.json"):
+        assert f.stem in slugs
+        cards = json.loads(f.read_text(encoding="utf-8"))["cards"]
+        assert cards
+        for c in cards:
+            assert c["blank"] and c["translation"] and c["credit"].startswith("Tatoeba #")
+
+
+def test_preview_cards_shown_with_credits(client, tmp_path, monkeypatch):
+    import json, sys
+    previews = tmp_path / "previews"
+    previews.mkdir()
+    (previews / "test-deck.json").write_text(json.dumps({"cards": [
+        {"rank": 5, "word": "ulan", "reading": "", "meaning": "rain", "before": "May ", "blank": "ulan",
+         "after": " ngayon.", "translation": "It's raining.", "credit": "Tatoeba #12 (a) / #34 (b)", "lang": "tl"},
+        {"rank": 900, "word": "<b>x</b>", "reading": "", "meaning": "m", "before": "", "blank": "x",
+         "after": "", "translation": "t", "credit": "Tatoeba #56 (c)", "lang": "tl"},
+    ]}))
+    monkeypatch.setenv("PREVIEWS_DIR", str(previews))
+    for mod in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
+        del sys.modules[mod]
+    from fastapi.testclient import TestClient
+    import app.main as main
+    page = TestClient(main.app).get("/decks/test-deck").text
+    assert "It&#39;s raining." in page and "#900" in page
+    assert 'href="https://tatoeba.org/en/sentences/show/12"' in page
+    assert "<b>x</b>" not in page  # card text is escaped
+
+
+def test_policy_pages_render_and_are_linked(client):
+    c, _ = client
+    home = c.get("/").text
+    for path, heading in [("/terms", "Terms of sale"), ("/privacy", "Privacy policy"), ("/refunds", "Refund policy")]:
+        r = c.get(path)
+        assert r.status_code == 200 and heading in r.text
+        assert f'href="{path}"' in home
+    assert "30 days" in c.get("/refunds").text
