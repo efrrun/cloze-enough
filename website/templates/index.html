@@ -42,11 +42,7 @@
       <p>{{ p.tagline }}</p>
     </div>
     {% if words %}
-    {% if lang[:2] in ("zh", "yu") %}
-    <p class="rack-tiles" lang="{{ lang }}" aria-label="Sample words">{% for w in words %}<span class="tile{% if w | length > 1 %} wide{% endif %}">{{ w }}</span>{% endfor %}</p>
-    {% else %}
     <p class="rack-words" lang="{{ lang }}" aria-label="Sample words">{% for w in words %}<span>{{ w }}</span>{% endfor %}</p>
-    {% endif %}
     {% else %}<span></span>{% endif %}
     <div class="rack-buy">
       <p class="rack-meta">{% if p.available %}<span class="price">{{ p.price_display }}</span>{% else %}<span class="soon">Coming soon</span>{% endif %}
