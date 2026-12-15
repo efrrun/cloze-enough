@@ -4,6 +4,7 @@ Payments run through Stripe Checkout with Managed Payments enabled, so Stripe
 is the merchant of record and handles sales tax / VAT / GST.
 """
 import logging
+from datetime import timedelta
 
 import stripe
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -126,6 +127,7 @@ def fulfill_checkout(session_id: str):
         url = f"{config.SITE_URL}/download/{order['download_token']}"
         if emailer.send_download_email(email, CATALOG[slug].name, url):
             db.mark_email_sent(order["id"])
+            order = db.get_order_by_session(session.id)
     return order
 
 
@@ -171,6 +173,43 @@ async def stripe_webhook(request: Request):
         # there's nothing to revoke. Stripe emails the buyer as merchant of record.
         log.warning("Async payment failed for session %s", event["data"]["object"]["id"])
     return {"received": True}
+
+
+# ---------- Lost links ----------
+
+RESEND_COOLDOWN = timedelta(minutes=10)
+
+
+@app.get("/resend", response_class=HTMLResponse)
+def resend_form(request: Request):
+    return templates.TemplateResponse(
+        request, "resend.html", {"sent": False, "can_email": bool(config.RESEND_API_KEY)}
+    )
+
+
+@app.post("/resend", response_class=HTMLResponse)
+def resend_links(request: Request, email: str = Form(..., max_length=254)):
+    """Email fresh download links for every order placed with this address.
+
+    The page looks the same whether or not the address has orders, so it can't be
+    used to find out who bought what. Links only go to the address used at checkout.
+    """
+    can_email = bool(config.RESEND_API_KEY)
+    orders = [o for o in db.orders_for_email(email) if o["product_slug"] in CATALOG] if can_email else []
+    if orders and not db.recently_resent(orders, RESEND_COOLDOWN):
+        new_links = {o["id"]: db.new_link_values() for o in orders}
+        links = [
+            (CATALOG[o["product_slug"]].name, f"{config.SITE_URL}/download/{new_links[o['id']][0]}")
+            for o in orders
+        ]
+        # Only swap the links in once the email has gone out, so a failed send
+        # never leaves the buyer with a dead link and no new one.
+        if emailer.send_relink_email(orders[0]["email"], links):
+            db.replace_links(new_links)
+            log.info("Resent %d download link(s)", len(orders))
+    return templates.TemplateResponse(
+        request, "resend.html", {"sent": True, "can_email": can_email}
+    )
 
 
 # ---------- Downloads ----------

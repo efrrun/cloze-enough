@@ -4,3 +4,4 @@ files/*.apkg
 __pycache__/
 .pytest_cache/
 .venv/
+catalog.local.json

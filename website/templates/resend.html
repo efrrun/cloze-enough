@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Get a new download link | {{ site_name }}{% endblock %}
+{% block content %}
+<section class="notice">
+  <h1>Get a new download link</h1>
+{% if not can_email %}
+  <p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with the email address you
+     used at checkout, and we'll send you a new link.</p>
+{% elif sent %}
+  <p>If that address has bought any decks, we've emailed it new download links. They should
+     arrive within a few minutes, so check your spam folder too.</p>
+  <p class="fine">Still nothing? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+     with your Stripe receipt.</p>
+{% else %}
+  <p>Enter the email address you used at checkout. We'll email you fresh links for every deck
+     you've bought, and any older links will stop working.</p>
+  <form class="resend-form" method="post" action="/resend">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+    <button class="btn" type="submit">Email me new links</button>
+  </form>
+{% endif %}
+</section>
+{% endblock %}

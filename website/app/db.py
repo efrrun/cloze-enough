@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS orders (
     expires_at      TEXT NOT NULL,
     download_count  INTEGER NOT NULL DEFAULT 0,
     email_sent      INTEGER NOT NULL DEFAULT 0,
-    created_at      TEXT NOT NULL
+    created_at      TEXT NOT NULL,
+    last_resend_at  TEXT                    -- last "resend my link" email, for rate limiting
 );
 """
 
@@ -42,6 +43,10 @@ def connect():
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # Databases created before the resend feature lack this column.
+        columns = {r["name"] for r in conn.execute("PRAGMA table_info(orders)")}
+        if "last_resend_at" not in columns:
+            conn.execute("ALTER TABLE orders ADD COLUMN last_resend_at TEXT")
 
 
 def create_order_if_new(session_id, product_slug, email, amount_total, currency):
@@ -102,3 +107,43 @@ def claim_download(token: str):
         if cur.rowcount == 0:
             return "limit"
         return row
+
+
+def orders_for_email(email: str):
+    """All orders placed with this email address (case-insensitive), newest first."""
+    with connect() as conn:
+        return conn.execute(
+            "SELECT * FROM orders WHERE lower(email) = lower(?) ORDER BY id DESC",
+            (email.strip(),),
+        ).fetchall()
+
+
+def recently_resent(orders, cooldown: timedelta) -> bool:
+    """True if any of these orders had a link resent within the cooldown."""
+    cutoff = _now() - cooldown
+    return any(
+        o["last_resend_at"] and datetime.fromisoformat(o["last_resend_at"]) > cutoff
+        for o in orders
+    )
+
+
+def new_link_values() -> tuple[str, str]:
+    """A fresh (download_token, expires_at) pair."""
+    expires = (_now() + timedelta(days=config.DOWNLOAD_LINK_DAYS)).isoformat()
+    return secrets.token_urlsafe(32), expires
+
+
+def replace_links(new_links: dict[int, tuple[str, str]]) -> None:
+    """Give orders new download links and reset their download counts.
+
+    new_links maps order id -> (download_token, expires_at). The old tokens stop
+    working, so a link that leaked can't be reused once the buyer asks for a new one.
+    """
+    now = _now().isoformat()
+    with connect() as conn:
+        for order_id, (token, expires) in new_links.items():
+            conn.execute(
+                """UPDATE orders SET download_token = ?, expires_at = ?,
+                   download_count = 0, last_resend_at = ? WHERE id = ?""",
+                (token, expires, now, order_id),
+            )

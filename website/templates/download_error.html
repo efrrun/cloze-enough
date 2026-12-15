@@ -5,6 +5,7 @@
   {% if reason == "expired" %}<p>The link has expired.</p>
   {% elif reason == "limit" %}<p>The link has reached its download limit.</p>
   {% else %}<p>We couldn't find that link.</p>{% endif %}
-  <p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your receipt and we'll send a new one.</p>
+  <p><a class="btn" href="/resend">Get a new link</a></p>
+  <p class="fine">Or email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your receipt and we'll send a new one.</p>
 </section>
 {% endblock %}

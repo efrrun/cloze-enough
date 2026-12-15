@@ -37,7 +37,7 @@ cd website
 python -m venv .venv
 # Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest                      # should report 13 passed
+pytest                      # should report 19 passed
 cp .env.example .env        # Windows: copy .env.example .env
 ```
 
@@ -47,7 +47,9 @@ cp .env.example .env        # Windows: copy .env.example .env
 2. Activate **Managed Payments** under Settings → Managed Payments. Stripe reviews
    eligibility, so do this early.
 3. Under **Product catalog**, create one product per deck. Choose a **tax code labelled
-   "Eligible for Managed Payments"** (a digital media / downloadable content code).
+   "Eligible for Managed Payments"**. The sandbox test product uses
+   `txcd_10503000` ("Digital other news or documents - downloadable - non subscription -
+   with permanent rights"), the closest fit for a downloadable flashcard file.
    Copy the resulting **Price ID** (`price_...`).
 4. Put your secret key (`sk_test_...`) in `.env` as `STRIPE_SECRET_KEY`.
 
@@ -73,6 +75,17 @@ Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then in two termin
 stripe listen --forward-to localhost:8000/webhooks/stripe   # prints whsec_... -> put in .env
 uvicorn app.main:app --reload
 ```
+
+Every deck in `catalog.json` is "Coming soon" until it passes native review, so for a test
+purchase use a local copy of the catalog that git ignores:
+
+```bash
+cp catalog.json catalog.local.json    # Windows: copy catalog.json catalog.local.json
+```
+
+In `catalog.local.json`, give one deck a test `stripe_price_id` and a `price_display`, put a
+test .apkg with that deck's file name in `files/`, and add `CATALOG_PATH=catalog.local.json`
+to `.env`. Never copy test price IDs into `catalog.json` itself.
 
 Open http://localhost:8000, buy a deck with test card `4242 4242 4242 4242`, any future
 expiry date and any CVC, and download it from the success page. Try a few billing countries
@@ -102,9 +115,15 @@ start Docker on login.
    so you're emailed if the site goes down.
 9. Back up `data/shop.db` regularly (it holds your orders and download tokens).
 
+## Lost download links
+
+Buyers can get fresh links at `/resend` by entering their checkout email. It needs Resend set
+up (section 5, step 6); without it the page just points them to your support email. New links
+replace the old ones, reset the download count, and can be requested once every 10 minutes.
+The page looks the same whether or not the address has bought anything.
+
 ## Next steps / ideas
 
-- A "resend my download link" form (look the order up by email)
 - A free sample-deck page that collects email addresses
 - An admin page listing orders, protected by a password
 - Deck previews rendered from the .apkg (it's a zip containing SQLite, so it's readable from Python)
