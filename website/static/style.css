@@ -108,6 +108,10 @@ nav a:hover { color: var(--ink); }
 .prose h1 { font-size: 2.2rem; letter-spacing: -.02em; }
 .prose h2 { font-size: 1.2rem; margin-top: 36px; }
 .notice { max-width: 640px; padding: 64px 0; }
+.resend-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; }
+.resend-form label { flex-basis: 100%; font-weight: 600; }
+.resend-form input { flex: 1 1 260px; font: inherit; padding: 10px 12px; border-radius: 10px;
+                     border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; padding: 28px 0; }
 .site-footer a { color: inherit; }

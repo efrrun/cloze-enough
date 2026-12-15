@@ -7,7 +7,8 @@
   <p>Your copy of <strong>{{ product.name }}</strong> is ready.</p>
   <a class="btn btn-lg" href="{{ download_url }}">Download {{ product.file }}</a>
   <p class="fine">This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
-    {% if order.email %}We've also emailed it to {{ order.email }}.{% endif %}</p>
+    {% if order.email_sent %}We've also emailed it to {{ order.email }}.{% endif %}
+    Lost it later? <a href="/resend">Get a new link</a>.</p>
   <h2>Installing the deck</h2>
   <ol>
     <li>Open Anki on your computer.</li>

@@ -149,3 +149,79 @@ def test_real_catalog_loads_and_matches_pipeline_names():
     for p in data["products"]:
         assert p["file"] == f"Cloze Enough - {p['language']} - {p['product']}.apkg"
         assert re.fullmatch(r"[a-z0-9-]+", p["slug"])
+
+
+def _buy(c, monkeypatch, session_id="cs_test_1"):
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve",
+                        lambda *a, **k: fake_session(session_id=session_id))
+    webhook(c, monkeypatch, session_id)
+
+
+def test_success_page_only_claims_email_when_sent(client, monkeypatch):
+    c, _ = client  # no RESEND_API_KEY, so nothing is emailed
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    assert "emailed it" not in c.get("/success", params={"session_id": "cs_test_1"}).text
+
+
+def test_resend_replaces_link_and_rate_limits(client, monkeypatch):
+    c, main = client
+    _buy(c, monkeypatch)
+    with main.db.connect() as conn:
+        old = conn.execute("SELECT download_token FROM orders").fetchone()[0]
+    c.get(f"/download/{old}")
+    c.get(f"/download/{old}")  # used up (MAX_DOWNLOADS=2)
+
+    sent = []
+    monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
+    monkeypatch.setattr(main.emailer, "send_relink_email", lambda to, links: sent.append((to, links)) or True)
+    r = c.post("/resend", data={"email": "BUYER@example.com "})
+    assert r.status_code == 200 and "we've emailed it" in r.text
+    assert len(sent) == 1 and sent[0][0] == "buyer@example.com"
+    new_url = sent[0][1][0][1]
+    new = new_url.rsplit("/", 1)[1]
+    assert new != old
+    assert c.get(f"/download/{old}").status_code == 410
+    assert c.get(f"/download/{new}").status_code == 200  # count was reset
+
+    # A second request straight away sends nothing.
+    c.post("/resend", data={"email": "buyer@example.com"})
+    assert len(sent) == 1
+
+
+def test_resend_unknown_email_looks_the_same(client, monkeypatch):
+    c, main = client
+    _buy(c, monkeypatch)
+    sent = []
+    monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
+    monkeypatch.setattr(main.emailer, "send_relink_email", lambda to, links: sent.append(to) or True)
+    known = c.post("/resend", data={"email": "buyer@example.com"}).text
+    unknown = c.post("/resend", data={"email": "nobody@example.com"}).text
+    assert known == unknown and sent == ["buyer@example.com"]
+
+
+def test_resend_keeps_old_link_if_email_fails(client, monkeypatch):
+    c, main = client
+    _buy(c, monkeypatch)
+    with main.db.connect() as conn:
+        old = conn.execute("SELECT download_token FROM orders").fetchone()[0]
+    monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
+    monkeypatch.setattr(main.emailer, "send_relink_email", lambda to, links: False)
+    c.post("/resend", data={"email": "buyer@example.com"})
+    assert c.get(f"/download/{old}").status_code == 200
+
+
+def test_resend_without_email_service_points_to_support(client):
+    c, _ = client
+    page = c.get("/resend").text
+    assert "<form" not in page and "mailto:" in page
+
+
+def test_old_database_gets_new_column(client, tmp_path):
+    _, main = client
+    import sqlite3
+    with sqlite3.connect(main.config.DB_PATH) as conn:
+        conn.execute("ALTER TABLE orders DROP COLUMN last_resend_at")
+    main.db.init_db()
+    with sqlite3.connect(main.config.DB_PATH) as conn:
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(orders)")]
+    assert "last_resend_at" in cols
