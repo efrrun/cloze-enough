@@ -107,6 +107,7 @@ hr#answer {{ margin: 18px 0; border: none; border-top: 1px solid #d8d8d8; }}
 .s-han .t {{ font-family: "PingFang HK", "PingFang TC", "Noto Sans HK", "Noto Sans TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; }}
 .s-han .word, .s-jpn .word {{ font-size: 76px; font-weight: 500; }}
 .s-han .sent, .s-jpn .sent {{ font-size: 30px; }}
+.s-han[lang|="zh-CN"] .t, .s-han[lang|="zh-Hans"] .t {{ font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }}
 /* Japanese */
 .s-jpn .t {{ font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }}
 /* Korean */

@@ -62,9 +62,14 @@ cp .env.example .env        # Windows: copy .env.example .env
 3. In `catalog.json`, each deck already has an entry. A deck with an empty `stripe_price_id`
    shows as **Coming soon** and can't be bought. When a deck is marked Ready in the tracker
    (after native review), create its product in Stripe, then fill in `stripe_price_id` and
-   `price_display`. Replace the `sample_sentence` with a real card from the built deck, and
-   add screenshots to `static/`, listed under `screenshots`.
-4. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
+   `price_display`. Add screenshots to `static/`, listed under `screenshots`.
+4. Refresh the deck page's sample cards from the reviewed build:
+   `python scripts/make_previews.py "path/to/Cloze Enough - Tagalog - Core 2000.apkg" tagalog-core-2000`.
+   It writes `previews/<slug>.json`, picking 8 cards spread across the frequency range and
+   printing them so you can check them. Use `--ranks 276,234,...` to choose cards by hand (the
+   first one becomes the tap-to-reveal card). A deck without a previews file falls back to
+   `sample_sentence` in `catalog.json`.
+5. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
    rebuild the decks, so each deck's About card links back to the store.
 
 ## 4. Test a purchase end to end

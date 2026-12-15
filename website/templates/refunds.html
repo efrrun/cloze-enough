@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}: Refund policy{% endblock %}
+{% block description %}{{ refund_days }}-day refunds on every {{ site_name }} deck, no questions asked.{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>Refund policy</h1>
+  <p class="fine">Last updated {{ policies_updated }}</p>
+
+  <h2>{{ refund_days }} days, no questions asked</h2>
+  <p>If a deck isn't right for you, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+     within {{ refund_days }} days of buying it and we'll refund you in full, including any sales tax.
+     Include the email address you used at checkout or your receipt so we can find the order.
+     You don't need to give a reason.</p>
+  <p>Refunds go back to the card or payment method you used. They usually show up within
+     5 to 10 business days, depending on your bank.</p>
+
+  <h2>If something is wrong with a deck</h2>
+  <p>If a deck won't import, a file is broken, or you spot a mistake in a card, email us. We'll
+     send a fixed file or refund you, whichever you prefer, at any time, not just within
+     {{ refund_days }} days.</p>
+
+  <h2>Refunds through Link</h2>
+  <p>Payments are processed by Stripe and appear as <em>Sold through Link</em> on your receipt.
+     You can also ask for a refund through <a href="https://support.link.com/topics/sold-through-link">Link support</a>,
+     which can refund purchases within 60 days.</p>
+
+  <h2>After a refund</h2>
+  <p>Your download link stops working. Because our decks are licensed
+     <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, you're not asked to
+     delete any copy you already downloaded.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}: Privacy policy{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>Privacy policy</h1>
+  <p class="fine">Last updated {{ policies_updated }}</p>
+
+  <p>{{ site_name }} collects as little as possible. There are no accounts, no advertising and no tracking or analytics cookies.</p>
+
+  <h2>What we keep when you buy a deck</h2>
+  <ul>
+    <li>Your email address, the deck you bought, the amount and currency, and when you bought it</li>
+    <li>Your download link, when it expires and how many times it has been used</li>
+  </ul>
+  <p>We use these only to deliver your deck, send you a new link when you ask for one, give refunds and
+     answer your emails. We don't send marketing emails and we never sell or share your details.</p>
+
+  <h2>What we never see</h2>
+  <p>You pay on a checkout page run by Stripe. Your card or bank details go straight to Stripe and Link,
+     which act as the reseller for your order. They handle that data under the
+     <a href="https://stripe.com/privacy">Stripe privacy policy</a> and the
+     <a href="https://link.com/privacy">Link privacy policy</a>.</p>
+
+  <h2>Services we use</h2>
+  <ul>
+    <li><strong>Stripe and Link:</strong> payments, receipts, tax and payment support</li>
+    {% if can_email %}<li><strong>Resend:</strong> sending your download link by email</li>{% endif %}
+    <li><strong>Cloudflare:</strong> delivering the website securely. Like any web host, it processes your
+        IP address and basic request details to serve pages and block attacks.</li>
+  </ul>
+  <p>These providers may process data outside your country, including in the United States.</p>
+
+  <h2>How long we keep it</h2>
+  <p>We keep order records for as long as we need them to deliver updates and meet tax and accounting
+     record-keeping rules, which in Canada is generally six years. Server logs are kept for a few weeks
+     at most.</p>
+
+  <h2>Your choices</h2>
+  <p>You can ask us to show you, correct or delete the information we hold about you by emailing
+     <a href="mailto:{{ support_email }}">{{ support_email }}</a>. If we delete your order record, we
+     can no longer send you a new download link. We'll answer within 30 days. If you're unhappy with our
+     answer, you can complain to the privacy regulator where you live. In British Columbia that is the
+     Office of the Information and Privacy Commissioner.</p>
+
+  <h2>Changes</h2>
+  <p>If we change this policy, we'll update the date at the top of this page.</p>
+</article>
+{% endblock %}

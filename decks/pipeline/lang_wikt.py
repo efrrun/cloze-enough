@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, english_profile, best_meaning, EnglishStats
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -31,6 +31,8 @@ POS_NAMES = {"noun": "noun", "verb": "verb", "adj": "adjective", "adv": "adverb"
              "num": "number", "det": "determiner", "classifier": "classifier", "postp": "postposition"}
 BAD_FORM_TAGS = {"romanization", "canonical", "Baybayin", "alternative", "obsolete", "abbreviation", "archaic",
                  "dialectal", "nonstandard", "misspelling", "table-tags", "inflection-template", "class"}
+FORM_GLOSS = re.compile(r"^(?!(?:a|an|the|any|some|one)\b)(?:[\w-]+ )+(?:form|mood|aspect|tense|participle|infinitive|gerund|plural|singular) of "
+                        r"([^\W\d_]+(?:[-' ][^\W\d_]+)*)\s*$", re.I | re.U)
 WORD_RE = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*", re.U)
 
 
@@ -57,6 +59,10 @@ def load_wikt(code):
                 if set(s.get("tags", [])) & SKIP_TAGS:
                     continue
                 gl = [g for g in s.get("glosses", []) if g]
+                fm = FORM_GLOSS.match(gl[-1]) if gl else None
+                if fm:      # 'ligatured form of tao', 'imperative mood of dumating': an inflection, not a meaning
+                    form2lemma.setdefault(w, norm(fm.group(1)))
+                    continue
                 if gl:
                     good.append(gl[-1])
             if good:
@@ -94,6 +100,14 @@ def tokens(text, multi, vocab, maxn=4, elision=False):
                 out.append(cand); i += n
                 break
     return out
+
+
+def find_span(text, surface):
+    """Where the token occurs in the sentence (start, end), or None."""
+    pat = re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
+    end = "" if surface.endswith("'") else r"(?![^\W\d_])"   # elided clitic: l' is followed by a letter
+    m = re.search(r"(?<![^\W\d_])" + pat + end, unicodedata.normalize("NFC", text), re.I | re.U)
+    return m.span() if m else None
 
 
 def short_meaning(glosses):
@@ -171,19 +185,38 @@ def build(code):
         for t, lt in zip(toks, lem_toks):
             if lt in rank_of:
                 by_word[lt].append((p, lem_toks, t))
+    multi_vocab = {w for w in lemmas if " " in w}
+
+    def ok(p, surface):
+        """No rude sentences, and the word must not be part of a longer dictionary word around it
+        (Vietnamese sổ inside cửa sổ 'window', đông inside ngủ đông 'hibernate')."""
+        if not sentence_ok(code, p):
+            return False
+        span = find_span(p["text"], surface)
+        if not span:
+            return False
+        t = unicodedata.normalize("NFC", p["text"])
+        before = [norm(x) for x in WORD_RE.findall(t[:span[0]])][-2:]
+        after = [norm(x) for x in WORD_RE.findall(t[span[1]:])][:2]
+        mid = [norm(x) for x in WORD_RE.findall(t[span[0]:span[1]])]
+        ws = before + mid + after
+        lo, hi = len(before), len(before) + len(mid)          # the word's own position in ws
+        for i in range(len(ws)):
+            for j in range(i + 2, min(len(ws), i + 4) + 1):
+                if (i, j) != (lo, hi) and i < hi and j > lo and " ".join(ws[i:j]) in multi_vocab:
+                    return False   # a longer or overlapping dictionary word: mở [cửa sổ], cửa [sổ]
+        return True
+
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12)
+        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"])
         if best:
             p, surface = best
-            pat = re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
-            end = "" if surface.endswith("'") else r"(?![^\W\d_])"   # elided clitic: l' is followed by a letter
-            m = re.search(r"(?<![^\W\d_])" + pat + end,
-                          unicodedata.normalize("NFC", p["text"]), re.I | re.U)
+            m = find_span(p["text"], surface)
             if m:
                 used.add(p["id"])
                 t = unicodedata.normalize("NFC", p["text"])
-                a, b = m.span()
+                a, b = m
                 e["sentence"] = esc(t[:a]) + "<b>" + esc(t[a:b]) + "</b>" + esc(t[b:])
                 e["cloze"] = esc(t[:a]) + '<span class="blank">' + "_" * max(3, b - a) + "</span>" + esc(t[b:])
                 e["sentence_en"] = p["en"]

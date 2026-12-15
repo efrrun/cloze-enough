@@ -25,10 +25,20 @@ class Product:
     features: list[str] = field(default_factory=list)
     sample_sentence: dict = field(default_factory=dict)  # {"before","word","after","translation"}
     screenshots: list[str] = field(default_factory=list)  # paths under /static
+    preview_cards: list[dict] = field(default_factory=list)  # from previews/<slug>.json
 
     @property
     def name(self) -> str:
         return f"{self.language} - {self.product}"
+
+    @property
+    def hero_card(self) -> dict:
+        """The tap-to-reveal card: a real card if previews exist, else the catalog sample."""
+        if self.preview_cards:
+            return self.preview_cards[0]
+        s = self.sample_sentence
+        return {"before": s["before"], "blank": s["word"], "after": s["after"],
+                "translation": s["translation"]} if s else {}
 
     @property
     def available(self) -> bool:
@@ -40,6 +50,9 @@ def load_catalog() -> dict[str, Product]:
         raw = json.load(f)
     products = {}
     for item in raw["products"]:
+        preview = config.PREVIEWS_DIR / f"{item['slug']}.json"
+        if preview.is_file():
+            item = {**item, "preview_cards": json.loads(preview.read_text(encoding="utf-8"))["cards"]}
         p = Product(**item)
         products[p.slug] = p
     return products

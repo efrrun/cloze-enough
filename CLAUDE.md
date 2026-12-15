@@ -18,3 +18,4 @@ Separate chats work on this repo at the same time (one on `decks/`, one on `webs
 - Before editing, fetch the latest `main`. Commit and push small changes often rather than one large change at the end.
 - Never force-push or rebase `main` or another chat's branch. Bring `main` into your branch with a merge, not a rebase.
 - If a merge conflict touches another chat's lines, keep both sides and ask the user if they truly contradict.
+- Merging: Ethan has authorised Claude to merge its own pull requests without asking, whenever Claude believes the change furthers the project, once CI passes and there are no merge conflicts (Ethan, 15 Dec 2026).

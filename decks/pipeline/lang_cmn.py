@@ -1,16 +1,15 @@
-"""Mandarin (Taiwan): the most frequent words in Tatoeba's Mandarin sentences, shown in Traditional characters
-with Taiwan glyph forms and Taiwan readings where CC-CEDICT gives one, meanings from CC-CEDICT."""
+"""Mandarin: the most frequent words in Tatoeba's Mandarin sentences, in Simplified characters (mainland glyph
+forms) with standard pinyin, meanings from CC-CEDICT."""
 import collections, os, re
 import jieba
 from opencc import OpenCC
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, english_profile, best_meaning, EnglishStats
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
 from lang_yue import read_zip_lines, LINE, clean_glosses, HAN
 
-CFG = {"code": "cmn", "name": "Mandarin", "title": brand.deck_title("Mandarin", "Taiwan 2000"),
-       "file": brand.file_name("Mandarin", "Taiwan 2000"), "template": "Han characters", "bcp47": "zh-TW", "size": 2000}
-TO_SIMP, TO_TW = OpenCC("t2s"), OpenCC("s2tw")
-TW_PR = re.compile(r"Taiwan pr\. \[([^\]]+)\]")
+CFG = {"code": "cmn", "name": "Mandarin", "title": brand.deck_title("Mandarin", "Core 2000"),
+       "file": brand.file_name("Mandarin", "Core 2000"), "template": "Han characters", "bcp47": "zh-CN", "size": 2000}
+TO_SIMP = OpenCC("t2s")
 TONES = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
 jieba.setLogLevel(60)
 
@@ -43,34 +42,20 @@ def pinyin(numbered):
 
 
 def load_cedict():
-    """trad headword -> [(pinyin, glosses)] without proper nouns; also the set of all trad headwords."""
+    """simplified headword -> [(pinyin, glosses)] without proper nouns."""
     out = collections.defaultdict(list)
     for line in read_zip_lines(os.path.join(DATA, "dict", "cedict_1_0_ts_utf-8_mdbg.zip")):
         m = LINE.match(line)
         if not m or not m.group(5) or m.group(3)[:1].isupper():
             continue
-        out[m.group(1)].append((m.group(3), m.group(5).split("/")))
+        out[m.group(2)].append((m.group(3), m.group(5).split("/")))
     return out
 
 
-def to_taiwan(text):
-    """(display text in Traditional characters, simplified copy of the same length for the segmenter)."""
-    simp = TO_SIMP.convert(text)
-    shown = text if simp != text else TO_TW.convert(text)   # already Traditional: keep the writer's own text
-    return shown, simp
-
-
 def segment(text):
-    shown, simp = to_taiwan(text)
-    if len(shown) != len(simp):
-        return shown, []
-    toks, i = [], 0
-    for t in jieba.cut(simp):
-        w = shown[i:i + len(t)]
-        i += len(t)
-        if HAN.match(w):
-            toks.append(w)
-    return shown, toks
+    """Sentences written in Traditional characters are converted to Simplified; returns (text, words)."""
+    simp = TO_SIMP.convert(text)
+    return simp, [t for t in jieba.cut(simp) if HAN.match(t)]
 
 
 def build():
@@ -99,11 +84,10 @@ def build():
         mean, idx = best_meaning([g for _, g, _ in cands], english_profile(pairs_by_word.get(w, []), stats))
         if not mean:
             continue
-        pin, _, raw = cands[idx]
-        tw = next((m.group(1) for g in raw for m in [TW_PR.search(g)] if m), None)
+        pin = cands[idx][0]
         rank_of[w] = len(entries) + 1
-        entries.append({"word": w, "reading": pinyin(tw or pin), "pos": "", "meaning": mean,
-                        "rank": len(entries) + 1, "key": w, "count": c, "tw_reading": bool(tw)})
+        entries.append({"word": w, "reading": pinyin(pin), "pos": "", "meaning": mean,
+                        "rank": len(entries) + 1, "key": w, "count": c})
         if len(entries) >= CFG["size"]:
             break
     by_word = collections.defaultdict(list)
@@ -111,9 +95,13 @@ def build():
         for t in set(toks):
             if t in rank_of:
                 by_word[t].append((p, toks, t))
+    def ok(p, w):
+        i = p["text"].find(w)
+        return i >= 0 and sentence_ok("cmn", p) and not inside_longer_han_word(p["text"], i, i + len(w), cedict)
+
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12)
+        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"])
         if best:
             p, _ = best
             t = p["text"]
@@ -127,12 +115,12 @@ def build():
                 if p["id"] in audio:
                     e["sent_audio"] = audio[p["id"]]
         e.setdefault("credit", "")
-        e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + (["taiwan_reading"] if e.pop("tw_reading") else [])
+        e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"]
     sources = [
-        ("CC-CEDICT", "https://cc-cedict.org", "CC BY-SA 4.0", "Meanings and pinyin readings (Taiwan readings where listed)"),
+        ("CC-CEDICT", "https://cc-cedict.org", "CC BY-SA 4.0", "Meanings and pinyin readings"),
         ("Tatoeba", "https://tatoeba.org", "CC BY 2.0 FR",
-         "Word frequencies, example sentences and translations (Simplified sentences converted to Traditional characters)"),
-        ("OpenCC", "https://github.com/BYVoid/OpenCC", "Apache 2.0", "Simplified to Traditional (Taiwan) conversion"),
+         "Word frequencies, example sentences and translations (sentences written in Traditional characters converted to Simplified)"),
+        ("OpenCC", "https://github.com/BYVoid/OpenCC", "Apache 2.0", "Traditional to Simplified conversion"),
         ("jieba", "https://github.com/fxsjy/jieba", "MIT", "Word segmentation"),
     ]
     people = sorted({(a["user"], a["licence"], "sentence recordings on Tatoeba") for e in entries

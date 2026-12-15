@@ -60,6 +60,23 @@ nav a:hover { color: var(--ink); }
 .sample-card .sent-en { font-size: 17px; color: var(--muted); }
 .sample-card .hint { font-size: 14px; color: var(--muted); margin-top: 18px; }
 .sample-card.revealed .reveal-cue { display: none; }
+.sample-card .answer, .mini-card .answer { display: none; margin-top: 10px; }
+.sample-card.revealed .answer, .mini-card.revealed .answer { display: block; }
+.answer .reading { color: var(--reading); }
+.answer .meaning { color: var(--muted); }
+.answer .meaning::before { content: "- "; }
+.card-credit { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.card-credit a { color: inherit; }
+
+/* Sample cards on deck pages */
+.preview-list { display: grid; gap: 12px; }
+.mini-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; position: relative; }
+.mini-card:focus-visible { outline: 3px solid var(--reading); outline-offset: 2px; }
+.mini-card .sent { font-size: 19px; font-family: var(--cjk), var(--font); padding-right: 48px; }
+.mini-card .blank { display: inline-block; min-width: 1.8em; border-bottom: 2px solid var(--accent); color: transparent; }
+.mini-card.revealed .blank { color: var(--accent); font-weight: 600; }
+.mini-card .sent-en { color: var(--muted); font-size: 15px; }
+.mini-card .rank { position: absolute; top: 12px; right: 14px; font-size: 12px; color: var(--muted); }
 .reveal-cue { color: var(--reading); }
 .card-brand { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9a9a9a; margin-top: 18px; }
 
@@ -131,3 +148,4 @@ nav a:hover { color: var(--ink); }
 .admin th { color: var(--muted); font-weight: 600; }
 .table-scroll { overflow-x: auto; }
 .copy-link { font: inherit; font-size: .8rem; width: 16em; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.footer-links a { margin-right: 16px; }

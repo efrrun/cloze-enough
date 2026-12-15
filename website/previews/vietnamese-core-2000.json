@@ -1,0 +1,109 @@
+{
+ "source": "Cloze Enough - Vietnamese - Core 2000.apkg",
+ "cards": [
+  {
+   "rank": 1128,
+   "word": "miếng",
+   "reading": "[miəŋ˧˦]",
+   "pos": "noun",
+   "meaning": "piece, crumb",
+   "before": "Tôi muốn ăn một ",
+   "blank": "miếng",
+   "after": " bánh.",
+   "translation": "I want to eat a piece of cake.",
+   "credit": "Tatoeba #8961939 (dotheduyet1999) / #7500536 (Ricardo14)",
+   "lang": "vi"
+  },
+  {
+   "rank": 23,
+   "word": "đến",
+   "reading": "[ʔɗen˧˦]",
+   "pos": "verb",
+   "meaning": "to arrive, to come",
+   "before": "À, bạn đã ",
+   "blank": "đến",
+   "after": " như đã hứa.",
+   "translation": "Ah, you came as promised.",
+   "credit": "Tatoeba #13877098 (leucammieuvu) / #13876732 (terrywallwork)",
+   "lang": "vi"
+  },
+  {
+   "rank": 323,
+   "word": "bán",
+   "reading": "[ʔɓaːn˧˦]",
+   "pos": "verb",
+   "meaning": "to sell",
+   "before": "Ai đã ",
+   "blank": "bán",
+   "after": " nhà của họ?",
+   "translation": "Who sold their house?",
+   "credit": "Tatoeba #13901205 (leucammieuvu) / #13426643 (rul)",
+   "lang": "vi"
+  },
+  {
+   "rank": 441,
+   "word": "đôi",
+   "reading": "[ʔɗoj˧˧]",
+   "pos": "noun",
+   "meaning": "pair; two; double; one pair",
+   "before": "Tôi đã mua một ",
+   "blank": "đôi",
+   "after": " giày.",
+   "translation": "I bought a pair of shoes.",
+   "credit": "Tatoeba #9151031 (dotheduyet1999) / #18099 (CK)",
+   "lang": "vi"
+  },
+  {
+   "rank": 593,
+   "word": "ghế",
+   "reading": "[ɣe˧˦]",
+   "pos": "noun",
+   "meaning": "seat",
+   "before": "Mang thêm hai cái ",
+   "blank": "ghế",
+   "after": " nữa.",
+   "translation": "Bring a couple more chairs.",
+   "credit": "Tatoeba #5161352 (truongap) / #66454 (CK)",
+   "lang": "vi"
+  },
+  {
+   "rank": 871,
+   "word": "bóng",
+   "reading": "[ʔɓawŋ͡m˧˦]",
+   "pos": "noun",
+   "meaning": "a ball",
+   "before": "Cậu bé đã đá quả ",
+   "blank": "bóng",
+   "after": ".",
+   "translation": "The boy kicked the ball.",
+   "credit": "Tatoeba #11357142 (chaule3) / #11357137 (chaule3)",
+   "lang": "vi"
+  },
+  {
+   "rank": 1126,
+   "word": "gỗ",
+   "reading": "[ɣo˦ˀ˥]",
+   "pos": "noun",
+   "meaning": "wood, timber",
+   "before": "Cái bàn được làm bằng ",
+   "blank": "gỗ",
+   "after": ".",
+   "translation": "The table is made of wood.",
+   "credit": "Tatoeba #11413871 (chaule3) / #7805741 (CarpeLanam)",
+   "lang": "vi"
+  },
+  {
+   "rank": 1526,
+   "word": "khuya",
+   "reading": "[xwiə˧˧]",
+   "pos": "adjective",
+   "meaning": "late",
+   "before": "Anh không nên thức quá ",
+   "blank": "khuya",
+   "after": ".",
+   "translation": "You should not stay up too late.",
+   "credit": "Tatoeba #1581400 (ngdongit) / #1581399 (ngdongit)",
+   "lang": "vi"
+  }
+ ]
+}

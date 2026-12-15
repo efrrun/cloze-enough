@@ -4,16 +4,18 @@ Payments run through Stripe Checkout with Managed Payments enabled, so Stripe
 is the merchant of record and handles sales tax / VAT / GST.
 """
 import logging
+import re
 import secrets
 from collections import defaultdict
 from datetime import timedelta
 
 import stripe
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 
 from . import config, db, emailer
 from .catalog import CATALOG, by_price_id
@@ -26,9 +28,31 @@ stripe.api_key = config.STRIPE_SECRET_KEY
 app = FastAPI(title=config.SITE_NAME, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=config.BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=config.BASE_DIR / "templates")
-templates.env.globals.update(site_name=config.SITE_NAME, support_email=config.SUPPORT_EMAIL)
+templates.env.globals.update(
+    site_name=config.SITE_NAME,
+    support_email=config.SUPPORT_EMAIL,
+    site_url=config.SITE_URL,
+    refund_days=config.REFUND_DAYS,
+    business_location=config.BUSINESS_LOCATION,
+    link_days=config.DOWNLOAD_LINK_DAYS,
+    max_downloads=config.MAX_DOWNLOADS,
+    can_email=bool(config.RESEND_API_KEY),
+    policies_updated="15 December 2026",
+)
 
 db.init_db()
+
+
+def tatoeba_links(credit: str) -> Markup:
+    """Turn "Tatoeba #123 (name)" credits into links to the sentence pages."""
+    return Markup(re.sub(
+        r"#(\d+)",
+        lambda m: f'<a href="https://tatoeba.org/en/sentences/show/{m[1]}">#{m[1]}</a>',
+        str(escape(credit)),
+    ))
+
+
+templates.env.filters["tatoeba_links"] = tatoeba_links
 
 
 @app.middleware("http")
@@ -64,9 +88,51 @@ def about(request: Request):
     return templates.TemplateResponse(request, "about.html", {})
 
 
+@app.get("/terms", response_class=HTMLResponse)
+def terms(request: Request):
+    return templates.TemplateResponse(request, "terms.html", {})
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy(request: Request):
+    return templates.TemplateResponse(request, "privacy.html", {})
+
+
+@app.get("/refunds", response_class=HTMLResponse)
+def refunds(request: Request):
+    return templates.TemplateResponse(request, "refunds.html", {})
+
+
 @app.get("/cancel", response_class=HTMLResponse)
 def cancel(request: Request):
     return templates.TemplateResponse(request, "cancel.html", {})
+
+
+# ---------- For search engines ----------
+
+# Pages search engines should index. Checkout, success, download and resend
+# pages are private or one-off, so they're left out and disallowed.
+PUBLIC_PATHS = ["/", "/about", "/terms", "/privacy", "/refunds"]
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots():
+    return (
+        "User-agent: *\n"
+        "Disallow: /checkout\nDisallow: /success\nDisallow: /download/\n"
+        "Disallow: /resend\nDisallow: /cancel\nDisallow: /webhooks/\nDisallow: /admin\n"
+        f"Sitemap: {config.SITE_URL}/sitemap.xml\n"
+    )
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    routes = {getattr(r, "path", None) for r in app.routes}
+    paths = [p for p in PUBLIC_PATHS if p in routes] + [f"/decks/{slug}" for slug in CATALOG]
+    urls = "".join(f"<url><loc>{escape(config.SITE_URL + p)}</loc></url>" for p in paths)
+    body = ('<?xml version="1.0" encoding="UTF-8"?>'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    return Response(body, media_type="application/xml")
 
 
 @app.get("/healthz")

@@ -6,6 +6,17 @@
   <title>{% block title %}{{ site_name }}: Anki decks that teach words in sentences{% endblock %}</title>
   <meta name="description" content="{% block description %}Frequency-ordered Anki vocabulary decks where every word comes in a real sentence. Built from open data, reviewed by native speakers.{% endblock %}">
   <meta name="color-scheme" content="light dark">
+  {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel", "/admin")) %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ site_url }}{{ request.url.path }}">
+  <meta property="og:title" content="{{ self.title() | trim }}">
+  <meta property="og:description" content="{{ self.description() | trim }}">
+  <meta property="og:image" content="{{ site_url }}/static/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -25,6 +36,7 @@
          {{ site_name }} is not affiliated with Anki.</p>
       <p>Decks are licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and built from openly licensed data; sources are credited inside each deck and on the <a href="/about">About</a> page.
          Payments and sales tax are handled by Stripe.</p>
+      <p class="footer-links"><a href="/terms">Terms of sale</a> <a href="/refunds">{{ refund_days }}-day refunds</a> <a href="/privacy">Privacy</a> <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
     </div>
   </footer>
   <script>
