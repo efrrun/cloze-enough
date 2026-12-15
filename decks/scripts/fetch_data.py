@@ -273,7 +273,10 @@ def commons_audio():
                 orig = re.sub(r"/transcoded/([0-9a-f]/[0-9a-f]{2}/[^/]+)/[^/]+$", r"/\1", url)
                 jobs.append(([orig, url] if orig != url else [url], f"{d}/{saved}"))
         # upload.wikimedia.org rate-limits bulk downloads hard: fewer parallel downloads, longer pauses
-        c = fetch_many(jobs, workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
+        # Wikimedia answers most requests from GitHub's servers with HTTP 429 (about 40 files an hour), so give it
+        # a short slot per run until the requests carry contact details (see the Wikimedia User-Agent policy)
+        c = fetch_many(jobs, minutes=float(os.environ.get("CLOZE_COMMONS_MINUTES", "20")),
+                       workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
                        delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
             mark("commons_v2_" + L)
@@ -352,9 +355,9 @@ def fetch_one(job, delay=None):
     return "failed"
 
 
-def fetch_many(jobs, workers=None, delay=None):
+def fetch_many(jobs, workers=None, delay=None, minutes=None):
     _fail_streak["n"] = 0
-    AUDIO_DEADLINE[0] = time.time() + 60 * AUDIO_MINUTES
+    AUDIO_DEADLINE[0] = time.time() + 60 * min(AUDIO_MINUTES, minutes or AUDIO_MINUTES)
     counts = {"ok": 0, "skip": 0, "failed": 0, "budget": 0}
     with ThreadPoolExecutor(workers or int(os.environ.get("CLOZE_WORKERS", "3"))) as pool:
         for i, r in enumerate(pool.map(lambda j: fetch_one(j, delay), jobs), 1):
