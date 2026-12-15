@@ -19,6 +19,7 @@ app/
   db.py        SQLite orders table, idempotent order creation, download claims
   catalog.py   loads catalog.json (your products)
   emailer.py   download emails via Resend (logs instead if no API key)
+  net.py       outgoing HTTP for Stripe and Resend: httpx locally, fetch() on Workers (no sockets there)
   config.py    settings from environment / .env
 templates/     Jinja2 HTML pages
 static/        CSS and screenshots
@@ -113,6 +114,16 @@ The address is `https://cloze-enough.<your-subdomain>.workers.dev`.
 **Every push to `main` that touches `website/`** then runs the *Website on Cloudflare*
 workflow: it runs the Worker locally and checks every page, finds or creates the D1 database,
 KV namespace and workers.dev subdomain, applies `migrations/`, deploys, and checks the live site.
+When `STRIPE_SECRET_KEY` is set it also creates the Stripe webhook endpoint for
+`SITE_URL/webhooks/stripe` (`scripts/stripe_webhook.py`) and stores its signing secret on the
+Worker, so `STRIPE_WEBHOOK_SECRET` only needs setting by hand if you want to override it. It
+then starts a real sandbox checkout for the hidden test product and fails the deploy, printing
+the Worker log, if checkout doesn't reach Stripe.
+
+**Test purchase:** with a test key (`sk_test_...`), `/decks/test-purchase` sells a hidden CA$1
+product (`TEST_PRICE_ID`, defaulting to the sandbox price in the workflow) whose download is a
+small text file. It's left off the home page and sitemap, marked noindex, and switches itself
+off with a live key. Pay with card 4242 4242 4242 4242.
 
 **Secrets** (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ADMIN_PASSWORD`):
 add them as GitHub Actions secrets and the next deploy copies them to the Worker. Until the
@@ -160,8 +171,16 @@ The page looks the same whether or not the address has bought anything.
 
 Set `ADMIN_PASSWORD` in `.env` (at least 12 characters) and open `/admin`. Your browser asks
 for a username and password: any username works. The page lists every order with its email,
-amount, download count and link, plus totals per deck. It's read-only. Refunds happen in the
-Stripe Dashboard. With no password set, `/admin` returns 404.
+amount, download count and link, plus totals per deck. It's read-only.
+
+## Refunds
+
+Sales are final: buyers tick a required box asking for immediate delivery and accepting that
+they can't cancel once it's delivered (the EU and UK withdrawal waiver for digital content), and
+`/checkout` refuses without it. Faulty decks are still fixed or refunded, and statutory rights
+are kept. Refunds you do give happen in the Stripe Dashboard. Under Managed Payments, Link
+support can still refund within 60 days in some cases; turn off auto-approval in Dashboard >
+Settings > Managed Payments. With no password set, `/admin` returns 404.
 
 ## Next steps / ideas
 
