@@ -1,0 +1,47 @@
+{
+  "products": [
+    {
+      "slug": "cantonese-spoken-2000",
+      "language": "Cantonese",
+      "product": "Spoken 2000",
+      "tagline": "The 2,000 words Hong Kong people actually say, in real spoken sentences.",
+      "description": "Words are ranked by how often they come up in recorded everyday Cantonese conversation, not in written Chinese. Every card has traditional characters, Jyutping, an English meaning and a spoken-Cantonese example sentence with the word blanked out.",
+      "file": "Cloze Enough - Cantonese - Spoken 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "script_note": "Traditional characters with Hong Kong glyph forms, Jyutping, and an extra card for writing each word.",
+      "features": ["Jyutping on every word", "Spoken, not written, Cantonese", "Write card for characters"],
+      "sample_sentence": {"before": "我哋今晚去", "word": "食", "after": "飯啦。", "translation": "Let's go eat tonight."},
+      "screenshots": []
+    },
+    {
+      "slug": "tagalog-core-2000",
+      "language": "Tagalog",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Tagalog words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Tagalog. Every card has the word, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Tagalog - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {"before": "Gusto kong ", "word": "kumain", "after": " ngayon.", "translation": "I want to eat now."},
+      "screenshots": []
+    },
+    {
+      "slug": "vietnamese-core-2000",
+      "language": "Vietnamese",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Vietnamese words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Vietnamese, including common multi-syllable words. Every card has the word, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Vietnamese - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Multi-syllable words", "Audio where available"],
+      "sample_sentence": {"before": "Tôi muốn ", "word": "ăn", "after": " cơm.", "translation": "I want to eat rice."},
+      "screenshots": []
+    }
+  ]
+}

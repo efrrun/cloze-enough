@@ -1,0 +1,110 @@
+# Cloze Enough website
+
+The storefront for Cloze Enough decks, built with FastAPI. Run every command below from this
+`website/` folder. The site's colours and fonts mirror `decks/pipeline/brand.py`, so it looks
+like the cards.
+
+- **Payments:** Stripe Checkout with **Managed Payments** enabled. Stripe is the
+  merchant of record, so it calculates, collects and remits sales tax / VAT / GST.
+- **Fulfilment:** a signed Stripe webhook creates the order (idempotently, since webhooks
+  can be delivered more than once) and emails the buyer a download link that expires.
+- **Downloads:** files stay private on the server. Each order gets a random token with an
+  expiry date and a download cap, enforced atomically in SQLite.
+- **Hosting:** Docker Compose plus Cloudflare Tunnel, so the site is public without opening
+  router ports or exposing your home IP.
+
+```
+app/
+  main.py      routes: pages, /checkout, /webhooks/stripe, /success, /download/{token}
+  db.py        SQLite orders table, idempotent order creation, download claims
+  catalog.py   loads catalog.json (your products)
+  emailer.py   download emails via Resend (logs instead if no API key)
+  config.py    settings from environment / .env
+templates/     Jinja2 HTML pages
+static/        CSS and screenshots
+files/         your .apkg files (private; not committed)
+tests/         pytest suite (Stripe calls are mocked)
+```
+
+---
+
+## 1. Run it locally
+
+Use Python 3.12 or newer (works on Windows, macOS or Linux).
+
+```bash
+cd website
+python -m venv .venv
+# Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest                      # should report 13 passed
+cp .env.example .env        # Windows: copy .env.example .env
+```
+
+## 2. Set up Stripe (test mode first)
+
+1. Create a Stripe account and stay in **test mode** (toggle in the Dashboard).
+2. Activate **Managed Payments** under Settings → Managed Payments. Stripe reviews
+   eligibility, so do this early.
+3. Under **Product catalog**, create one product per deck. Choose a **tax code labelled
+   "Eligible for Managed Payments"** (a digital media / downloadable content code).
+   Copy the resulting **Price ID** (`price_...`).
+4. Put your secret key (`sk_test_...`) in `.env` as `STRIPE_SECRET_KEY`.
+
+## 3. Add your decks
+
+1. Build a deck with the pipeline in `decks/` (the GitHub Actions "Build decks" workflow),
+   and download the .apkg file from the workflow run's artifacts.
+2. Put the .apkg file in `website/files/`, keeping the pipeline's file name
+   (e.g. `Cloze Enough - Tagalog - Core 2000.apkg`).
+3. In `catalog.json`, each deck already has an entry. A deck with an empty `stripe_price_id`
+   shows as **Coming soon** and can't be bought. When a deck is marked Ready in the tracker
+   (after native review), create its product in Stripe, then fill in `stripe_price_id` and
+   `price_display`. Replace the `sample_sentence` with a real card from the built deck, and
+   add screenshots to `static/`, listed under `screenshots`.
+4. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
+   rebuild the decks, so each deck's About card links back to the store.
+
+## 4. Test a purchase end to end
+
+Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then in two terminals:
+
+```bash
+stripe listen --forward-to localhost:8000/webhooks/stripe   # prints whsec_... -> put in .env
+uvicorn app.main:app --reload
+```
+
+Open http://localhost:8000, buy a deck with test card `4242 4242 4242 4242`, any future
+expiry date and any CVC, and download it from the success page. Try a few billing countries
+to see how the tax changes.
+
+## 5. Go live on your home PC
+
+**Recommended:** install Ubuntu Server (simplest to keep running unattended). On Windows,
+Docker Desktop with WSL2 also works, but you have to set Windows to never sleep and to
+start Docker on login.
+
+1. Install Docker and Docker Compose.
+2. Buy a domain and add it to a free Cloudflare account.
+3. In Cloudflare Zero Trust → Networks → Tunnels, create a tunnel. Add a public hostname
+   (e.g. `clozeenough.com`) pointing to service `http://shop:8000`. Copy the tunnel
+   token into `.env` as `CLOUDFLARE_TUNNEL_TOKEN`.
+4. Set `SITE_URL=https://clozeenough.com` in `.env`.
+5. In Stripe, switch to live mode. Create live products and prices, then update
+   `catalog.json` and `STRIPE_SECRET_KEY`. Under Developers → Webhooks, add the endpoint
+   `https://clozeenough.com/webhooks/stripe` with the events
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+   Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+6. Optional: create a Resend account, verify your domain and set `RESEND_API_KEY` and
+   `EMAIL_FROM`, so buyers get the download link by email.
+7. Start the site: `docker compose up -d --build`.
+8. Point a free uptime monitor (e.g. UptimeRobot) at `https://clozeenough.com/healthz`
+   so you're emailed if the site goes down.
+9. Back up `data/shop.db` regularly (it holds your orders and download tokens).
+
+## Next steps / ideas
+
+- A "resend my download link" form (look the order up by email)
+- A free sample-deck page that collects email addresses
+- An admin page listing orders, protected by a password
+- Deck previews rendered from the .apkg (it's a zip containing SQLite, so it's readable from Python)

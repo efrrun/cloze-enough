@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="notice">
+  <h1>This download link isn't available</h1>
+  {% if reason == "expired" %}<p>The link has expired.</p>
+  {% elif reason == "limit" %}<p>The link has reached its download limit.</p>
+  {% else %}<p>We couldn't find that link.</p>{% endif %}
+  <p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your receipt and we'll send a new one.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}: {{ product.name }}{% endblock %}
+{% block description %}{{ product.tagline }}{% endblock %}
+{% block content %}
+<article class="product">
+  <div class="product-info">
+    <p class="card-lang">{{ product.language }}</p>
+    <h1>{{ product.product }}</h1>
+    <p class="lead">{{ product.tagline }}</p>
+    <ul class="tags">{% for f in product.features %}<li>{{ f }}</li>{% endfor %}</ul>
+    <p>{{ product.description }}</p>
+    {% if product.script_note %}<p>{{ product.script_note }}</p>{% endif %}
+
+    {% if product.available %}
+    <form action="/checkout" method="post" class="buy">
+      <input type="hidden" name="slug" value="{{ product.slug }}">
+      <button class="btn btn-lg" type="submit">Buy for {{ product.price_display }}</button>
+    </form>
+    <p class="fine">Sales tax is calculated at checkout. You'll get a download link on the next page and by email.</p>
+    {% else %}
+    <div class="buy">
+      <span class="badge badge-lg">Coming soon</span>
+      <p>This deck is being reviewed by a native speaker.
+         <a href="mailto:{{ support_email }}?subject={{ ('Tell me when ' ~ product.name ~ ' is ready') | urlencode }}">Email us</a> to hear when it's ready.</p>
+    </div>
+    {% endif %}
+
+    <h2 class="small-heading">What's on each card</h2>
+    <ul class="plain">
+      <li>The word{% if product.script_note %} and its reading{% endif %}, part of speech and English meaning</li>
+      <li>An example sentence with the word blanked out, and its English translation</li>
+      <li>Audio where openly licensed recordings exist</li>
+    </ul>
+  </div>
+  <div class="gallery">
+    {% set p = product %}
+    {% include "_sample_card.html" %}
+    {% for s in product.screenshots %}
+    <img src="/static/{{ s }}" alt="{{ product.name }} screenshot {{ loop.index }}">
+    {% endfor %}
+  </div>
+</article>
+{% endblock %}
