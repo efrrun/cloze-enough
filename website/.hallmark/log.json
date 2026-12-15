@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "the table",
+  "theme": "custom",
+  "hero": "head left on felt, tile tray right",
+  "nav": "wordmark left, links right, on felt",
+  "footer": "hairline and links",
+  "imagery": "the product",
+  "photos": [],
+  "signature": "face-down tile in the tray",
+  "sections": [
+   "felt hero",
+   "points ledger",
+   "deck racks",
+   "footer"
+  ],
+  "waived": [
+   "39b",
+   "49b",
+   "78",
+   "79",
+   "77"
+  ],
+  "prompt": "Anki deck shop, mahjong felt and tray",
+  "date": "2026-12-15"
+ }
+]
