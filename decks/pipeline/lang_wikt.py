@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
+from common import OUT, apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -203,10 +203,12 @@ def build(code):
         return form2lemma.get(t) if t in prefer_form or t not in lemmas else t
 
     cnt = collections.Counter()
+    surfaces = collections.defaultdict(collections.Counter)
     for t, n in raw.items():
         lem = lemma_of(t)
         if lem in lemmas:
             cnt[lem] += n
+            surfaces[lem][t] += n
     # which translated sentences contain each word (used to pick the right sense and the example)
     pair_toks = []
     pairs_by_lemma = collections.defaultdict(list)
@@ -292,6 +294,13 @@ def build(code):
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
     entries = finalize(entries, cfg["size"])
+    # for reviewing the word list: which sentence tokens were counted as each word
+    os.makedirs(os.path.join(OUT, code), exist_ok=True)
+    with open(os.path.join(OUT, code, "word_forms.tsv"), "w", encoding="utf-8") as f:
+        f.write("rank\tword\tcount\ttokens counted\n")
+        for e in entries:
+            f.write(f"{e['rank']}\t{e['word']}\t{cnt[e['key']]}\t" +
+                    " ".join(f"{t}:{n}" for t, n in surfaces[e["key"]].most_common(6)) + "\n")
     sources = [
         ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
          "Meanings, parts of speech and IPA"),

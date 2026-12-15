@@ -90,7 +90,7 @@ def build():
         rank_of[w] = len(entries) + 1
         entries.append({"word": w, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), pos_of[w].most_common(1)[0][0]),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
-        if len(entries) >= int(CFG["size"] * POOL):
+        if len(entries) >= int(CFG["size"] * POOL * 1.5):   # few translated sentences: look further down the list
             break
     rank_of[""] = 0   # particles and endings count as known when judging a sentence
     by_word = collections.defaultdict(list)
@@ -102,7 +102,7 @@ def build():
     apply_overrides("kor", entries)   # hand-written meanings first, so example sentences match them
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12,
+        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=20,   # counted in morphemes, not words
                              ok=lambda p, h: sentence_ok("kor", p), meaning=e["meaning"], audio=s_audio)
         if best:
             p, (a, b) = best
