@@ -9,7 +9,7 @@ on:
         default: "yue tgl vie"
 
 permissions:
-  contents: write   # publishes build output to the separate "builds" branch
+  contents: read   # builds go to Google Drive, never to this public repo
 
 jobs:
   build:
@@ -25,10 +25,9 @@ jobs:
       CLOZE_OUT: out
       CLOZE_NO_ZIP: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Built decks are paid content and this repo is public: builds go to a private repo instead (see publish_build.sh).
-      REPO_PRIVATE: ${{ github.event.repository.private }}
-      BUILDS_REPO: ${{ vars.BUILDS_REPO }}
-      BUILDS_TOKEN: ${{ secrets.BUILDS_TOKEN }}
+      # Built decks are paid content and this repo is public: builds go to Google Drive instead (see publish_build.sh).
+      RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+      DRIVE_BUILDS_FOLDER_ID: ${{ vars.DRIVE_BUILDS_FOLDER_ID || '1_NNozNNvQoGTh8vGX74p6Ni05mNlgr6a' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +75,7 @@ jobs:
           path: decks/out_noaudio
           retention-days: 14
 
-      - name: Publish no-audio build to the builds branch
+      - name: Publish no-audio build to Google Drive
         run: bash scripts/publish_build.sh out_noaudio "no audio, run ${{ github.run_number }}"
 
       - name: Download audio (time-limited)
@@ -112,7 +111,7 @@ jobs:
           mkdir -p out
           { echo "== data files"; find data/cloze_data -maxdepth 2 -not -path '*/_raw*' | head -200; du -sh data/cloze_data/* 2>/dev/null; } > out/data_summary.txt
 
-      - name: Publish full build to the builds branch
+      - name: Publish full build to Google Drive
         if: always()
         run: bash scripts/publish_build.sh out "with audio, run ${{ github.run_number }}"
 

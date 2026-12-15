@@ -1,53 +1,32 @@
 #!/usr/bin/env bash
-# Publish a build folder (decks, reports, review samples) to a "builds" branch so Claude can fetch
-# it with git for review. The branch is force-pushed as a single commit each time, so old builds do
-# not pile up. main never contains built decks.
+# Publish a build folder (decks, reports, review samples) to Ethan's Google Drive, in
+# "Cloze Enough/Deck builds/<out or out_noaudio>/<code>/", so Claude can read it with the Drive
+# connector. The GitHub repo is public and built decks are paid content, so builds never go to git
+# or to Actions artifacts.
 #
-# The main repo is public, and built decks are paid content, so builds never go to this repo's own
-# branch while it is public. They go to the private repo named by the BUILDS_REPO variable (e.g.
-# efrrun/cloze-enough-builds), pushed with the BUILDS_TOKEN secret. Without both, nothing is published.
+# Needs the RCLONE_DRIVE_TOKEN secret (the token JSON from `rclone authorize "drive"`) and the
+# DRIVE_BUILDS_FOLDER_ID variable (the "Deck builds" folder's ID). Without both, nothing is published.
+# Each language folder is replaced as a whole; languages this run did not build are left alone.
+# Loose media/ folders are skipped because the audio is already inside each .apkg.
 set -euo pipefail
 src="$1"; msg="$2"
 [ -d "$src" ] || { echo "no $src folder, skipping"; exit 0; }
-if [ "${REPO_PRIVATE:-false}" = "true" ] && [ -z "${BUILDS_REPO:-}" ]; then
-  remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-elif [ -n "${BUILDS_REPO:-}" ] && [ -n "${BUILDS_TOKEN:-}" ]; then
-  [ "$BUILDS_REPO" != "$GITHUB_REPOSITORY" ] || { echo "::error::BUILDS_REPO must be a separate private repo"; exit 1; }
-  remote="https://x-access-token:${BUILDS_TOKEN}@github.com/${BUILDS_REPO}.git"
-else
-  echo "::warning::Not publishing $src: this repo is public. Set the BUILDS_REPO variable and BUILDS_TOKEN secret to publish builds to a private repo."
+if [ -z "${RCLONE_DRIVE_TOKEN:-}" ] || [ -z "${DRIVE_BUILDS_FOLDER_ID:-}" ]; then
+  echo "::warning::Not publishing $src: set the RCLONE_DRIVE_TOKEN secret and DRIVE_BUILDS_FOLDER_ID variable."
   exit 0
 fi
-publish() {
-  tmp=$(mktemp -d)
-  cp -r "$src" "$tmp/"
-  cd "$tmp" || return 1
-  git init -q -b builds
-  git config user.name "cloze-enough-bot"
-  git config user.email "actions@users.noreply.github.com"
-  # keep the other build folder (out / out_noaudio) from the previous publish, and inside each folder keep
-  # the languages this run did not build (so a "spa fra deu" run does not wipe the "yue tgl vie" decks)
-  if git fetch -q --depth 1 "$remote" builds 2>/dev/null; then
-    for d in out out_noaudio; do
-      if [ ! -e "$d" ]; then
-        git checkout -q FETCH_HEAD -- "$d" 2>/dev/null || true
-      else
-        for sub in $(git ls-tree --name-only FETCH_HEAD "$d/" 2>/dev/null); do
-          [ -e "$sub" ] || git checkout -q FETCH_HEAD -- "$sub" 2>/dev/null || true
-        done
-      fi
-    done
-  fi
-  git add -A
-  git commit -q -m "Build: $msg"
-  # lease on the commit we merged with, so a build published meanwhile by another run is never lost
-  base=$(git rev-parse -q --verify FETCH_HEAD 2>/dev/null || true)
-  git push -q --force-with-lease="builds:${base}" "$remote" builds
-}
-# two runs finishing together race for the branch: retry with a fresh merge
-for attempt in 1 2 3 4 5; do
-  (publish) && break
-  [ "$attempt" = 5 ] && exit 1
-  echo "push failed, retrying ($attempt)"; sleep $((attempt * 15))
+command -v rclone >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq rclone >/dev/null; }
+export RCLONE_CONFIG_GDRIVE_TYPE=drive
+export RCLONE_CONFIG_GDRIVE_SCOPE=drive
+export RCLONE_CONFIG_GDRIVE_TOKEN="$RCLONE_DRIVE_TOKEN"
+export RCLONE_CONFIG_GDRIVE_ROOT_FOLDER_ID="$DRIVE_BUILDS_FOLDER_ID"
+dest="gdrive:$(basename "$src")"
+for d in "$src"/*/; do
+  [ -d "$d" ] || continue
+  code=$(basename "$d")
+  rclone sync "$d" "$dest/$code" --exclude "media/**" --drive-use-trash=false --retries 5 --stats-log-level NOTICE
 done
-echo "published $src to the builds branch"
+# top-level files (build_log.txt, data_summary.txt) plus a note saying which run this is
+echo "Build: $msg ($(date -u +%Y-%m-%dT%H:%MZ))" > "$src/BUILD.txt"
+rclone copy "$src" "$dest" --max-depth 1 --retries 5
+echo "published $src to Google Drive (Deck builds/$(basename "$src"))"
