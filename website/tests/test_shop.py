@@ -225,6 +225,39 @@ def test_old_database_gets_new_column(client, tmp_path):
     with sqlite3.connect(main.config.DB_PATH) as conn:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(orders)")]
     assert "last_resend_at" in cols
+def test_real_previews_match_catalog():
+    """Every previews/<slug>.json belongs to a catalog deck and has well-formed cards."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    slugs = {p["slug"] for p in json.loads((root / "catalog.json").read_text(encoding="utf-8"))["products"]}
+    for f in (root / "previews").glob("*.json"):
+        assert f.stem in slugs
+        cards = json.loads(f.read_text(encoding="utf-8"))["cards"]
+        assert cards
+        for c in cards:
+            assert c["blank"] and c["translation"] and c["credit"].startswith("Tatoeba #")
+
+
+def test_preview_cards_shown_with_credits(client, tmp_path, monkeypatch):
+    import json, sys
+    previews = tmp_path / "previews"
+    previews.mkdir()
+    (previews / "test-deck.json").write_text(json.dumps({"cards": [
+        {"rank": 5, "word": "ulan", "reading": "", "meaning": "rain", "before": "May ", "blank": "ulan",
+         "after": " ngayon.", "translation": "It's raining.", "credit": "Tatoeba #12 (a) / #34 (b)", "lang": "tl"},
+        {"rank": 900, "word": "<b>x</b>", "reading": "", "meaning": "m", "before": "", "blank": "x",
+         "after": "", "translation": "t", "credit": "Tatoeba #56 (c)", "lang": "tl"},
+    ]}))
+    monkeypatch.setenv("PREVIEWS_DIR", str(previews))
+    for mod in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
+        del sys.modules[mod]
+    from fastapi.testclient import TestClient
+    import app.main as main
+    page = TestClient(main.app).get("/decks/test-deck").text
+    assert "It&#39;s raining." in page and "#900" in page
+    assert 'href="https://tatoeba.org/en/sentences/show/12"' in page
+    assert "<b>x</b>" not in page  # card text is escaped
 
 
 def test_policy_pages_render_and_are_linked(client):

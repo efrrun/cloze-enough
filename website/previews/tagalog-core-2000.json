@@ -1,0 +1,109 @@
+{
+ "source": "Cloze Enough - Tagalog - Core 2000.apkg",
+ "cards": [
+  {
+   "rank": 276,
+   "word": "magluto",
+   "reading": "/maɡˈlutoʔ/",
+   "pos": "verb",
+   "meaning": "to cook",
+   "before": "Marunong ka bang ",
+   "blank": "magluto",
+   "after": " ng isda?",
+   "translation": "Do you know how to cook fish?",
+   "credit": "Tatoeba #13700150 (mervert1) / #69489 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 234,
+   "word": "hardin",
+   "reading": "/haɾˈdin/",
+   "pos": "noun",
+   "meaning": "garden",
+   "before": "Nagtanim ako ng rosas sa ",
+   "blank": "hardin",
+   "after": ".",
+   "translation": "I planted roses in the garden.",
+   "credit": "Tatoeba #1837927 (nonong) / #259568 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 288,
+   "word": "magulang",
+   "reading": "/maˈɡulaŋ/",
+   "pos": "noun",
+   "meaning": "parent",
+   "before": "Sinabi mo sa mga ",
+   "blank": "magulang",
+   "after": " mo?",
+   "translation": "Have you told your parents?",
+   "credit": "Tatoeba #2832063 (mervert1) / #2183955 (Hybrid)",
+   "lang": "tl"
+  },
+  {
+   "rank": 505,
+   "word": "prutas",
+   "reading": "/ˈpɾutas/",
+   "pos": "noun",
+   "meaning": "fruit",
+   "before": "Hindi masarap ang ",
+   "blank": "prutas",
+   "after": " na ito.",
+   "translation": "This fruit doesn't taste good.",
+   "credit": "Tatoeba #1369433 (nonong) / #1192397 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 848,
+   "word": "pinggan",
+   "reading": "/piŋˈɡan/",
+   "pos": "noun",
+   "meaning": "plate",
+   "before": "Hugasan ninyo ang mga ",
+   "blank": "pinggan",
+   "after": " ninyo!",
+   "translation": "Wash your plate!",
+   "credit": "Tatoeba #11447794 (qwertzu) / #8611009 (shekitten)",
+   "lang": "tl"
+  },
+  {
+   "rank": 1125,
+   "word": "lapis",
+   "reading": "/ˈlapis/",
+   "pos": "noun",
+   "meaning": "pencil; graphite; black lead",
+   "before": "Binigyan niya po ako ng ",
+   "blank": "lapis",
+   "after": ".",
+   "translation": "She gave me a pencil.",
+   "credit": "Tatoeba #11680593 (qwertzu) / #5136543 (Airvian)",
+   "lang": "tl"
+  },
+  {
+   "rank": 1417,
+   "word": "magdala",
+   "reading": "/maɡdaˈla/",
+   "pos": "verb",
+   "meaning": "to bring something; to carry",
+   "before": "Nakalimutan niyang ",
+   "blank": "magdala",
+   "after": " ng mga damit.",
+   "translation": "He forgot to bring clothes.",
+   "credit": "Tatoeba #2771096 (mervert1) / #1777407 (Spamster)",
+   "lang": "tl"
+  },
+  {
+   "rank": 1774,
+   "word": "lilim",
+   "reading": "/ˈlilim/",
+   "pos": "noun",
+   "meaning": "shade; shadow",
+   "before": "Nagbibigay ng ",
+   "blank": "lilim",
+   "after": " ang mga puno.",
+   "translation": "Trees provide shade.",
+   "credit": "Tatoeba #11447972 (qwertzu) / #8181705 (Hybrid)",
+   "lang": "tl"
+  }
+ ]
+}

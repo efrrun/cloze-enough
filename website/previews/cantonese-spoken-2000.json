@@ -1,0 +1,109 @@
+{
+ "source": "Cloze Enough - Cantonese - Spoken 2000.apkg",
+ "cards": [
+  {
+   "rank": 38,
+   "word": "睇",
+   "reading": "tai2",
+   "pos": "verb",
+   "meaning": "to look; to watch; to read",
+   "before": "你",
+   "blank": "睇",
+   "after": "完份報紙未呀？",
+   "translation": "Have you finished reading the newspaper?",
+   "credit": "Tatoeba #5761197 (nickyeow) / #5707381 (CK)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 39,
+   "word": "嘢",
+   "reading": "je5",
+   "pos": "noun",
+   "meaning": "thing; stuff",
+   "before": "你應該食啲",
+   "blank": "嘢",
+   "after": "先走。",
+   "translation": "You should eat something before you go.",
+   "credit": "Tatoeba #595048 (nickyeow) / #40193 (CK)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 323,
+   "word": "電視",
+   "reading": "din6 si6",
+   "pos": "",
+   "meaning": "TV show",
+   "before": "好悶呀，睇",
+   "blank": "電視",
+   "after": "先。",
+   "translation": "I'm bored. I'll watch TV.",
+   "credit": "Tatoeba #6551756 (nickyeow) / #5820638 (OsoHombre)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 561,
+   "word": "借",
+   "reading": "ze3",
+   "pos": "",
+   "meaning": "to lend; to borrow",
+   "before": "佢會",
+   "blank": "借",
+   "after": "佢本書俾你。",
+   "translation": "He'll lend you his book.",
+   "credit": "Tatoeba #4544272 (kaenif) / #295634 (CK)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 806,
+   "word": "傾偈",
+   "reading": "king1 gai2",
+   "pos": "",
+   "meaning": "to talk; to chat",
+   "before": "我哋好鍾意",
+   "blank": "傾偈",
+   "after": "㗎。",
+   "translation": "We enjoy talking.",
+   "credit": "Tatoeba #1976279 (fercheung) / #326572 (CK)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 1158,
+   "word": "經常",
+   "reading": "ging1 soeng4",
+   "pos": "",
+   "meaning": "often; frequently",
+   "before": "你係唔係",
+   "blank": "經常",
+   "after": "嚟呀？",
+   "translation": "Do you come here often?",
+   "credit": "Tatoeba #1895060 (fercheung) / #619636 (ulyssemc1)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 1436,
+   "word": "打開",
+   "reading": "daa2 hoi1",
+   "pos": "",
+   "meaning": "to open; to turn on",
+   "before": "唔該你",
+   "blank": "打開",
+   "after": "道門吖。",
+   "translation": "Please open the door.",
+   "credit": "Tatoeba #1097587 (nickyeow) / #39008 (CK)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 1712,
+   "word": "牙醫",
+   "reading": "ngaa4 ji1",
+   "pos": "",
+   "meaning": "dentist",
+   "before": "我要去睇吓",
+   "blank": "牙醫",
+   "after": "喇。",
+   "translation": "I've got to see a dentist.",
+   "credit": "Tatoeba #402164 (nickyeow) / #263606 (CK)",
+   "lang": "zh-HK"
+  }
+ ]
+}

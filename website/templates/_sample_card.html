@@ -1,11 +1,13 @@
 {# A small replica of a Cloze Enough card. Expects `p` (Product) in scope. #}
-{% set s = p.sample_sentence %}
+{% set s = p.hero_card %}
 {% if s %}
 <div class="sample-card" data-reveal role="button" tabindex="0" aria-pressed="false"
      aria-label="Sample {{ p.language }} card. Activate to reveal the missing word.">
-  <div class="sent"><span class="t">{{ s.before }}</span><span class="blank"><span class="t">{{ s.word }}</span></span><span class="t">{{ s.after }}</span></div>
+  <div class="sent"{% if s.lang %} lang="{{ s.lang }}"{% endif %}><span class="t">{{ s.before }}</span><span class="blank"><span class="t">{{ s.blank }}</span></span><span class="t">{{ s.after }}</span></div>
   <div class="sent-en">{{ s.translation }}</div>
+  {% if s.meaning %}<div class="answer"><span class="t" lang="{{ s.lang }}">{{ s.word }}</span>{% if s.reading %} <span class="reading">{{ s.reading }}</span>{% endif %} <span class="meaning">{{ s.meaning }}</span></div>{% endif %}
   <div class="hint">Which word is missing? <span class="reveal-cue">Tap to check</span></div>
   <div class="card-brand">{{ site_name }} - {{ p.language }}</div>
 </div>
+{% if s.credit %}<p class="card-credit">Sentences: {{ s.credit | tatoeba_links }}, CC BY 2.0 FR</p>{% endif %}
 {% endif %}

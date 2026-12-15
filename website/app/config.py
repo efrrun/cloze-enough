@@ -31,6 +31,8 @@ EMAIL_FROM = os.getenv("EMAIL_FROM", f"{SITE_NAME} <orders@example.com>")
 DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "data" / "shop.db"))
 FILES_DIR = Path(os.getenv("FILES_DIR", BASE_DIR / "files"))
 CATALOG_PATH = Path(os.getenv("CATALOG_PATH", BASE_DIR / "catalog.json"))
+# Sample cards picked from built decks by scripts/make_previews.py.
+PREVIEWS_DIR = Path(os.getenv("PREVIEWS_DIR", BASE_DIR / "previews"))
 
 # Shown on the refund, terms and privacy pages.
 REFUND_DAYS = int(os.getenv("REFUND_DAYS", "30"))
