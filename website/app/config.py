@@ -45,8 +45,7 @@ def load(env) -> None:
     # Sample cards picked from built decks by scripts/make_previews.py.
     g["PREVIEWS_DIR"] = Path(get("PREVIEWS_DIR", BASE_DIR / "previews"))
 
-    # Shown on the refund, terms and privacy pages.
-    g["REFUND_DAYS"] = int(get("REFUND_DAYS", "30"))
+    # Shown on the terms and privacy pages.
     g["BUSINESS_LOCATION"] = get("BUSINESS_LOCATION", "British Columbia, Canada")
 
     # Orders page at /admin, behind HTTP Basic auth (any username). Left unset, or
