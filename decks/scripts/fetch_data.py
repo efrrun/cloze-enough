@@ -312,12 +312,13 @@ _fail_streak = {"n": 0}
 
 
 def to_mp3(data, ext, path):
-    """Convert a WAV / FLAC / OGG recording to a small mono MP3 (ffmpeg is installed on GitHub's runners)."""
+    """Convert a WAV / FLAC / OGG recording to a small mono MP3."""
     import subprocess, tempfile
     with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as t:
         t.write(data)
     try:
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", t.name, "-ac", "1", "-ar", "44100", "-b:a", "64k",
+        import imageio_ffmpeg     # bundled ffmpeg binary (GitHub's runner image no longer ships ffmpeg)
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", t.name, "-ac", "1", "-ar", "44100", "-b:a", "64k",
                         path + ".tmp.mp3"], check=True, timeout=60)
         os.replace(path + ".tmp.mp3", path)
     finally:
@@ -328,7 +329,8 @@ def fetch_one(job, delay=None):
     urls, path = job
     if os.path.exists(path) and os.path.getsize(path) > 0:
         return "skip"
-    if time.time() > AUDIO_DEADLINE[0] or _fail_streak["n"] > 200:
+    # 25 failures in a row means the server is refusing us (Wikimedia answers HTTP 429): stop and retry next run
+    if time.time() > AUDIO_DEADLINE[0] or _fail_streak["n"] > 25:
         return "budget"
     for url in urls:
         try:
