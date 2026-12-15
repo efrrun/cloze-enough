@@ -1,0 +1,71 @@
+name: Build decks
+
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: "Tatoeba language codes, space separated (e.g. yue tgl vie)"
+        required: true
+        default: "yue tgl vie"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      CLOZE_LANGS: ${{ inputs.languages }}
+      CLOZE_FETCH_OUT: data/cloze_data
+      CLOZE_DATA: data/cloze_data
+      CLOZE_OUT: out
+      CLOZE_NO_ZIP: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Restore downloaded data
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: data-${{ inputs.languages }}-${{ github.run_id }}
+          restore-keys: data-${{ inputs.languages }}-
+
+      - name: Download open data
+        run: python scripts/fetch_data.py
+
+      - name: Cantonese word frequencies
+        if: contains(inputs.languages, 'yue')
+        run: python scripts/prep_yue_freq.py data/yue_freq.json
+
+      - name: Build decks
+        working-directory: pipeline
+        env:
+          CLOZE_DATA: ../data/cloze_data
+          CLOZE_OUT: ../out
+          CLOZE_YUE_FREQ: ../data/yue_freq.json
+        run: |
+          mkdir -p ../out
+          python run.py $CLOZE_LANGS | tee ../out/build_log.txt
+
+      - name: Data summary
+        if: always()
+        run: |
+          mkdir -p out
+          { echo "== data files"; find data/cloze_data -maxdepth 2 -not -path '*/_raw*' | head -200; du -sh data/cloze_data/* 2>/dev/null; } > out/data_summary.txt
+
+      - name: Upload decks and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: decks-${{ github.run_number }}
+          path: out
+          retention-days: 14

@@ -1,0 +1,6 @@
+data/
+out/
+cloze_data/
+cloze_data.zip
+*.apkg
+__pycache__/

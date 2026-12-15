@@ -1,0 +1,27 @@
+"""Build Cloze Enough decks in parallel.  Usage: python3 run.py yue tgl vie"""
+import json, sys, traceback
+from concurrent.futures import ProcessPoolExecutor
+import common
+
+
+def one(code):
+    try:
+        if code == "yue":
+            import lang_yue
+            cfg, entries, sources, people = lang_yue.build()
+        else:
+            import lang_wikt
+            cfg, entries, sources, people = lang_wikt.build(code)
+        h, t = common.credits_block(cfg, sources, people)
+        path = common.build_deck(cfg, entries, h, t)
+        rep = common.qa_report(cfg, entries, {"apkg": path})
+        return code, rep
+    except Exception:
+        return code, {"error": traceback.format_exc()}
+
+
+if __name__ == "__main__":
+    codes = sys.argv[1:] or ["yue", "tgl", "vie"]
+    with ProcessPoolExecutor(len(codes)) as ex:
+        for code, rep in ex.map(one, codes):
+            print(code, json.dumps(rep, ensure_ascii=False, indent=1)[:1500])

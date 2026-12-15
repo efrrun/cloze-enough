@@ -1,0 +1,156 @@
+"""Tagalog and Vietnamese: core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
+English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
+import collections, gzip, json, os, re, unicodedata
+import brand
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence
+
+CFGS = {
+    "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
+            "file": brand.file_name("Tagalog", "Core 2000"), "template": "Alphabet", "bcp47": "tl", "size": 2000, "multi": False},
+    "vie": {"code": "vie", "name": "Vietnamese", "title": brand.deck_title("Vietnamese", "Core 2000"),
+            "file": brand.file_name("Vietnamese", "Core 2000"), "template": "Alphabet", "bcp47": "vi", "size": 2000, "multi": True},
+}
+SKIP_POS = {"name", "character", "symbol", "prefix", "suffix", "infix", "circumfix", "affix", "punct",
+            "proverb", "phrase", "romanization", "abbrev", "letter", "num_symbol", "contraction"}
+SKIP_TAGS = {"obsolete", "archaic", "rare", "dated", "misspelling", "nonstandard", "Internet", "slang", "vulgar"}
+POS_NAMES = {"noun": "noun", "verb": "verb", "adj": "adjective", "adv": "adverb", "pron": "pronoun",
+             "prep": "preposition", "conj": "conjunction", "intj": "interjection", "particle": "particle",
+             "num": "number", "det": "determiner", "classifier": "classifier", "postp": "postposition"}
+WORD_RE = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*", re.U)
+
+
+def norm(s):
+    return unicodedata.normalize("NFC", s).lower().replace("’", "'")
+
+
+def load_wikt(code):
+    lemmas = collections.defaultdict(list)   # word -> [entry]
+    form2lemma = {}
+    with gzip.open(os.path.join(DATA, "wiktionary", f"{code}.jsonl.gz"), "rt", encoding="utf-8") as f:
+        for line in f:
+            e = json.loads(line)
+            w = norm(e.get("word", ""))
+            if not w or e.get("pos") in SKIP_POS:
+                continue
+            good = []
+            for s in e.get("senses", []):
+                if s.get("form_of") or s.get("alt_of"):
+                    tgt = (s.get("form_of") or s.get("alt_of"))[0].get("word")
+                    if tgt:
+                        form2lemma.setdefault(w, norm(tgt))
+                    continue
+                if set(s.get("tags", [])) & SKIP_TAGS:
+                    continue
+                gl = [g for g in s.get("glosses", []) if g]
+                if gl:
+                    good.append(gl[-1])
+            if good:
+                e["_glosses"] = good
+                lemmas[w].append(e)
+            for fm in e.get("forms", []):
+                f_ = norm(fm.get("form", ""))
+                if f_ and f_ != w and " " not in f_:
+                    form2lemma.setdefault(f_, w)
+    return lemmas, form2lemma
+
+
+def tokens(text, multi, vocab, maxn=4):
+    """Single words, or for Vietnamese greedy longest match of up to maxn syllables against the dictionary."""
+    toks = [norm(t) for t in WORD_RE.findall(text)]
+    if not multi:
+        return toks
+    out, i = [], 0
+    while i < len(toks):
+        for n in range(min(maxn, len(toks) - i), 0, -1):
+            cand = " ".join(toks[i:i + n])
+            if n == 1 or cand in vocab:
+                out.append(cand); i += n
+                break
+    return out
+
+
+def short_meaning(glosses):
+    out = []
+    for g in glosses:
+        g = re.sub(r"\s*\([^)]{25,}\)", "", g).strip(" ;,.")
+        if g and g.lower() not in (x.lower() for x in out):
+            out.append(g)
+        if len("; ".join(out)) > 80:
+            break
+    m = "; ".join(out[:3])
+    return m if len(m) <= 110 else m[:107].rsplit(" ", 1)[0] + "…"
+
+
+def build(code):
+    cfg = CFGS[code]
+    multi = cfg["multi"]
+    lemmas, form2lemma = load_wikt(code)
+    pairs, all_sents = load_tatoeba(code)
+    vocab = set(lemmas) | set(form2lemma)
+    cnt = collections.Counter()
+    for text, _ in all_sents.values():
+        for t in tokens(text, multi, vocab):
+            lem = t if t in lemmas else form2lemma.get(t)
+            if lem in lemmas:
+                cnt[lem] += 1
+    entries, rank_of = [], {}
+    for w, c in cnt.most_common():
+        if c < int(os.environ.get("MINCOUNT", 3)):
+            break
+        ents = lemmas[w]
+        main = max(ents, key=lambda e: len(e["_glosses"]))
+        gl = [g for e in sorted(ents, key=lambda e: -len(e["_glosses"])) for g in e["_glosses"]]
+        mean = short_meaning(gl)
+        if not mean:
+            continue
+        ipa = next((s["ipa"] for e in ents for s in e.get("sounds", []) if s.get("ipa")), "")
+        rank_of[w] = len(entries) + 1
+        entries.append({"word": w, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
+                        "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
+        if len(entries) >= cfg["size"]:
+            break
+    # sentences
+    s_audio = load_tatoeba_audio(code)
+    w_audio = load_commons_audio(code)
+    by_word = collections.defaultdict(list)
+    for p in pairs:
+        toks = tokens(p["text"], multi, vocab)
+        lem_toks = [t if t in lemmas else form2lemma.get(t, t) for t in toks]
+        for t, lt in zip(toks, lem_toks):
+            if lt in rank_of:
+                by_word[lt].append((p, lem_toks, t))
+    used = set()
+    for e in entries:
+        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12)
+        if best:
+            p, surface = best
+            m = re.search(r"(?<![^\W\d_])" + re.escape(surface).replace(r"\ ", r"\s+") + r"(?![^\W\d_])",
+                          unicodedata.normalize("NFC", p["text"]), re.I | re.U)
+            if m:
+                used.add(p["id"])
+                t = unicodedata.normalize("NFC", p["text"])
+                a, b = m.span()
+                e["sentence"] = esc(t[:a]) + "<b>" + esc(t[a:b]) + "</b>" + esc(t[b:])
+                e["cloze"] = esc(t[:a]) + '<span class="blank">' + "_" * max(3, b - a) + "</span>" + esc(t[b:])
+                e["sentence_en"] = p["en"]
+                e["credit"] = f"Tatoeba #{p['id']} ({p['user']}) / #{p['en_id']} ({p['en_user']})"
+                if p["id"] in s_audio:
+                    e["sent_audio"] = s_audio[p["id"]]
+        e.setdefault("credit", "")
+        wa = w_audio.get(e["word"]) or w_audio.get(e["word"].capitalize())
+        if wa:
+            e["word_audio"] = wa[0]
+        e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
+    sources = [
+        ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
+         "Meanings, parts of speech and IPA"),
+        ("Tatoeba", "https://tatoeba.org", "CC BY 2.0 FR", "Word frequencies, example sentences and translations"),
+    ]
+    people = set()
+    for e in entries:
+        if e.get("sent_audio"):
+            people.add((e["sent_audio"]["user"], e["sent_audio"]["licence"], "sentence recordings on Tatoeba"))
+        if e.get("word_audio"):
+            a = e["word_audio"]
+            people.add((a["artist"] or "Unknown", a["licence"], f"Wikimedia Commons, File:{a['file']}"))
+    return cfg, entries, sources, sorted(people)

@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""
+Cloze Enough: download the open data for the first deck batch
+(Cantonese, Tagalog, Vietnamese) and pack it into one zip.
+
+Sources (all allow commercial use; most need attribution, some share-alike):
+  - Tatoeba sentences + English translations (CC BY 2.0 FR) and sentence audio
+    (only clips whose contributor chose a licence)
+  - English Wiktionary entries via kaikki.org (CC BY-SA 4.0) for Tagalog and Vietnamese
+  - Wikimedia Commons pronunciation recordings linked from those entries (free licences only)
+  - CC-Canto and its CC-CEDICT readings (CC BY-SA 3.0), CC-CEDICT (CC BY-SA 4.0)
+
+Needs only Python 3. Run:  python3 cloze_fetch_data.py
+Output: cloze_data.zip in the folder you run it from (roughly 100-300 MB).
+Safe to stop (Ctrl+C) and re-run: finished steps and files are skipped.
+"""
+import bz2, csv, gzip, io, json, os, shutil, sys, tarfile, time, urllib.parse, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
+
+OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
+UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.0 (personal flashcard project; contact via Anki deck page)"}
+# Tatoeba code -> English Wiktionary (kaikki.org) language name; None = no Wiktionary download needed
+KAIKKI_NAMES = {"yue": None, "tgl": "Tagalog", "vie": "Vietnamese"}
+LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
+AUDIO_CAP = 4000          # max Tatoeba clips per language
+COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
+
+
+def free_licence(lic):
+    """True for licences that allow commercial use and changes (CC0, public domain, CC BY, CC BY-SA)."""
+    t = lic.lower().replace("-", " ").replace("_", " ").replace("/", " ").split()
+    if not t or "nc" in t or "nd" in t or "noncommercial" in t or "noderivs" in t:
+        return False
+    s = " ".join(t)
+    return s.startswith(("cc0", "cc zero", "public domain", "pd", "cc by", "creative commons attribution"))
+
+csv.field_size_limit(10**9)
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def get(url, tries=4, timeout=120):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404, 410):
+                raise
+            time.sleep(3 * (i + 1))
+        except Exception:
+            time.sleep(3 * (i + 1))
+    raise RuntimeError("failed: " + url)
+
+
+def download(url, path):
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    log("  downloading", url)
+    tmp = path + ".part"
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
+        shutil.copyfileobj(r, f, 1 << 20)
+    os.replace(tmp, path)
+    return path
+
+
+def done(step):
+    return os.path.exists(os.path.join(OUT, ".done_" + step))
+
+
+def mark(step):
+    open(os.path.join(OUT, ".done_" + step), "w").close()
+
+
+# ---------------------------------------------------------------- Tatoeba
+def tatoeba():
+    if done("tatoeba"):
+        return
+    base = "https://downloads.tatoeba.org/exports"
+    raw = os.path.join(OUT, "_raw")
+    need_eng = set()
+    for L in LANGS:
+        sent = download(f"{base}/per_language/{L}/{L}_sentences_detailed.tsv.bz2", f"{raw}/{L}_detailed.tsv.bz2")
+        links = download(f"{base}/per_language/{L}/{L}-eng_links.tsv.bz2", f"{raw}/{L}-eng_links.tsv.bz2")
+        os.makedirs(f"{OUT}/tatoeba", exist_ok=True)
+        with bz2.open(links, "rt", encoding="utf-8") as f, open(f"{OUT}/tatoeba/{L}-eng_links.tsv", "w", encoding="utf-8") as o:
+            for line in f:
+                o.write(line)
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 2:
+                    need_eng.add(p[1])
+        with bz2.open(sent, "rt", encoding="utf-8") as f, open(f"{OUT}/tatoeba/{L}_sentences.tsv", "w", encoding="utf-8") as o:
+            o.write("id\ttext\tusername\n")
+            for line in f:
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 4:
+                    o.write(f"{p[0]}\t{p[2]}\t{p[3]}\n")
+    eng = download(f"{base}/per_language/eng/eng_sentences_detailed.tsv.bz2", f"{raw}/eng_detailed.tsv.bz2")
+    n = 0
+    with bz2.open(eng, "rt", encoding="utf-8") as f, open(f"{OUT}/tatoeba/eng_linked.tsv", "w", encoding="utf-8") as o:
+        o.write("id\ttext\tusername\n")
+        for line in f:
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 4 and p[0] in need_eng:
+                o.write(f"{p[0]}\t{p[2]}\t{p[3]}\n"); n += 1
+    log(f"  Tatoeba: kept {n} English translations")
+    mark("tatoeba")
+
+
+def tatoeba_audio():
+    if done("tatoeba_audio"):
+        return
+    raw = os.path.join(OUT, "_raw")
+    tb = download("https://downloads.tatoeba.org/exports/sentences_with_audio.tar.bz2", f"{raw}/sentences_with_audio.tar.bz2")
+    wanted = {}
+    for L in LANGS:
+        ids = set()
+        with open(f"{OUT}/tatoeba/{L}-eng_links.tsv", encoding="utf-8") as f:
+            for line in f:
+                ids.add(line.split("\t")[0])
+        wanted[L] = ids
+    rows = {L: [] for L in LANGS}
+    with tarfile.open(tb, "r:bz2") as t:
+        for m in t.getmembers():
+            if not m.isfile():
+                continue
+            for line in io.TextIOWrapper(t.extractfile(m), encoding="utf-8"):
+                p = line.rstrip("\n").split("\t")
+                if len(p) < 4:
+                    continue
+                if len(p) >= 5 and p[1].isdigit():      # newer format: sentence, audio id, user, licence, url
+                    sid, aid, user, lic, url = p[0], p[1], p[2], p[3], p[4]
+                else:                                   # older format: sentence, user, licence, url
+                    sid, aid, user, lic = p[0], "", p[1], p[2]
+                    url = p[3] if len(p) > 3 else ""
+                if not free_licence(lic):
+                    continue                      # no licence, or NC/ND: not usable in a paid deck
+                for L, ids in wanted.items():
+                    if sid in ids:
+                        rows[L].append((sid, aid, user, lic, url))
+    jobs = []
+    for L, rs in rows.items():
+        d = f"{OUT}/audio_tatoeba/{L}"
+        os.makedirs(d, exist_ok=True)
+        rs = rs[:AUDIO_CAP]
+        with open(f"{d}/_meta.tsv", "w", encoding="utf-8") as o:
+            o.write("sentence_id\taudio_id\tusername\tlicence\tattribution_url\n")
+            for r in rs:
+                o.write("\t".join(r) + "\n")
+        for r in rs:
+            urls = ([f"https://tatoeba.org/audio/download/{r[1]}"] if r[1] else []) + \
+                   [f"https://audio.tatoeba.org/sentences/{L}/{r[0]}.mp3"]
+            jobs.append((urls, f"{d}/{r[0]}.mp3"))
+        log(f"  Tatoeba audio {L}: {len(rs)} licensed clips")
+    fetch_many(jobs)
+    mark("tatoeba_audio")
+
+
+# ---------------------------------------------------------------- Wiktionary (kaikki)
+KEEP = ("word", "pos", "senses", "sounds", "forms", "etymology_text", "head_templates")
+
+
+def slim(e):
+    out = {k: e[k] for k in KEEP if k in e}
+    out["senses"] = [{k: s[k] for k in ("glosses", "tags", "examples", "form_of", "alt_of") if k in s}
+                     for s in e.get("senses", [])][:8]
+    out["sounds"] = [{k: s[k] for k in ("ipa", "audio", "mp3_url", "ogg_url", "tags") if k in s}
+                     for s in e.get("sounds", [])]
+    if "head_templates" in out:
+        out["head_templates"] = [{"expansion": h.get("expansion", "")} for h in out["head_templates"]][:2]
+    return out
+
+
+def kaikki():
+    for L, name in LANGS.items():
+        if not name or done("kaikki_" + L):
+            continue
+        url = f"https://kaikki.org/dictionary/{name}/kaikki.org-dictionary-{name}.jsonl"
+        raw = download(url, f"{OUT}/_raw/kaikki_{name}.jsonl")
+        os.makedirs(f"{OUT}/wiktionary", exist_ok=True)
+        n = 0
+        with open(raw, encoding="utf-8") as f, gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "wt", encoding="utf-8") as o:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except Exception:
+                    continue
+                o.write(json.dumps(slim(e), ensure_ascii=False) + "\n"); n += 1
+        log(f"  Wiktionary {name}: {n} entries")
+        mark("kaikki_" + L)
+
+
+def commons_audio():
+    for L, name in LANGS.items():
+        if not name or done("commons_" + L):
+            continue
+        files = {}
+        with gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "rt", encoding="utf-8") as f:
+            for line in f:
+                e = json.loads(line)
+                for s in e.get("sounds", []):
+                    fn = s.get("audio")
+                    url = s.get("mp3_url") or s.get("ogg_url")
+                    if fn and url and fn not in files:
+                        files[fn] = (url, e["word"])
+        names = list(files)[:COMMONS_CAP]
+        log(f"  Commons {name}: {len(names)} pronunciation files listed")
+        meta = {}
+        for i in range(0, len(names), 50):
+            batch = names[i:i + 50]
+            q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo",
+                                        "iiprop": "extmetadata", "titles": "|".join("File:" + n for n in batch)})
+            try:
+                data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q))
+            except Exception as ex:
+                log("   metadata batch failed:", ex); continue
+            for p in data.get("query", {}).get("pages", {}).values():
+                ii = (p.get("imageinfo") or [{}])[0].get("extmetadata", {})
+                title = p.get("title", "")[5:]
+                meta[title.replace(" ", "_")] = meta[title] = {
+                    "licence": ii.get("LicenseShortName", {}).get("value", ""),
+                    "artist": ii.get("Artist", {}).get("value", ""),
+                    "credit": ii.get("Credit", {}).get("value", ""),
+                }
+            time.sleep(0.5)
+        d = f"{OUT}/audio_commons/{L}"
+        os.makedirs(d, exist_ok=True)
+        jobs = []
+        with open(f"{d}/_meta.tsv", "w", encoding="utf-8") as o:
+            o.write("file\tword\tlicence\tartist\tsaved_as\n")
+            for i, fn in enumerate(names):
+                m = meta.get(fn) or meta.get(fn.replace("_", " ")) or {}
+                lic = m.get("licence", "")
+                if not free_licence(lic):
+                    continue
+                url, word = files[fn]
+                ext = ".mp3" if url.endswith(".mp3") else ".ogg"
+                saved = f"c{i:05d}{ext}"
+                artist = " ".join(m.get("artist", "").replace("\t", " ").split())
+                o.write(f"{fn}\t{word}\t{lic}\t{artist}\t{saved}\n")
+                jobs.append(([url], f"{d}/{saved}"))
+        fetch_many(jobs)
+        mark("commons_" + L)
+
+
+# ---------------------------------------------------------------- Chinese dictionaries
+def dictionaries():
+    if "yue" not in LANGS or done("dicts"):
+        return
+    d = f"{OUT}/dict"
+    download("https://cantonese.org/cccanto-170202.zip", f"{d}/cccanto-170202.zip")
+    download("https://cantonese.org/cccedict-canto-readings-150923.zip", f"{d}/cccedict-canto-readings-150923.zip")
+    download("https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip", f"{d}/cedict_1_0_ts_utf-8_mdbg.zip")
+    mark("dicts")
+
+
+# ---------------------------------------------------------------- helpers
+def fetch_one(job):
+    urls, path = job
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return "skip"
+    for url in urls:
+        try:
+            data = get(url, tries=3, timeout=60)
+            with open(path, "wb") as f:
+                f.write(data)
+            time.sleep(0.4)
+            return "ok"
+        except Exception:
+            continue
+    return "failed"
+
+
+def fetch_many(jobs):
+    counts = {"ok": 0, "skip": 0, "failed": 0}
+    with ThreadPoolExecutor(3) as pool:
+        for i, r in enumerate(pool.map(fetch_one, jobs), 1):
+            counts[r] += 1
+            if i % 250 == 0:
+                log(f"   {i}/{len(jobs)} {counts}")
+    log("   files:", counts)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
+             ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
+             ("Chinese dictionaries", dictionaries)]
+    for name, fn in steps:
+        log(f"\n== {name}")
+        try:
+            fn()
+        except Exception as ex:
+            log(f"  !! {name} failed: {ex}. Continuing; re-run later to retry.")
+    if os.environ.get("CLOZE_NO_ZIP"):
+        return
+    log("\nPacking zip (leaving out the large raw downloads)...")
+    import zipfile
+    with zipfile.ZipFile("cloze_data.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for root, _, fs in os.walk(OUT):
+            if "_raw" in root.split(os.sep):
+                continue
+            for fn in fs:
+                p = os.path.join(root, fn)
+                z.write(p, os.path.relpath(p, "."))
+    mb = os.path.getsize("cloze_data.zip") / 1e6
+    log(f"\nDone. Send this file back to Claude: {os.path.abspath('cloze_data.zip')} ({mb:.0f} MB)")
+    log("You can delete the cloze_data/_raw folder afterwards.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        log("\nStopped. Run again to continue where it left off.")
+        sys.exit(1)
