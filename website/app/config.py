@@ -31,6 +31,8 @@ EMAIL_FROM = os.getenv("EMAIL_FROM", f"{SITE_NAME} <orders@example.com>")
 DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "data" / "shop.db"))
 FILES_DIR = Path(os.getenv("FILES_DIR", BASE_DIR / "files"))
 CATALOG_PATH = Path(os.getenv("CATALOG_PATH", BASE_DIR / "catalog.json"))
+# Sample cards picked from built decks by scripts/make_previews.py.
+PREVIEWS_DIR = Path(os.getenv("PREVIEWS_DIR", BASE_DIR / "previews"))
 
 DOWNLOAD_LINK_DAYS = int(os.getenv("DOWNLOAD_LINK_DAYS", "30"))
 MAX_DOWNLOADS = int(os.getenv("MAX_DOWNLOADS", "10"))

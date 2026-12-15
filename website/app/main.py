@@ -4,6 +4,7 @@ Payments run through Stripe Checkout with Managed Payments enabled, so Stripe
 is the merchant of record and handles sales tax / VAT / GST.
 """
 import logging
+import re
 from datetime import timedelta
 
 import stripe
@@ -11,6 +12,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 
 from . import config, db, emailer
 from .catalog import CATALOG, by_price_id
@@ -26,6 +28,18 @@ templates = Jinja2Templates(directory=config.BASE_DIR / "templates")
 templates.env.globals.update(site_name=config.SITE_NAME, support_email=config.SUPPORT_EMAIL)
 
 db.init_db()
+
+
+def tatoeba_links(credit: str) -> Markup:
+    """Turn "Tatoeba #123 (name)" credits into links to the sentence pages."""
+    return Markup(re.sub(
+        r"#(\d+)",
+        lambda m: f'<a href="https://tatoeba.org/en/sentences/show/{m[1]}">#{m[1]}</a>',
+        str(escape(credit)),
+    ))
+
+
+templates.env.filters["tatoeba_links"] = tatoeba_links
 
 
 @app.middleware("http")

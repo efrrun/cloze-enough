@@ -35,6 +35,23 @@
   <div class="gallery">
     {% set p = product %}
     {% include "_sample_card.html" %}
+    {% if product.preview_cards | length > 1 %}
+    <section class="preview-list" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" class="small-heading">More cards from this deck</h2>
+      <p class="fine">Picked from across the deck, from common words to rarer ones. Tap a card to see the answer.</p>
+      {% for c in product.preview_cards[1:] %}
+      <div class="mini-card" data-reveal role="button" tabindex="0" aria-pressed="false"
+           aria-label="Card {{ c.rank }}. Activate to reveal the missing word.">
+        <span class="rank">#{{ c.rank }}</span>
+        <div class="sent" lang="{{ c.lang }}">{{ c.before }}<span class="blank"><span class="t">{{ c.blank }}</span></span>{{ c.after }}</div>
+        <div class="sent-en">{{ c.translation }}</div>
+        <div class="answer"><span lang="{{ c.lang }}">{{ c.word }}</span>{% if c.reading %} <span class="reading">{{ c.reading }}</span>{% endif %} <span class="meaning">{{ c.meaning }}</span></div>
+        <div class="card-credit">{{ c.credit | tatoeba_links }}</div>
+      </div>
+      {% endfor %}
+      <p class="fine">Example sentences from <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR. The full credits are inside the deck.</p>
+    </section>
+    {% endif %}
     {% for s in product.screenshots %}
     <img src="/static/{{ s }}" alt="{{ product.name }} screenshot {{ loop.index }}">
     {% endfor %}
