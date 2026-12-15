@@ -1,0 +1,109 @@
+{
+ "source": "kor.apkg",
+ "cards": [
+  {
+   "rank": 1221,
+   "word": "짜다",
+   "reading": "[t͡ɕ͈a̠da̠]",
+   "pos": "adjective",
+   "meaning": "to be salty, to be saline; to be stingy",
+   "before": "이 국 너무 ",
+   "blank": "짜요",
+   "after": ".",
+   "translation": "This soup is too salty.",
+   "credit": "Tatoeba #4950397 (rainbow4us) / #3737577 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 74,
+   "word": "만나다",
+   "reading": "[ma̠nna̠da̠]",
+   "pos": "verb",
+   "meaning": "to meet; to see (someone); to encounter (an event)",
+   "before": "내일 널 ",
+   "blank": "만나고",
+   "after": " 싶어.",
+   "translation": "I'd like to see you tomorrow.",
+   "credit": "Tatoeba #2881442 (cueyayotl) / #323095 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 333,
+   "word": "부모",
+   "reading": "[pumo̞]",
+   "pos": "noun",
+   "meaning": "parents",
+   "before": "어제 너희 ",
+   "blank": "부모",
+   "after": "님을 만났다.",
+   "translation": "I met your parents yesterday.",
+   "credit": "Tatoeba #11105941 (intertime) / #63320 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 444,
+   "word": "고기",
+   "reading": "[ko̞ɡi]",
+   "pos": "noun",
+   "meaning": "meat; flesh; fish (animal)",
+   "before": "이것이 ",
+   "blank": "고기",
+   "after": " 들어가요?",
+   "translation": "Does this food contain any meat?",
+   "credit": "Tatoeba #367963 (rike) / #367958 (rike)",
+   "lang": "ko"
+  },
+  {
+   "rank": 703,
+   "word": "바닥",
+   "reading": "[pɐdɐk̚]",
+   "pos": "noun",
+   "meaning": "floor; bottom; rock bottom",
+   "before": "난 ",
+   "blank": "바닥",
+   "after": "에 앉는 건 별로야.",
+   "translation": "I don't like sitting on the floor.",
+   "credit": "Tatoeba #8813328 (Eunhee) / #8813301 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 925,
+   "word": "어울리다",
+   "reading": "[ʌ̹uʎʎida̠]",
+   "pos": "verb",
+   "meaning": "to suit, to fit nicely, to match",
+   "before": "초록색이 너한테 ",
+   "blank": "어울려",
+   "after": ".",
+   "translation": "Green suits you.",
+   "credit": "Tatoeba #8365113 (Eunhee) / #17538 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 1184,
+   "word": "다행",
+   "reading": "[ta̠ɦɛŋ]",
+   "pos": "noun",
+   "meaning": "good fortune",
+   "before": "톰이 다시 건강해져서 ",
+   "blank": "다행",
+   "after": "이야.",
+   "translation": "I'm glad that Tom is healthy again.",
+   "credit": "Tatoeba #8358631 (Eunhee) / #7126125 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 1702,
+   "word": "중앙",
+   "reading": "[t͡ɕuŋa̠ŋ]",
+   "pos": "noun",
+   "meaning": "center, middle; central, primary",
+   "before": "천장 ",
+   "blank": "중앙",
+   "after": "에 둥근 전등이 매달려 있다.",
+   "translation": "A round light is hanging from the middle of the ceiling.",
+   "credit": "Tatoeba #8543822 (okja) / #3652057 (karloelkebekio)",
+   "lang": "ko"
+  }
+ ]
+}

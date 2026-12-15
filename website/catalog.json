@@ -117,6 +117,30 @@
         "translation": "He left an hour ago."
       },
       "screenshots": []
+    },
+    {
+      "slug": "korean-core-2000",
+      "language": "Korean",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Korean words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Korean. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Korean - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "script_note": "Hangul in a Korean typeface, set larger for easy reading.",
+      "features": [
+        "Frequency ordered",
+        "Example sentence on every card",
+        "Audio where available"
+      ],
+      "sample_sentence": {
+        "before": "이 국 너무 ",
+        "word": "짜요",
+        "after": ".",
+        "translation": "This soup is too salty."
+      },
+      "screenshots": []
     }
   ]
 }
