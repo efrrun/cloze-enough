@@ -116,7 +116,7 @@ def build():
         rank_of[w] = len(entries) + 1
         entries.append({"word": w, "reading": jp, "pos": "", "meaning": mean, "src": src,
                         "rank": len(entries) + 1, "key": w, "tags": []})
-        if len(entries) >= int(CFG["size"] * POOL):
+        if len(entries) >= int(CFG["size"] * POOL * 2):   # few translated sentences: look further down the list
             break
     # example sentences from Tatoeba (Cantonese with English translation)
     by_word = collections.defaultdict(list)
