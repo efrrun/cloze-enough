@@ -1,6 +1,13 @@
 import stripe
 
 
+def _async(fn):
+    """Wrap a plain function as a coroutine function, to fake async Stripe/email calls."""
+    async def wrapper(*a, **k):
+        return fn(*a, **k)
+    return wrapper
+
+
 def fake_session(paid=True, session_id="cs_test_1"):
     return stripe.checkout.Session.construct_from({
         "id": session_id,
@@ -35,7 +42,7 @@ def test_checkout_enables_managed_payments(client, monkeypatch):
         captured.update(kwargs)
         return stripe.checkout.Session.construct_from({"url": "https://checkout.stripe.com/x"}, "k")
 
-    monkeypatch.setattr(stripe.checkout.Session, "create", fake_create)
+    monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(fake_create))
     r = c.post("/checkout", data={"slug": "test-deck"}, follow_redirects=False)
     assert r.status_code == 303
     assert r.headers["location"] == "https://checkout.stripe.com/x"
@@ -51,7 +58,7 @@ def test_webhook_rejects_bad_signature(client):
 
 def test_webhook_fulfils_once_and_download_limit(client, monkeypatch):
     c, main = client
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session()))
 
     # Stripe may deliver the same event twice; we must create only one order.
     assert webhook(c, monkeypatch).status_code == 200
@@ -70,7 +77,7 @@ def test_webhook_fulfils_once_and_download_limit(client, monkeypatch):
 
 def test_unpaid_session_not_fulfilled(client, monkeypatch):
     c, main = client
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session(paid=False))
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session(paid=False)))
     webhook(c, monkeypatch)
     r = c.get("/success", params={"session_id": "cs_test_1"})
     assert "Payment processing" in r.text
@@ -80,7 +87,7 @@ def test_unpaid_session_not_fulfilled(client, monkeypatch):
 
 def test_success_page_fulfils_before_webhook(client, monkeypatch):
     c, _ = client
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session()))
     r = c.get("/success", params={"session_id": "cs_test_1"})
     assert "Thanks for your purchase" in r.text
     assert "/download/" in r.text
@@ -89,8 +96,8 @@ def test_success_page_fulfils_before_webhook(client, monkeypatch):
 def test_checkout_uses_hosted_page(client, monkeypatch):
     c, _ = client
     captured = {}
-    monkeypatch.setattr(stripe.checkout.Session, "create", lambda **kw: captured.update(kw) or
-                        stripe.checkout.Session.construct_from({"url": "https://checkout.stripe.com/x"}, "k"))
+    monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(lambda **kw: captured.update(kw) or
+                        stripe.checkout.Session.construct_from({"url": "https://checkout.stripe.com/x"}, "k")))
     c.post("/checkout", data={"slug": "test-deck"}, follow_redirects=False)
     assert captured["ui_mode"] == "hosted_page"
 
@@ -99,7 +106,7 @@ def test_price_mismatch_not_fulfilled(client, monkeypatch):
     c, main = client
     s = fake_session()
     s.line_items.data[0].price.id = "price_someone_elses"
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: s)
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: s))
     webhook(c, monkeypatch)
     with main.db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
@@ -118,7 +125,7 @@ def test_stripe_outage_makes_webhook_retry(client, monkeypatch):
     c, main = client
     def boom(*a, **k):
         raise stripe.APIConnectionError("down")
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", boom)
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(boom))
     from fastapi.testclient import TestClient
     c = TestClient(main.app, raise_server_exceptions=False)
     assert webhook(c, monkeypatch).status_code == 500  # Stripe will redeliver
@@ -126,7 +133,7 @@ def test_stripe_outage_makes_webhook_retry(client, monkeypatch):
 
 def test_success_and_download_headers(client, monkeypatch):
     c, _ = client
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session()))
     r = c.get("/success", params={"session_id": "cs_test_1"})
     assert r.headers["referrer-policy"] == "no-referrer"
     assert r.headers["cache-control"] == "no-store"
@@ -136,8 +143,7 @@ def test_coming_soon_deck_cannot_be_bought(client, monkeypatch):
     c, _ = client
     page = c.get("/decks/soon-deck").text
     assert "Coming soon" in page and "/checkout" not in page
-    monkeypatch.setattr(stripe.checkout.Session, "create",
-                        lambda **kw: (_ for _ in ()).throw(AssertionError("must not call Stripe")))
+    monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(lambda **kw: (_ for _ in ()).throw(AssertionError("must not call Stripe"))))
     assert c.post("/checkout", data={"slug": "soon-deck"}).status_code == 409
 
 
@@ -152,14 +158,13 @@ def test_real_catalog_loads_and_matches_pipeline_names():
 
 
 def _buy(c, monkeypatch, session_id="cs_test_1"):
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve",
-                        lambda *a, **k: fake_session(session_id=session_id))
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session(session_id=session_id)))
     webhook(c, monkeypatch, session_id)
 
 
 def test_success_page_only_claims_email_when_sent(client, monkeypatch):
     c, _ = client  # no RESEND_API_KEY, so nothing is emailed
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session()))
     assert "emailed it" not in c.get("/success", params={"session_id": "cs_test_1"}).text
 
 
@@ -173,7 +178,7 @@ def test_resend_replaces_link_and_rate_limits(client, monkeypatch):
 
     sent = []
     monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
-    monkeypatch.setattr(main.emailer, "send_relink_email", lambda to, links: sent.append((to, links)) or True)
+    monkeypatch.setattr(main.emailer, "send_relink_email", _async(lambda to, links: sent.append((to, links)) or True))
     r = c.post("/resend", data={"email": "BUYER@example.com "})
     assert r.status_code == 200 and "we've emailed it" in r.text
     assert len(sent) == 1 and sent[0][0] == "buyer@example.com"
@@ -193,7 +198,7 @@ def test_resend_unknown_email_looks_the_same(client, monkeypatch):
     _buy(c, monkeypatch)
     sent = []
     monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
-    monkeypatch.setattr(main.emailer, "send_relink_email", lambda to, links: sent.append(to) or True)
+    monkeypatch.setattr(main.emailer, "send_relink_email", _async(lambda to, links: sent.append(to) or True))
     known = c.post("/resend", data={"email": "buyer@example.com"}).text
     unknown = c.post("/resend", data={"email": "nobody@example.com"}).text
     assert known == unknown and sent == ["buyer@example.com"]
@@ -205,7 +210,7 @@ def test_resend_keeps_old_link_if_email_fails(client, monkeypatch):
     with main.db.connect() as conn:
         old = conn.execute("SELECT download_token FROM orders").fetchone()[0]
     monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
-    monkeypatch.setattr(main.emailer, "send_relink_email", lambda to, links: False)
+    monkeypatch.setattr(main.emailer, "send_relink_email", _async(lambda to, links: False))
     c.post("/resend", data={"email": "buyer@example.com"})
     assert c.get(f"/download/{old}").status_code == 200
 
@@ -234,7 +239,7 @@ def test_admin_off_without_password(client):
 
 def test_admin_requires_password_and_lists_orders(client, monkeypatch):
     c, main = client
-    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session()))
     webhook(c, monkeypatch)
     monkeypatch.setattr(main.config, "ADMIN_PASSWORD", "correct horse battery")
     assert c.get("/admin").status_code == 401

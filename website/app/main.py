@@ -9,38 +9,61 @@ import secrets
 from collections import defaultdict
 from datetime import timedelta
 
+import jinja2
 import stripe
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from . import config, db, emailer
+from . import config, db, emailer, storage
 from .catalog import CATALOG, by_price_id
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("clozeenough")
 
-stripe.api_key = config.STRIPE_SECRET_KEY
+try:  # On Cloudflare Workers, templates are bundled into a module (no file system).
+    from . import _bundle
 
-app = FastAPI(title=config.SITE_NAME, docs_url=None, redoc_url=None)
-app.mount("/static", StaticFiles(directory=config.BASE_DIR / "static"), name="static")
-templates = Jinja2Templates(directory=config.BASE_DIR / "templates")
-templates.env.globals.update(
-    site_name=config.SITE_NAME,
-    support_email=config.SUPPORT_EMAIL,
-    site_url=config.SITE_URL,
-    refund_days=config.REFUND_DAYS,
-    business_location=config.BUSINESS_LOCATION,
-    link_days=config.DOWNLOAD_LINK_DAYS,
-    max_downloads=config.MAX_DOWNLOADS,
-    can_email=bool(config.RESEND_API_KEY),
-    policies_updated="15 December 2026",
-)
+    ON_WORKERS = True
+    _loader = jinja2.DictLoader(_bundle.TEMPLATES)
+except ImportError:
+    ON_WORKERS = False
+    _loader = jinja2.FileSystemLoader(config.BASE_DIR / "templates")
 
-db.init_db()
+app = FastAPI(title="Cloze Enough", docs_url=None, redoc_url=None, openapi_url=None)
+templates = Jinja2Templates(env=jinja2.Environment(loader=_loader, autoescape=True))
+
+
+def configure() -> None:
+    """Apply settings from app.config. Runs at import, and again on Workers once the
+    Worker has passed in its vars and secrets."""
+    stripe.api_key = config.STRIPE_SECRET_KEY
+    # httpx works both in normal Python and on Workers, where it uses fetch().
+    stripe.default_http_client = stripe.HTTPXClient()
+    templates.env.globals.update(
+        site_name=config.SITE_NAME,
+        support_email=config.SUPPORT_EMAIL,
+        site_url=config.SITE_URL,
+        refund_days=config.REFUND_DAYS,
+        business_location=config.BUSINESS_LOCATION,
+        link_days=config.DOWNLOAD_LINK_DAYS,
+        max_downloads=config.MAX_DOWNLOADS,
+        can_email=bool(config.RESEND_API_KEY),
+        policies_updated="15 December 2026",
+    )
+
+
+configure()
+
+if not ON_WORKERS:
+    # Locally and in Docker: SQLite, the files/ folder, and static files served by
+    # the app. On Workers, the entry point sets D1 and KV, and Cloudflare serves /static.
+    from fastapi.staticfiles import StaticFiles
+
+    db.init_db()
+    app.mount("/static", StaticFiles(directory=config.BASE_DIR / "static"), name="static")
 
 
 def tatoeba_links(credit: str) -> Markup:
@@ -69,14 +92,14 @@ async def security_headers(request: Request, call_next):
 # ---------- Pages ----------
 
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request):
+async def index(request: Request):
     return templates.TemplateResponse(
         request, "index.html", {"products": list(CATALOG.values())}
     )
 
 
 @app.get("/decks/{slug}", response_class=HTMLResponse)
-def product_page(request: Request, slug: str):
+async def product_page(request: Request, slug: str):
     product = CATALOG.get(slug)
     if product is None:
         raise HTTPException(404)
@@ -84,27 +107,27 @@ def product_page(request: Request, slug: str):
 
 
 @app.get("/about", response_class=HTMLResponse)
-def about(request: Request):
+async def about(request: Request):
     return templates.TemplateResponse(request, "about.html", {})
 
 
 @app.get("/terms", response_class=HTMLResponse)
-def terms(request: Request):
+async def terms(request: Request):
     return templates.TemplateResponse(request, "terms.html", {})
 
 
 @app.get("/privacy", response_class=HTMLResponse)
-def privacy(request: Request):
+async def privacy(request: Request):
     return templates.TemplateResponse(request, "privacy.html", {})
 
 
 @app.get("/refunds", response_class=HTMLResponse)
-def refunds(request: Request):
+async def refunds(request: Request):
     return templates.TemplateResponse(request, "refunds.html", {})
 
 
 @app.get("/cancel", response_class=HTMLResponse)
-def cancel(request: Request):
+async def cancel(request: Request):
     return templates.TemplateResponse(request, "cancel.html", {})
 
 
@@ -116,7 +139,7 @@ PUBLIC_PATHS = ["/", "/about", "/terms", "/privacy", "/refunds"]
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
-def robots():
+async def robots():
     return (
         "User-agent: *\n"
         "Disallow: /checkout\nDisallow: /success\nDisallow: /download/\n"
@@ -126,7 +149,7 @@ def robots():
 
 
 @app.get("/sitemap.xml")
-def sitemap():
+async def sitemap():
     routes = {getattr(r, "path", None) for r in app.routes}
     paths = [p for p in PUBLIC_PATHS if p in routes] + [f"/decks/{slug}" for slug in CATALOG]
     urls = "".join(f"<url><loc>{escape(config.SITE_URL + p)}</loc></url>" for p in paths)
@@ -136,20 +159,22 @@ def sitemap():
 
 
 @app.get("/healthz")
-def healthz():
+async def healthz():
     return {"ok": True}
 
 
 # ---------- Checkout ----------
 
 @app.post("/checkout")
-def create_checkout_session(slug: str = Form(...)):
+async def create_checkout_session(slug: str = Form(...)):
     product = CATALOG.get(slug)
     if product is None:
         raise HTTPException(404)
     if not product.available:
         raise HTTPException(409, "This deck isn't on sale yet.")
-    session = stripe.checkout.Session.create(
+    if not config.STRIPE_SECRET_KEY:
+        raise HTTPException(503, "Checkout isn't switched on yet.")
+    session = await stripe.checkout.Session.create_async(
         ui_mode="hosted_page",
         mode="payment",
         line_items=[{"price": product.stripe_price_id, "quantity": 1}],
@@ -161,14 +186,14 @@ def create_checkout_session(slug: str = Form(...)):
     return RedirectResponse(session.url, status_code=303)
 
 
-def fulfill_checkout(session_id: str):
+async def fulfill_checkout(session_id: str):
     """Create the order and email the link. Idempotent: safe to call repeatedly.
 
     Called from both the webhook (the reliable path) and the success page
     (so the buyer sees their link immediately even if the webhook is slow).
     Returns the order row, or None if the session isn't paid yet.
     """
-    session = stripe.checkout.Session.retrieve(session_id, expand=["line_items"])
+    session = await stripe.checkout.Session.retrieve_async(session_id, expand=["line_items"])
     if session.payment_status not in ("paid", "no_payment_required"):
         return None
 
@@ -183,7 +208,7 @@ def fulfill_checkout(session_id: str):
     slug = product.slug
 
     email = session.customer_details.email if session.customer_details else None
-    order, created = db.create_order_if_new(
+    order, created = await db.create_order_if_new(
         session_id=session.id,
         product_slug=slug,
         email=email,
@@ -194,16 +219,16 @@ def fulfill_checkout(session_id: str):
         log.info("New order %s for %s (%s)", order["id"], slug, email)
     if email and not order["email_sent"]:
         url = f"{config.SITE_URL}/download/{order['download_token']}"
-        if emailer.send_download_email(email, CATALOG[slug].name, url):
-            db.mark_email_sent(order["id"])
-            order = db.get_order_by_session(session.id)
+        if await emailer.send_download_email(email, CATALOG[slug].name, url):
+            await db.mark_email_sent(order["id"])
+            order = await db.get_order_by_session(session.id)
     return order
 
 
 @app.get("/success", response_class=HTMLResponse)
-def success(request: Request, session_id: str):
+async def success(request: Request, session_id: str):
     try:
-        order = db.get_order_by_session(session_id) or fulfill_checkout(session_id)
+        order = await db.get_order_by_session(session_id) or await fulfill_checkout(session_id)
     except stripe.InvalidRequestError:
         raise HTTPException(404)
     product = CATALOG.get(order["product_slug"]) if order else None
@@ -222,6 +247,8 @@ def success(request: Request, session_id: str):
 
 @app.post("/webhooks/stripe")
 async def stripe_webhook(request: Request):
+    if not config.STRIPE_WEBHOOK_SECRET:
+        raise HTTPException(503, "Webhooks aren't set up yet.")
     payload = await request.body()
     sig = request.headers.get("stripe-signature")
     try:
@@ -236,7 +263,7 @@ async def stripe_webhook(request: Request):
         # Always re-fetch the session from Stripe rather than trusting the event
         # payload, so a stale or duplicate event can't fulfil the wrong state.
         # Any exception here returns a 500, and Stripe retries the event later.
-        fulfill_checkout(event["data"]["object"]["id"])
+        await fulfill_checkout(event["data"]["object"]["id"])
     elif event["type"] == "checkout.session.async_payment_failed":
         # Delayed payment (e.g. bank debit) failed: no order was created, so
         # there's nothing to revoke. Stripe emails the buyer as merchant of record.
@@ -250,21 +277,21 @@ RESEND_COOLDOWN = timedelta(minutes=10)
 
 
 @app.get("/resend", response_class=HTMLResponse)
-def resend_form(request: Request):
+async def resend_form(request: Request):
     return templates.TemplateResponse(
         request, "resend.html", {"sent": False, "can_email": bool(config.RESEND_API_KEY)}
     )
 
 
 @app.post("/resend", response_class=HTMLResponse)
-def resend_links(request: Request, email: str = Form(..., max_length=254)):
+async def resend_links(request: Request, email: str = Form(..., max_length=254)):
     """Email fresh download links for every order placed with this address.
 
     The page looks the same whether or not the address has orders, so it can't be
     used to find out who bought what. Links only go to the address used at checkout.
     """
     can_email = bool(config.RESEND_API_KEY)
-    orders = [o for o in db.orders_for_email(email) if o["product_slug"] in CATALOG] if can_email else []
+    orders = [o for o in await db.orders_for_email(email) if o["product_slug"] in CATALOG] if can_email else []
     if orders and not db.recently_resent(orders, RESEND_COOLDOWN):
         new_links = {o["id"]: db.new_link_values() for o in orders}
         links = [
@@ -273,8 +300,8 @@ def resend_links(request: Request, email: str = Form(..., max_length=254)):
         ]
         # Only swap the links in once the email has gone out, so a failed send
         # never leaves the buyer with a dead link and no new one.
-        if emailer.send_relink_email(orders[0]["email"], links):
-            db.replace_links(new_links)
+        if await emailer.send_relink_email(orders[0]["email"], links):
+            await db.replace_links(new_links)
             log.info("Resent %d download link(s)", len(orders))
     return templates.TemplateResponse(
         request, "resend.html", {"sent": True, "can_email": can_email}
@@ -286,7 +313,7 @@ def resend_links(request: Request, email: str = Form(..., max_length=254)):
 basic_auth = HTTPBasic(auto_error=False)
 
 
-def require_admin(creds: HTTPBasicCredentials | None = Depends(basic_auth)):
+async def require_admin(creds: HTTPBasicCredentials | None = Depends(basic_auth)):
     if len(config.ADMIN_PASSWORD) < 12:
         raise HTTPException(404)  # switched off: look like any missing page
     if creds is None or not secrets.compare_digest(
@@ -296,8 +323,8 @@ def require_admin(creds: HTTPBasicCredentials | None = Depends(basic_auth)):
 
 
 @app.get("/admin", response_class=HTMLResponse, dependencies=[Depends(require_admin)])
-def admin(request: Request):
-    orders = db.all_orders()
+async def admin(request: Request):
+    orders = await db.all_orders()
     totals = defaultdict(lambda: {"count": 0, "amounts": defaultdict(int)})
     for o in orders:
         t = totals[o["product_slug"]]
@@ -315,15 +342,19 @@ def admin(request: Request):
 # ---------- Downloads ----------
 
 @app.get("/download/{token}")
-def download(request: Request, token: str):
-    result = db.claim_download(token)
+async def download(request: Request, token: str):
+    result = await db.claim_download(token)
     if isinstance(result, str):
         return templates.TemplateResponse(
             request, "download_error.html", {"reason": result}, status_code=410
         )
     product = CATALOG[result["product_slug"]]
-    path = (config.FILES_DIR / product.file).resolve()
-    if config.FILES_DIR.resolve() not in path.parents or not path.is_file():
-        log.error("Missing file for %s: %s", product.slug, path)
+    data = await storage.files.get(product.file)
+    if data is None:
+        log.error("Missing file for %s: %s", product.slug, product.file)
         raise HTTPException(500, "File unavailable; please contact support.")
-    return FileResponse(path, filename=product.file, media_type="application/octet-stream")
+    return Response(
+        data,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{product.file}"'},
+    )

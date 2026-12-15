@@ -1,0 +1,128 @@
+name: Website on Cloudflare
+
+# Runs the shop as a Cloudflare Worker locally (pywrangler dev) and checks every
+# page, on every change to website/. On main, once the Cloudflare secrets exist,
+# it then deploys to Cloudflare Workers and checks the live site.
+
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", ".github/workflows/website-cloudflare.yml"]
+  pull_request:
+    paths: ["website/**", ".github/workflows/website-cloudflare.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  worker-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the Worker
+        run: |
+          uv python install 3.13
+          python3 scripts/build_worker.py --var SITE_URL=http://localhost:8787
+      - name: Install Worker dependencies
+        working-directory: website/build/worker
+        run: uv sync
+      - name: Create the local D1 database
+        working-directory: website/build/worker
+        run: uv run pywrangler d1 migrations apply DB --local
+      - name: Start the Worker locally
+        working-directory: website/build/worker
+        run: |
+          nohup uv run pywrangler dev --port 8787 > ../../dev.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:8787/healthz && exit 0
+            sleep 2
+          done
+          cat ../../dev.log; exit 1
+      - name: Check every page
+        run: bash scripts/smoke_test.sh http://localhost:8787
+      - name: Worker log
+        if: always()
+        run: tail -n 150 dev.log || true
+
+  deploy:
+    needs: worker-smoke
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Skip until Cloudflare is connected
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        working-directory: .
+        run: echo "::notice::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy."
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: astral-sh/setup-uv@v6
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: "22"
+      - name: Find or create the database, deck storage and workers.dev address
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 scripts/cf_resources.py >> "$GITHUB_ENV"
+      - name: Build the Worker
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+        run: |
+          uv python install 3.13
+          args=(--d1-id "$D1_ID" --kv-id "$KV_ID" --var "SITE_URL=$SITE_URL")
+          [ -n "$SUPPORT_EMAIL" ] && args+=(--var "SUPPORT_EMAIL=$SUPPORT_EMAIL")
+          [ -n "$EMAIL_FROM" ] && args+=(--var "EMAIL_FROM=$EMAIL_FROM")
+          python3 scripts/build_worker.py "${args[@]}"
+      - name: Apply database migrations
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: website/build/worker
+        run: |
+          uv sync
+          uv run pywrangler d1 migrations apply DB --remote
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: website/build/worker
+        run: uv run pywrangler deploy
+      - name: Set secrets that exist in GitHub
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: website/build/worker
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET RESEND_API_KEY ADMIN_PASSWORD; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | uv run pywrangler secret put "$name" > /dev/null
+              echo "Set $name"
+            fi
+          done
+      - name: Check the live site
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          echo "### Live at $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+          for i in $(seq 1 20); do curl -sf "$SITE_URL/healthz" && break; sleep 3; done
+          bash scripts/smoke_test.sh "$SITE_URL"

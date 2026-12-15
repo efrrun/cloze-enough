@@ -1,46 +1,57 @@
-"""Settings, read from environment variables (or a .env file in development)."""
+"""Settings, read from environment variables (or a .env file in development).
+
+On Cloudflare Workers there is no process environment: the Worker passes its
+vars and secrets to load() on the first request instead.
+"""
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
-
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+
+try:  # python-dotenv is only installed for local and Docker runs
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / ".env")
+except ImportError:
+    pass
 
 
-def _req(name: str) -> str:
-    value = os.getenv(name)
-    if not value:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return value
+def load(env) -> None:
+    """(Re)read every setting from a mapping such as os.environ."""
+    g = globals()
+    get = lambda name, default="": (env.get(name) or default)  # noqa: E731
+
+    # Stripe. Without these, the site still runs but checkout is switched off.
+    g["STRIPE_SECRET_KEY"] = get("STRIPE_SECRET_KEY")
+    g["STRIPE_WEBHOOK_SECRET"] = get("STRIPE_WEBHOOK_SECRET")
+
+    # Public URL of the site, used to build success/cancel/download links.
+    g["SITE_URL"] = get("SITE_URL", "http://localhost:8000").rstrip("/")
+    g["SITE_NAME"] = get("SITE_NAME", "Cloze Enough")
+    g["SUPPORT_EMAIL"] = get("SUPPORT_EMAIL", "support@example.com")
+
+    # Optional: transactional email through Resend (https://resend.com).
+    # If unset, download emails are logged instead of sent.
+    g["RESEND_API_KEY"] = get("RESEND_API_KEY")
+    g["EMAIL_FROM"] = get("EMAIL_FROM", f"{g['SITE_NAME']} <orders@example.com>")
+
+    # Local and Docker storage. On Cloudflare, orders live in D1 and deck files in KV.
+    g["DB_PATH"] = Path(get("DB_PATH", BASE_DIR / "data" / "shop.db"))
+    g["FILES_DIR"] = Path(get("FILES_DIR", BASE_DIR / "files"))
+    g["CATALOG_PATH"] = Path(get("CATALOG_PATH", BASE_DIR / "catalog.json"))
+    # Sample cards picked from built decks by scripts/make_previews.py.
+    g["PREVIEWS_DIR"] = Path(get("PREVIEWS_DIR", BASE_DIR / "previews"))
+
+    # Shown on the refund, terms and privacy pages.
+    g["REFUND_DAYS"] = int(get("REFUND_DAYS", "30"))
+    g["BUSINESS_LOCATION"] = get("BUSINESS_LOCATION", "British Columbia, Canada")
+
+    # Orders page at /admin, behind HTTP Basic auth (any username). Left unset, or
+    # shorter than 12 characters, the page is switched off and returns 404.
+    g["ADMIN_PASSWORD"] = get("ADMIN_PASSWORD")
+
+    g["DOWNLOAD_LINK_DAYS"] = int(get("DOWNLOAD_LINK_DAYS", "30"))
+    g["MAX_DOWNLOADS"] = int(get("MAX_DOWNLOADS", "10"))
 
 
-STRIPE_SECRET_KEY = _req("STRIPE_SECRET_KEY")
-STRIPE_WEBHOOK_SECRET = _req("STRIPE_WEBHOOK_SECRET")
-
-# Public URL of the site, used to build success/cancel/download links.
-SITE_URL = os.getenv("SITE_URL", "http://localhost:8000").rstrip("/")
-SITE_NAME = os.getenv("SITE_NAME", "Cloze Enough")
-SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@example.com")
-
-# Optional: transactional email through Resend (https://resend.com).
-# If unset, download emails are logged instead of sent.
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-EMAIL_FROM = os.getenv("EMAIL_FROM", f"{SITE_NAME} <orders@example.com>")
-
-DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "data" / "shop.db"))
-FILES_DIR = Path(os.getenv("FILES_DIR", BASE_DIR / "files"))
-CATALOG_PATH = Path(os.getenv("CATALOG_PATH", BASE_DIR / "catalog.json"))
-# Sample cards picked from built decks by scripts/make_previews.py.
-PREVIEWS_DIR = Path(os.getenv("PREVIEWS_DIR", BASE_DIR / "previews"))
-
-# Shown on the refund, terms and privacy pages.
-REFUND_DAYS = int(os.getenv("REFUND_DAYS", "30"))
-BUSINESS_LOCATION = os.getenv("BUSINESS_LOCATION", "British Columbia, Canada")
-
-# Orders page at /admin, behind HTTP Basic auth (any username). Left unset, or
-# shorter than 12 characters, the page is switched off and returns 404.
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
-
-DOWNLOAD_LINK_DAYS = int(os.getenv("DOWNLOAD_LINK_DAYS", "30"))
-MAX_DOWNLOADS = int(os.getenv("MAX_DOWNLOADS", "10"))
+load(os.environ)

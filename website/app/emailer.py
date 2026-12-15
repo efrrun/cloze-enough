@@ -18,7 +18,7 @@ def _limits() -> str:
     return f"valid for {config.DOWNLOAD_LINK_DAYS} days, up to {config.MAX_DOWNLOADS} downloads"
 
 
-def send_download_email(to: str, product_name: str, download_url: str) -> bool:
+async def send_download_email(to: str, product_name: str, download_url: str) -> bool:
     subject = f"Your download: {product_name}"
     text = (
         f"Thanks for buying {product_name}!\n\n"
@@ -26,10 +26,10 @@ def send_download_email(to: str, product_name: str, download_url: str) -> bool:
         + INSTALL_TEXT
         + f"Questions? Reply to {config.SUPPORT_EMAIL}.\n"
     )
-    return _send(to, subject, text)
+    return await _send(to, subject, text)
 
 
-def send_relink_email(to: str, links: list[tuple[str, str]]) -> bool:
+async def send_relink_email(to: str, links: list[tuple[str, str]]) -> bool:
     """Email fresh download links. links is a list of (product name, url)."""
     lines = "\n\n".join(f"{name}:\n{url}" for name, url in links)
     text = (
@@ -40,26 +40,26 @@ def send_relink_email(to: str, links: list[tuple[str, str]]) -> bool:
         + "If you didn't ask for this email, you can ignore it.\n"
         f"Questions? Reply to {config.SUPPORT_EMAIL}.\n"
     )
-    return _send(to, "Your new download links", text)
+    return await _send(to, "Your new download links", text)
 
 
-def _send(to: str, subject: str, text: str) -> bool:
+async def _send(to: str, subject: str, text: str) -> bool:
     if not config.RESEND_API_KEY:
         log.warning("RESEND_API_KEY not set; would have emailed %s:\n%s", to, text)
         return False
     try:
-        r = httpx.post(
-            "https://api.resend.com/emails",
-            headers={"Authorization": f"Bearer {config.RESEND_API_KEY}"},
-            json={
-                "from": config.EMAIL_FROM,
-                "to": [to],
-                "reply_to": config.SUPPORT_EMAIL,
-                "subject": subject,
-                "text": text,
-            },
-            timeout=10,
-        )
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {config.RESEND_API_KEY}"},
+                json={
+                    "from": config.EMAIL_FROM,
+                    "to": [to],
+                    "reply_to": config.SUPPORT_EMAIL,
+                    "subject": subject,
+                    "text": text,
+                },
+            )
         r.raise_for_status()
         return True
     except httpx.HTTPError:

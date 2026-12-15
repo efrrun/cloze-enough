@@ -1,10 +1,13 @@
-"""Tiny SQLite layer: one table of orders, one row per paid Checkout Session."""
+"""Orders: one row per paid Checkout Session.
+
+Works the same on SQLite (local, tests, Docker) and Cloudflare D1, through
+app.storage. Every function is async because D1 is.
+"""
 import secrets
-import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
-from . import config
+from . import config, storage
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS orders (
@@ -28,9 +31,15 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _store():
+    return storage.store
+
+
 @contextmanager
 def connect():
-    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    """A plain SQLite connection to the local database (for tests and scripts)."""
+    import sqlite3
+
     conn = sqlite3.connect(config.DB_PATH)
     conn.row_factory = sqlite3.Row
     try:
@@ -41,81 +50,72 @@ def connect():
 
 
 def init_db() -> None:
+    """Use local SQLite and the files folder, creating the table if needed."""
+    store = storage.SQLiteStore(config.DB_PATH)
+    store.executescript(SCHEMA)
     with connect() as conn:
-        conn.executescript(SCHEMA)
         # Databases created before the resend feature lack this column.
         columns = {r["name"] for r in conn.execute("PRAGMA table_info(orders)")}
         if "last_resend_at" not in columns:
             conn.execute("ALTER TABLE orders ADD COLUMN last_resend_at TEXT")
+    storage.store = store
+    storage.files = storage.DirFiles(config.FILES_DIR)
 
 
-def create_order_if_new(session_id, product_slug, email, amount_total, currency):
+async def create_order_if_new(session_id, product_slug, email, amount_total, currency):
     """Insert an order for this session unless one exists.
 
     Returns (order_row, created). Safe to call many times for the same session,
     which matters because Stripe can deliver a webhook more than once and the
     success page may also try to fulfil the order.
     """
-    token = secrets.token_urlsafe(32)
-    expires = (_now() + timedelta(days=config.DOWNLOAD_LINK_DAYS)).isoformat()
-    with connect() as conn:
-        cur = conn.execute(
-            """INSERT OR IGNORE INTO orders
-               (session_id, product_slug, email, amount_total, currency,
-                download_token, expires_at, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (session_id, product_slug, email, amount_total, currency,
-             token, expires, _now().isoformat()),
-        )
-        created = cur.rowcount == 1
-        row = conn.execute(
-            "SELECT * FROM orders WHERE session_id = ?", (session_id,)
-        ).fetchone()
-    return row, created
+    token, expires = new_link_values()
+    changed = await _store().run(
+        """INSERT OR IGNORE INTO orders
+           (session_id, product_slug, email, amount_total, currency,
+            download_token, expires_at, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (session_id, product_slug, email, amount_total, currency,
+         token, expires, _now().isoformat()),
+    )
+    return await get_order_by_session(session_id), changed == 1
 
 
-def get_order_by_session(session_id):
-    with connect() as conn:
-        return conn.execute(
-            "SELECT * FROM orders WHERE session_id = ?", (session_id,)
-        ).fetchone()
+async def get_order_by_session(session_id):
+    return await _store().one("SELECT * FROM orders WHERE session_id = ?", (session_id,))
 
 
-def mark_email_sent(order_id: int) -> None:
-    with connect() as conn:
-        conn.execute("UPDATE orders SET email_sent = 1 WHERE id = ?", (order_id,))
+async def mark_email_sent(order_id: int) -> None:
+    await _store().run("UPDATE orders SET email_sent = 1 WHERE id = ?", (order_id,))
 
 
-def claim_download(token: str):
+async def claim_download(token: str):
     """Validate a download token and count the download atomically.
 
     Returns the order row if the download is allowed, or a string reason if not.
     """
-    with connect() as conn:
-        row = conn.execute(
-            "SELECT * FROM orders WHERE download_token = ?", (token,)
-        ).fetchone()
-        if row is None:
-            return "not_found"
-        if datetime.fromisoformat(row["expires_at"]) < _now():
-            return "expired"
-        cur = conn.execute(
-            """UPDATE orders SET download_count = download_count + 1
-               WHERE id = ? AND download_count < ?""",
-            (row["id"], config.MAX_DOWNLOADS),
-        )
-        if cur.rowcount == 0:
-            return "limit"
-        return row
+    row = await _store().one("SELECT * FROM orders WHERE download_token = ?", (token,))
+    if row is None:
+        return "not_found"
+    if datetime.fromisoformat(row["expires_at"]) < _now():
+        return "expired"
+    # One conditional UPDATE, so two downloads at once can't both squeeze past the cap.
+    changed = await _store().run(
+        """UPDATE orders SET download_count = download_count + 1
+           WHERE id = ? AND download_count < ?""",
+        (row["id"], config.MAX_DOWNLOADS),
+    )
+    if changed == 0:
+        return "limit"
+    return row
 
 
-def orders_for_email(email: str):
+async def orders_for_email(email: str):
     """All orders placed with this email address (case-insensitive), newest first."""
-    with connect() as conn:
-        return conn.execute(
-            "SELECT * FROM orders WHERE lower(email) = lower(?) ORDER BY id DESC",
-            (email.strip(),),
-        ).fetchall()
+    return await _store().all(
+        "SELECT * FROM orders WHERE lower(email) = lower(?) ORDER BY id DESC",
+        (email.strip(),),
+    )
 
 
 def recently_resent(orders, cooldown: timedelta) -> bool:
@@ -133,23 +133,21 @@ def new_link_values() -> tuple[str, str]:
     return secrets.token_urlsafe(32), expires
 
 
-def replace_links(new_links: dict[int, tuple[str, str]]) -> None:
+async def replace_links(new_links: dict[int, tuple[str, str]]) -> None:
     """Give orders new download links and reset their download counts.
 
     new_links maps order id -> (download_token, expires_at). The old tokens stop
     working, so a link that leaked can't be reused once the buyer asks for a new one.
     """
     now = _now().isoformat()
-    with connect() as conn:
-        for order_id, (token, expires) in new_links.items():
-            conn.execute(
-                """UPDATE orders SET download_token = ?, expires_at = ?,
-                   download_count = 0, last_resend_at = ? WHERE id = ?""",
-                (token, expires, now, order_id),
-            )
+    for order_id, (token, expires) in new_links.items():
+        await _store().run(
+            """UPDATE orders SET download_token = ?, expires_at = ?,
+               download_count = 0, last_resend_at = ? WHERE id = ?""",
+            (token, expires, now, order_id),
+        )
 
 
-def all_orders(limit: int = 500):
+async def all_orders(limit: int = 500):
     """Most recent orders first, for the admin page."""
-    with connect() as conn:
-        return conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    return await _store().all("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,))
