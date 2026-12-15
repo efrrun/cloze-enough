@@ -1,0 +1,7 @@
+# token	base word. Tokens that are both a dictionary word and a form of a commoner word (base = token keeps it as its own word, "-" drops it).
+том	-
+тома	-
+томом	-
+томе	-
+мэри	-
+мэри	-

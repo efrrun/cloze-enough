@@ -1,0 +1,16 @@
+# token	base word. Tokens that are both a dictionary word and a form of a commoner word (base = token keeps it as its own word, "-" drops it).
+tom	-
+toma	-
+tomowi	-
+tomem	-
+mary	-
+się	się
+jest	być
+mam	mieć
+mamy	mieć
+padać	padać
+boi	bać
+boję	bać
+boją	bać
+zmarł	umrzeć
+zmarła	umrzeć

@@ -485,7 +485,12 @@ def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
         seen |= ws
         if len(out) >= max_senses:
             break
-    m = tidy("; ".join(out))
+    parts, low = [], set()
+    for part in "; ".join(out).split("; "):     # 'to be good; great' + 'to be good; nice' -> no repeated part
+        if part.strip().lower() not in low:
+            parts.append(part)
+            low.add(part.strip().lower())
+    m = tidy("; ".join(parts))
     return (m if len(m) <= max_len else tidy(out[0])), idx
 
 
