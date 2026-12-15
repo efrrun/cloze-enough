@@ -393,6 +393,50 @@ def test_stripe_webhook_script(monkeypatch, tmp_path):
     assert state["endpoints"] == []
 
 
+def test_stripe_client_goes_through_net_request(client, monkeypatch):
+    import asyncio
+    from app import net
+    seen = {}
+
+    async def fake_request(method, url, headers, body=None, timeout=30):
+        seen.update(method=method, url=url, body=body)
+        return b'{"ok": true}', 200, {"request-id": "req_1"}
+
+    monkeypatch.setattr(net, "request", fake_request)
+    out = asyncio.run(net.StripeFetchClient().request_async(
+        "post", "https://api.stripe.com/v1/x", {"A": "b"}, "a=1"))
+    assert out == (b'{"ok": true}', 200, {"request-id": "req_1"})
+    assert seen == {"method": "POST", "url": "https://api.stripe.com/v1/x", "body": "a=1"}
+
+    async def broken(*a, **k):
+        raise NotImplementedError
+
+    monkeypatch.setattr(net, "request", broken)
+    import pytest
+    with pytest.raises(stripe.APIConnectionError):
+        asyncio.run(net.StripeFetchClient().request_async("get", "https://x", {}))
+    assert isinstance(stripe.default_http_client, net.StripeFetchClient)
+
+
+def test_email_sent_through_net_request(client, monkeypatch):
+    import asyncio, json
+    from app import config, emailer, net
+    sent = {}
+
+    async def fake_request(method, url, headers, body=None, timeout=30):
+        sent.update(url=url, body=json.loads(body), auth=headers["Authorization"])
+        return b"{}", 200, {}
+
+    monkeypatch.setattr(net, "request", fake_request)
+    monkeypatch.setattr(config, "RESEND_API_KEY", "re_test")
+    assert asyncio.run(emailer._send("a@example.com", "Hi", "Body"))
+    assert sent["url"] == "https://api.resend.com/emails" and sent["body"]["to"] == ["a@example.com"]
+
+    async def refused(*a, **k):
+        return b"bad", 422, {}
+
+    monkeypatch.setattr(net, "request", refused)
+    assert not asyncio.run(emailer._send("a@example.com", "Hi", "Body"))
 def test_checkout_requires_delivery_consent(client, monkeypatch):
     c, _ = client
     called = []

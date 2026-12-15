@@ -1,9 +1,8 @@
 """Sends the download-link email. Uses Resend's HTTP API if configured, else logs."""
+import json
 import logging
 
-import httpx
-
-from . import config
+from . import config, net
 
 log = logging.getLogger("clozeenough.email")
 
@@ -48,20 +47,23 @@ async def _send(to: str, subject: str, text: str) -> bool:
         log.warning("RESEND_API_KEY not set; would have emailed %s:\n%s", to, text)
         return False
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.post(
-                "https://api.resend.com/emails",
-                headers={"Authorization": f"Bearer {config.RESEND_API_KEY}"},
-                json={
-                    "from": config.EMAIL_FROM,
-                    "to": [to],
-                    "reply_to": config.SUPPORT_EMAIL,
-                    "subject": subject,
-                    "text": text,
-                },
-            )
-        r.raise_for_status()
+        body, status, _ = await net.request(
+            "POST",
+            "https://api.resend.com/emails",
+            {"Authorization": f"Bearer {config.RESEND_API_KEY}", "Content-Type": "application/json"},
+            json.dumps({
+                "from": config.EMAIL_FROM,
+                "to": [to],
+                "reply_to": config.SUPPORT_EMAIL,
+                "subject": subject,
+                "text": text,
+            }),
+            timeout=10,
+        )
+        if status >= 400:
+            log.error("Resend refused email to %s (%s): %s", to, status, body[:300])
+            return False
         return True
-    except httpx.HTTPError:
+    except Exception:
         log.exception("Failed to send email to %s", to)
         return False
