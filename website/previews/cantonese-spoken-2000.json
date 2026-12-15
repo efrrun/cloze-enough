@@ -7,11 +7,11 @@
    "reading": "tai2",
    "pos": "verb",
    "meaning": "to look; to watch; to read",
-   "before": "我想再",
+   "before": "你",
    "blank": "睇",
-   "after": "多次套戲。",
-   "translation": "I want to see the movie again.",
-   "credit": "Tatoeba #616054 (nickyeow) / #49519 (CK)",
+   "after": "完份報紙未呀？",
+   "translation": "Have you finished reading the newspaper?",
+   "credit": "Tatoeba #5761197 (nickyeow) / #5707381 (CK)",
    "lang": "zh-HK"
   },
   {
@@ -54,20 +54,20 @@
    "lang": "zh-HK"
   },
   {
-   "rank": 806,
+   "rank": 799,
    "word": "傾偈",
    "reading": "king1 gai2",
    "pos": "",
    "meaning": "to talk; to chat",
-   "before": "我哋好鍾意",
+   "before": "Tom 同 Mary 坐喺沙灘",
    "blank": "傾偈",
-   "after": "㗎。",
-   "translation": "We enjoy talking.",
-   "credit": "Tatoeba #1976279 (fercheung) / #326572 (CK)",
+   "after": "。",
+   "translation": "Tom and Mary sat on the beach and talked to each other.",
+   "credit": "Tatoeba #5221149 (kaenif) / #2486680 (CK)",
    "lang": "zh-HK"
   },
   {
-   "rank": 1158,
+   "rank": 1015,
    "word": "經常",
    "reading": "ging1 soeng4",
    "pos": "",
@@ -80,7 +80,7 @@
    "lang": "zh-HK"
   },
   {
-   "rank": 1436,
+   "rank": 1159,
    "word": "打開",
    "reading": "daa2 hoi1",
    "pos": "",
@@ -93,16 +93,16 @@
    "lang": "zh-HK"
   },
   {
-   "rank": 1712,
+   "rank": 1270,
    "word": "牙醫",
    "reading": "ngaa4 ji1",
    "pos": "",
    "meaning": "dentist",
-   "before": "我要去睇吓",
+   "before": "你應該去睇",
    "blank": "牙醫",
-   "after": "喇。",
-   "translation": "I've got to see a dentist.",
-   "credit": "Tatoeba #402164 (nickyeow) / #263606 (CK)",
+   "after": "，掹咗隻牙佢。",
+   "translation": "You should go to the dentist and have that tooth pulled out.",
+   "credit": "Tatoeba #475402 (nickyeow) / #474582 (CK)",
    "lang": "zh-HK"
   }
  ]
