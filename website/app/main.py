@@ -17,7 +17,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from . import catalog, config, db, emailer, storage
+from . import catalog, config, db, emailer, net, storage
 from .catalog import CATALOG, by_price_id
 
 logging.basicConfig(level=logging.INFO)
@@ -41,8 +41,8 @@ def configure() -> None:
     Worker has passed in its vars and secrets."""
     stripe.api_key = config.STRIPE_SECRET_KEY
     catalog.refresh()
-    # httpx works both in normal Python and on Workers, where it uses fetch().
-    stripe.default_http_client = stripe.HTTPXClient()
+    # Sends through httpx locally and through fetch() on Workers (no sockets there).
+    stripe.default_http_client = net.StripeFetchClient()
     templates.env.globals.update(
         site_name=config.SITE_NAME,
         support_email=config.SUPPORT_EMAIL,
