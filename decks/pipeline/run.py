@@ -1,5 +1,5 @@
 """Build Cloze Enough decks in parallel.  Usage: python3 run.py yue tgl vie"""
-import json, sys, traceback
+import json, os, sys, traceback
 from concurrent.futures import ProcessPoolExecutor
 import common
 
@@ -32,6 +32,7 @@ def one(code):
 
 if __name__ == "__main__":
     codes = sys.argv[1:] or ["yue", "tgl", "vie"]
-    with ProcessPoolExecutor(len(codes)) as ex:
+    # big Wiktionary dumps (Spanish, Russian, ...) need several GB each in memory: build two at a time
+    with ProcessPoolExecutor(min(len(codes), int(os.environ.get("CLOZE_BUILD_WORKERS", "2")))) as ex:
         for code, rep in ex.map(one, codes):
             print(code, json.dumps(rep, ensure_ascii=False, indent=1)[:1500])

@@ -14,15 +14,29 @@ CFGS = {
             "file": brand.file_name("Spanish", "Core 2000"), "template": "Alphabet", "bcp47": "es", "size": 2000, "multi": False},
     "fra": {"code": "fra", "name": "French", "title": brand.deck_title("French", "Core 2000"),
             "file": brand.file_name("French", "Core 2000"), "template": "Alphabet", "bcp47": "fr", "size": 2000, "multi": False,
-            "elision": True},
+            "elision": "fra"},
     "deu": {"code": "deu", "name": "German", "title": brand.deck_title("German", "Core 2000"),
             "file": brand.file_name("German", "Core 2000"), "template": "Alphabet", "bcp47": "de", "size": 2000, "multi": False,
             "keep_case": True},
 }
+# Medium-priority Alphabet languages (Latin, Cyrillic and Greek script): same builder, product "Core 2000".
+for _code, _name, _tag in [("por", "Portuguese", "pt"), ("tur", "Turkish", "tr"), ("nld", "Dutch", "nl"),
+                           ("swe", "Swedish", "sv"), ("ind", "Indonesian", "id"), ("rus", "Russian", "ru"),
+                           ("swh", "Swahili", "sw"), ("ita", "Italian", "it"), ("pol", "Polish", "pl"),
+                           ("ukr", "Ukrainian", "uk"), ("ell", "Greek", "el")]:
+    CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
+                   "file": brand.file_name(_name, "Core 2000"), "template": "Alphabet", "bcp47": _tag, "size": 2000,
+                   "multi": False, "elision": "ita" if _code == "ita" else False}
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
-ELISION = {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
-           "t'": "te", "jusqu'": "jusque", "lorsqu'": "lorsque", "puisqu'": "puisque", "quoiqu'": "quoique"}
-ELISION_RE = re.compile(r"^(" + "|".join(sorted((re.escape(k) for k in ELISION), key=len, reverse=True)) + r")(.+)$")
+ELISIONS = {
+    "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
+            "t'": "te", "jusqu'": "jusque", "lorsqu'": "lorsque", "puisqu'": "puisque", "quoiqu'": "quoique"},
+    # Italian: l'acqua, un'altra, dell'anno
+    "ita": {"l'": "lo", "un'": "una", "dell'": "della", "all'": "alla", "nell'": "nella", "dall'": "dalla",
+            "sull'": "sulla", "quell'": "quello", "c'": "ci", "d'": "di", "s'": "si", "m'": "mi", "t'": "ti", "v'": "vi"},
+}
+ELISION_RES = {k: re.compile(r"^(" + "|".join(sorted((re.escape(x) for x in d), key=len, reverse=True)) + r")(.+)$")
+               for k, d in ELISIONS.items()}
 SKIP_POS = {"name", "character", "symbol", "prefix", "suffix", "infix", "circumfix", "affix", "punct",
             "proverb", "phrase", "romanization", "abbrev", "letter", "num_symbol", "contraction"}
 SKIP_TAGS = {"obsolete", "archaic", "rare", "dated", "misspelling", "nonstandard", "Internet", "slang", "vulgar"}
@@ -77,10 +91,10 @@ def load_wikt(code):
     return lemmas, form2lemma
 
 
-def split_elision(toks):
+def split_elision(toks, lang):
     out = []
     for t in toks:
-        m = ELISION_RE.match(t)
+        m = ELISION_RES[lang].match(t)
         out.extend([m.group(1), m.group(2)] if m else [t])
     return out
 
@@ -89,7 +103,7 @@ def tokens(text, multi, vocab, maxn=4, elision=False):
     """Single words, or for Vietnamese greedy longest match of up to maxn syllables against the dictionary."""
     toks = [norm(t) for t in WORD_RE.findall(text)]
     if elision:
-        toks = split_elision(toks)
+        toks = split_elision(toks, elision)
     if not multi:
         return toks
     out, i = [], 0
@@ -128,7 +142,7 @@ def build(code):
     el = cfg.get("elision", False)
     lemmas, form2lemma = load_wikt(code)
     if el:
-        for k, v in ELISION.items():
+        for k, v in ELISIONS[el].items():
             form2lemma.setdefault(k, v)
     pairs, all_sents = load_tatoeba(code)
     vocab = set(lemmas) | set(form2lemma)
