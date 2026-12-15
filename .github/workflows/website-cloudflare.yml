@@ -168,7 +168,7 @@ jobs:
         working-directory: website/build/worker
         run: |
           (timeout 60 uv run pywrangler tail --format pretty > "$RUNNER_TEMP/tail.log" 2>&1 &) ; sleep 15
-          code=$(curl -s -o "$RUNNER_TEMP/checkout.html" -w "%{http_code} %{redirect_url}" -X POST -d slug=test-purchase "$SITE_URL/checkout")
+          code=$(curl -s -o "$RUNNER_TEMP/checkout.html" -w "%{http_code} %{redirect_url}" -X POST -d slug=test-purchase -d consent=yes "$SITE_URL/checkout")
           echo "checkout answered: $code"
           sleep 8
           if [[ "$code" != 303\ https://checkout.stripe.com/* ]]; then
