@@ -1,0 +1,25 @@
+# word	meaning	part of speech (optional). Hand-written meanings for very common grammar words, by Cloze Enough.
+le	the (masculine); him, it (object)	article
+la	the (feminine); her, it (object)	article
+les	the (plural); them (object)	article
+de	of; from; some, any (with nouns)	preposition
+un	a, an; one	article
+une	a, an; one	article
+du	some, any (de + le); of the	article
+des	some (plural of un, une); of the (de + les)	article
+que	that; than; what; only (ne ... que)	conjunction
+ne	not (with pas: ne ... pas)	adverb
+pas	not (with ne: ne ... pas); step	adverb
+être	to be	verb
+avoir	to have	verb
+en	in; some of it, of them	preposition
+y	there; to it	pronoun
+ce	this, that; it (c'est = it is)	determiner
+se	himself, herself, itself, themselves; each other	pronoun
+on	one, people; we (informal)	pronoun
+il	he; it	pronoun
+elle	she; it; her (after prepositions)	pronoun
+à	to; at; in	preposition
+au	to the; at the (à + le)	contraction
+aux	to the; at the (à + les)	contraction
+qui	who; which, that	pronoun

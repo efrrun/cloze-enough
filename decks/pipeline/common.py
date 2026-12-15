@@ -373,7 +373,7 @@ def apply_overrides(code, entries):
 
 
 # ------------------------------------------------------------------ meanings
-FILLER = {"to", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
+FILLER = {"to", "the", "a", "an", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
 SKIP_SENSE = re.compile(r"(name of the .*letter|the letter |^letter |only used in|romanization of|misspelling|"
                         r"abbreviation of|initialism of|surname|given name|alternative (form|spelling) of|"
                         r"a derogatory way|phonetic |\b(?:ligatured|inflected|plural|conjugated|imperative|participle|"
