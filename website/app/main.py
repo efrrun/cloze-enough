@@ -47,7 +47,6 @@ def configure() -> None:
         site_name=config.SITE_NAME,
         support_email=config.SUPPORT_EMAIL,
         site_url=config.SITE_URL,
-        refund_days=config.REFUND_DAYS,
         business_location=config.BUSINESS_LOCATION,
         link_days=config.DOWNLOAD_LINK_DAYS,
         max_downloads=config.MAX_DOWNLOADS,
@@ -171,12 +170,16 @@ async def healthz():
 # ---------- Checkout ----------
 
 @app.post("/checkout")
-async def create_checkout_session(slug: str = Form(...)):
+async def create_checkout_session(slug: str = Form(...), consent: str = Form("")):
     product = CATALOG.get(slug)
     if product is None:
         raise HTTPException(404)
     if not product.available:
         raise HTTPException(409, "This deck isn't on sale yet.")
+    if consent != "yes":
+        # Buyers must ask for immediate delivery and accept that they can't cancel once it's
+        # delivered (the EU and UK withdrawal waiver for digital content).
+        raise HTTPException(400, "Please tick the box to confirm immediate delivery.")
     if not config.STRIPE_SECRET_KEY:
         raise HTTPException(503, "Checkout isn't switched on yet.")
     session = await stripe.checkout.Session.create_async(

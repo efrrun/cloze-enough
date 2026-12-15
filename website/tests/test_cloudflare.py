@@ -117,5 +117,5 @@ def test_checkout_and_webhook_off_without_stripe_keys(client, monkeypatch):
     monkeypatch.setattr(main.config, "STRIPE_WEBHOOK_SECRET", "")
     monkeypatch.setattr(stripe.checkout.Session, "create_async",
                         lambda **kw: (_ for _ in ()).throw(AssertionError("must not call Stripe")))
-    assert c.post("/checkout", data={"slug": "test-deck"}).status_code == 503
+    assert c.post("/checkout", data={"slug": "test-deck", "consent": "yes"}).status_code == 503
     assert c.post("/webhooks/stripe", content=b"{}", headers={"stripe-signature": "x"}).status_code == 503

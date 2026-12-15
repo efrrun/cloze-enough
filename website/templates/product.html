@@ -14,10 +14,12 @@
     {% if product.available %}
     <form action="/checkout" method="post" class="buy">
       <input type="hidden" name="slug" value="{{ product.slug }}">
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required>
+        I want the download straight away, and I understand that once it's delivered I can't cancel or get a refund unless the deck is faulty.</label>
       <button class="btn btn-lg" type="submit">Buy for {{ product.price_display }}</button>
     </form>
     <p class="fine">One-time payment. Sales tax is calculated at checkout. You'll get a download link straight away{% if can_email %} and by email{% endif %}.
-      <a href="/refunds">{{ refund_days }}-day refunds</a>, no questions asked.</p>
+      All sales are final; faulty decks are fixed or refunded (<a href="/refunds">refund policy</a>).</p>
     {% else %}
     <div class="buy">
       <span class="badge badge-lg">Coming soon</span>
