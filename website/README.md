@@ -71,6 +71,11 @@ cp .env.example .env        # Windows: copy .env.example .env
    printing them so you can check them. Use `--ranks 276,234,...` to choose cards by hand (the
    first one becomes the tap-to-reveal card). A deck without a previews file falls back to
    `sample_sentence` in `catalog.json`.
+   The home page's felt shows a daily puzzle instead: one Cantonese, Japanese or Korean
+   sentence a day, eight characters on eight tiles, rotating through `previews/daily.json`
+   (the day turns over at midnight Pacific; the server picks it, so the page stays static).
+   After those decks are rebuilt, refresh it with `python scripts/make_daily.py` (see its
+   docstring for the ranks in use). It also re-cuts the tiny Japanese and Korean tile fonts.
 5. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
    rebuild the decks, so each deck's About card links back to the store.
 

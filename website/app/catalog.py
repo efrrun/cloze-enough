@@ -5,6 +5,7 @@ Prices themselves live in Stripe; the catalog only holds display info.
 A product with no stripe_price_id is listed as "Coming soon" and can't be bought.
 """
 import json
+from datetime import date, datetime, timedelta, timezone
 from dataclasses import dataclass, field
 
 from . import config
@@ -89,6 +90,30 @@ def test_product(price_id: str) -> Product:
 
 
 CATALOG = load_catalog()
+
+
+def load_daily() -> list[dict]:
+    """The rotating sentences on the felt at the top of the home page (previews/daily.json,
+    written by scripts/make_daily.py). Empty if there is none."""
+    try:
+        from . import _bundle
+
+        raw = _bundle.PREVIEWS.get("daily")
+    except ImportError:
+        path = config.PREVIEWS_DIR / "daily.json"
+        raw = path.read_text(encoding="utf-8") if path.is_file() else None
+    return json.loads(raw)["days"] if raw else []
+
+
+DAILY = load_daily()
+
+
+def daily_card(day: date | None = None) -> dict:
+    """Today's sentence: one per day, in order, starting again after the last."""
+    if not DAILY:
+        return {}
+    day = day or (datetime.now(timezone.utc) - timedelta(hours=8)).date()  # days turn over at midnight Pacific
+    return DAILY[day.toordinal() % len(DAILY)]
 
 
 def refresh() -> None:
