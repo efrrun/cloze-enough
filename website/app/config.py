@@ -28,7 +28,7 @@ def load(env) -> None:
     # Public URL of the site, used to build success/cancel/download links.
     g["SITE_URL"] = get("SITE_URL", "http://localhost:8000").rstrip("/")
     g["SITE_NAME"] = get("SITE_NAME", "Cloze Enough")
-    g["SUPPORT_EMAIL"] = get("SUPPORT_EMAIL", "support@example.com")
+    g["SUPPORT_EMAIL"] = get("SUPPORT_EMAIL", "clozeenough@gmail.com")
 
     # Optional: transactional email through Resend (https://resend.com).
     # If unset, download emails are logged instead of sent.
