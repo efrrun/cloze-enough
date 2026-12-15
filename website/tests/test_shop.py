@@ -225,3 +225,13 @@ def test_old_database_gets_new_column(client, tmp_path):
     with sqlite3.connect(main.config.DB_PATH) as conn:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(orders)")]
     assert "last_resend_at" in cols
+
+
+def test_policy_pages_render_and_are_linked(client):
+    c, _ = client
+    home = c.get("/").text
+    for path, heading in [("/terms", "Terms of sale"), ("/privacy", "Privacy policy"), ("/refunds", "Refund policy")]:
+        r = c.get(path)
+        assert r.status_code == 200 and heading in r.text
+        assert f'href="{path}"' in home
+    assert "30 days" in c.get("/refunds").text

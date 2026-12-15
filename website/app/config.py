@@ -32,5 +32,9 @@ DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "data" / "shop.db"))
 FILES_DIR = Path(os.getenv("FILES_DIR", BASE_DIR / "files"))
 CATALOG_PATH = Path(os.getenv("CATALOG_PATH", BASE_DIR / "catalog.json"))
 
+# Shown on the refund, terms and privacy pages.
+REFUND_DAYS = int(os.getenv("REFUND_DAYS", "30"))
+BUSINESS_LOCATION = os.getenv("BUSINESS_LOCATION", "British Columbia, Canada")
+
 DOWNLOAD_LINK_DAYS = int(os.getenv("DOWNLOAD_LINK_DAYS", "30"))
 MAX_DOWNLOADS = int(os.getenv("MAX_DOWNLOADS", "10"))

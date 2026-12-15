@@ -16,7 +16,8 @@
       <input type="hidden" name="slug" value="{{ product.slug }}">
       <button class="btn btn-lg" type="submit">Buy for {{ product.price_display }}</button>
     </form>
-    <p class="fine">Sales tax is calculated at checkout. You'll get a download link on the next page and by email.</p>
+    <p class="fine">One-time payment. Sales tax is calculated at checkout. You'll get a download link straight away{% if can_email %} and by email{% endif %}.
+      <a href="/refunds">{{ refund_days }}-day refunds</a>, no questions asked.</p>
     {% else %}
     <div class="buy">
       <span class="badge badge-lg">Coming soon</span>
