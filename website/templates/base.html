@@ -42,9 +42,40 @@
     </div>
   </footer>
   <script>
+    // The tile landing: a short clack made on the spot with Web Audio (no sound file to
+    // download), and 碰 called out by the device's own Cantonese or Chinese voice, if it has one.
+    var audio;
+    function pong() {
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        var t = audio.currentTime, n = audio.sampleRate * 0.05, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+        var src = audio.createBufferSource(), band = audio.createBiquadFilter(), gain = audio.createGain();
+        src.buffer = buf; band.type = 'bandpass'; band.frequency.value = 2400; band.Q.value = 4;
+        gain.gain.setValueAtTime(0.5, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        src.connect(band).connect(gain).connect(audio.destination); src.start(t);
+        var knock = audio.createOscillator(), kg = audio.createGain();
+        knock.frequency.setValueAtTime(320, t); knock.frequency.exponentialRampToValueAtTime(120, t + 0.06);
+        kg.gain.setValueAtTime(0.3, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        knock.connect(kg).connect(audio.destination); knock.start(t); knock.stop(t + 0.1);
+      } catch (e) {}
+      var say = window.speechSynthesis;
+      if (!say) return;
+      var voices = say.getVoices(), pick = function (re) { return voices.filter(function (v) { return re.test(v.lang); })[0]; };
+      var voice = pick(/^(zh[-_]HK|yue)/i) || pick(/^zh/i);
+      if (!voice) return;
+      var u = new SpeechSynthesisUtterance('碰');
+      u.voice = voice; u.lang = voice.lang; u.rate = 1.2; u.pitch = 1.1; u.volume = 0.8;
+      say.cancel(); say.speak(u);
+    }
+    if (window.speechSynthesis) speechSynthesis.getVoices();  // some browsers load the voice list late
     // Reveal the blank on sample cards (click or press Enter/Space).
     document.querySelectorAll('[data-reveal]').forEach(function (card) {
-      function toggle() { card.classList.toggle('revealed'); card.setAttribute('aria-pressed', card.classList.contains('revealed')); }
+      function toggle() {
+        var on = card.classList.toggle('revealed');
+        card.setAttribute('aria-pressed', on);
+        if (on && card.classList.contains('has-tiles')) setTimeout(pong, 330);  // as the tile lands
+      }
       card.addEventListener('click', toggle);
       card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     });
