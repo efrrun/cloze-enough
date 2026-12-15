@@ -127,8 +127,14 @@ up (section 5, step 6); without it the page just points them to your support ema
 replace the old ones, reset the download count, and can be requested once every 10 minutes.
 The page looks the same whether or not the address has bought anything.
 
+## Orders page
+
+Set `ADMIN_PASSWORD` in `.env` (at least 12 characters) and open `/admin`. Your browser asks
+for a username and password: any username works. The page lists every order with its email,
+amount, download count and link, plus totals per deck. It's read-only. Refunds happen in the
+Stripe Dashboard. With no password set, `/admin` returns 404.
+
 ## Next steps / ideas
 
 - A free sample-deck page that collects email addresses
-- An admin page listing orders, protected by a password
 - Deck previews rendered from the .apkg (it's a zip containing SQLite, so it's readable from Python)

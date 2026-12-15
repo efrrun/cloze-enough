@@ -227,6 +227,28 @@ def test_old_database_gets_new_column(client, tmp_path):
     assert "last_resend_at" in cols
 
 
+def test_admin_off_without_password(client):
+    c, _ = client
+    assert c.get("/admin").status_code == 404
+
+
+def test_admin_requires_password_and_lists_orders(client, monkeypatch):
+    c, main = client
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda *a, **k: fake_session())
+    webhook(c, monkeypatch)
+    monkeypatch.setattr(main.config, "ADMIN_PASSWORD", "correct horse battery")
+    assert c.get("/admin").status_code == 401
+    assert c.get("/admin", auth=("x", "wrong")).status_code == 401
+    r = c.get("/admin", auth=("anyone", "correct horse battery"))
+    assert r.status_code == 200
+    assert "buyer@example.com" in r.text and "10.00 USD" in r.text and "/download/" in r.text
+    assert r.headers["cache-control"] == "no-store"
+
+
+def test_admin_off_with_short_password(client, monkeypatch):
+    c, main = client
+    monkeypatch.setattr(main.config, "ADMIN_PASSWORD", "short")
+    assert c.get("/admin", auth=("x", "short")).status_code == 404
 def test_robots_sitemap_and_share_tags(client):
     c, _ = client
     robots = c.get("/robots.txt").text

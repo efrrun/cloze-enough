@@ -5,11 +5,14 @@ is the merchant of record and handles sales tax / VAT / GST.
 """
 import logging
 import re
+import secrets
+from collections import defaultdict
 from datetime import timedelta
 
 import stripe
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
@@ -117,7 +120,7 @@ def robots():
     return (
         "User-agent: *\n"
         "Disallow: /checkout\nDisallow: /success\nDisallow: /download/\n"
-        "Disallow: /resend\nDisallow: /cancel\nDisallow: /webhooks/\n"
+        "Disallow: /resend\nDisallow: /cancel\nDisallow: /webhooks/\nDisallow: /admin\n"
         f"Sitemap: {config.SITE_URL}/sitemap.xml\n"
     )
 
@@ -276,6 +279,37 @@ def resend_links(request: Request, email: str = Form(..., max_length=254)):
     return templates.TemplateResponse(
         request, "resend.html", {"sent": True, "can_email": can_email}
     )
+
+
+# ---------- Admin ----------
+
+basic_auth = HTTPBasic(auto_error=False)
+
+
+def require_admin(creds: HTTPBasicCredentials | None = Depends(basic_auth)):
+    if len(config.ADMIN_PASSWORD) < 12:
+        raise HTTPException(404)  # switched off: look like any missing page
+    if creds is None or not secrets.compare_digest(
+        creds.password.encode(), config.ADMIN_PASSWORD.encode()
+    ):
+        raise HTTPException(401, headers={"WWW-Authenticate": 'Basic realm="orders"'})
+
+
+@app.get("/admin", response_class=HTMLResponse, dependencies=[Depends(require_admin)])
+def admin(request: Request):
+    orders = db.all_orders()
+    totals = defaultdict(lambda: {"count": 0, "amounts": defaultdict(int)})
+    for o in orders:
+        t = totals[o["product_slug"]]
+        t["count"] += 1
+        t["amounts"][(o["currency"] or "").upper()] += o["amount_total"] or 0
+    response = templates.TemplateResponse(
+        request, "admin.html",
+        {"orders": orders, "totals": dict(totals), "catalog": CATALOG, "site_url": config.SITE_URL},
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
 
 
 # ---------- Downloads ----------

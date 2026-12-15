@@ -38,5 +38,9 @@ PREVIEWS_DIR = Path(os.getenv("PREVIEWS_DIR", BASE_DIR / "previews"))
 REFUND_DAYS = int(os.getenv("REFUND_DAYS", "30"))
 BUSINESS_LOCATION = os.getenv("BUSINESS_LOCATION", "British Columbia, Canada")
 
+# Orders page at /admin, behind HTTP Basic auth (any username). Left unset, or
+# shorter than 12 characters, the page is switched off and returns 404.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+
 DOWNLOAD_LINK_DAYS = int(os.getenv("DOWNLOAD_LINK_DAYS", "30"))
 MAX_DOWNLOADS = int(os.getenv("MAX_DOWNLOADS", "10"))

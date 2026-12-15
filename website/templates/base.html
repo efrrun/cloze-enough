@@ -6,7 +6,7 @@
   <title>{% block title %}{{ site_name }}: Anki decks that teach words in sentences{% endblock %}</title>
   <meta name="description" content="{% block description %}Frequency-ordered Anki vocabulary decks where every word comes in a real sentence. Built from open data, reviewed by native speakers.{% endblock %}">
   <meta name="color-scheme" content="light dark">
-  {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel")) %}<meta name="robots" content="noindex">{% endif %}
+  {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel", "/admin")) %}<meta name="robots" content="noindex">{% endif %}
   <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
   <meta property="og:site_name" content="{{ site_name }}">
   <meta property="og:type" content="website">
