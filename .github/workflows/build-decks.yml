@@ -25,6 +25,10 @@ jobs:
       CLOZE_OUT: out
       CLOZE_NO_ZIP: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Built decks are paid content and this repo is public: builds go to a private repo instead (see publish_build.sh).
+      REPO_PRIVATE: ${{ github.event.repository.private }}
+      BUILDS_REPO: ${{ vars.BUILDS_REPO }}
+      BUILDS_TOKEN: ${{ secrets.BUILDS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,6 +68,8 @@ jobs:
           python run.py $CLOZE_LANGS | tee ../out_noaudio/build_log.txt
 
       - name: Upload decks without audio
+        # Artifacts of a public repo can be downloaded by anyone, so only upload while the repo is private.
+        if: github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: decks-noaudio-${{ github.run_number }}
@@ -111,7 +117,7 @@ jobs:
         run: bash scripts/publish_build.sh out "with audio, run ${{ github.run_number }}"
 
       - name: Upload decks and reports
-        if: always()
+        if: always() && github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: decks-${{ github.run_number }}

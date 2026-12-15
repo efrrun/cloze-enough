@@ -9,6 +9,7 @@
 - After each change, add a dated line to the tracker's Update log tab and update the language's Status.
 - A deck is never marked Ready until a native speaker has reviewed `native_review_sample.csv`.
 - Never commit downloaded data or built decks to main (see .gitignore). The workflow publishes each build to the separate `builds` branch (one force-pushed commit) so Claude can fetch it for review; nothing else writes to that branch.
+- This repo is public (since 15 Dec 2026, for free Actions minutes). Never commit or upload paid content (built `.apkg` decks, full word lists, audio) or secrets to it, including branches, PRs, releases and Actions artifacts. Builds go to the private repo in the `BUILDS_REPO` variable (`decks/scripts/publish_build.sh`), never to a branch here. The old `builds` branch was deleted; its last contents are backed up in the project files under `decks/builds-backup/`.
 - Website: everything lives in `website/`; its own rules are in `website/CLAUDE.md`. Each deck has an entry in `website/catalog.json` whose `file` must equal `brand.file_name(language, product)`, which a test checks. A deck gets a `stripe_price_id` (and goes on sale) only once it is Ready. When adding or renaming a deck product, update its catalog entry too.
 
 ## Working alongside other Claude chats
