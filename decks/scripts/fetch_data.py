@@ -269,7 +269,7 @@ def fetch_one(job):
             data = get(url, tries=3, timeout=60)
             with open(path, "wb") as f:
                 f.write(data)
-            time.sleep(0.4)
+            time.sleep(float(os.environ.get("CLOZE_DELAY", "0.4")))
             return "ok"
         except Exception:
             continue
@@ -278,7 +278,7 @@ def fetch_one(job):
 
 def fetch_many(jobs):
     counts = {"ok": 0, "skip": 0, "failed": 0}
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(int(os.environ.get("CLOZE_WORKERS", "3"))) as pool:
         for i, r in enumerate(pool.map(fetch_one, jobs), 1):
             counts[r] += 1
             if i % 250 == 0:

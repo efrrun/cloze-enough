@@ -37,14 +37,24 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Restore downloaded data
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: decks/data
           key: data-${{ inputs.languages }}-${{ github.run_id }}
           restore-keys: data-${{ inputs.languages }}-
 
       - name: Download open data
+        env:
+          CLOZE_WORKERS: "6"
+          CLOZE_DELAY: "0.2"
         run: python scripts/fetch_data.py
+
+      - name: Save downloaded data (even if a later step fails)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: decks/data
+          key: data-${{ inputs.languages }}-${{ github.run_id }}
 
       - name: Cantonese word frequencies
         if: contains(inputs.languages, 'yue')
