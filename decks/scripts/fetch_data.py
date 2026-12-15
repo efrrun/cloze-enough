@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
 UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.0 (personal flashcard project; contact via Anki deck page)"}
 # Tatoeba code -> English Wiktionary (kaikki.org) language name; None = no Wiktionary download needed
-KAIKKI_NAMES = {"yue": None, "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German"}
+KAIKKI_NAMES = {"yue": None, "cmn": None, "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -265,7 +265,7 @@ def commons_audio():
 
 # ---------------------------------------------------------------- Chinese dictionaries
 def dictionaries():
-    if "yue" not in LANGS or done("dicts"):
+    if not ({"yue", "cmn"} & set(LANGS)) or done("dicts"):
         return
     d = f"{OUT}/dict"
     download("https://cantonese.org/cccanto-170202.zip", f"{d}/cccanto-170202.zip")
