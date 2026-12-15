@@ -1,0 +1,109 @@
+{
+ "source": "cmn.apkg",
+ "cards": [
+  {
+   "rank": 259,
+   "word": "父母",
+   "reading": "fù mǔ",
+   "pos": "",
+   "meaning": "parents; father and mother",
+   "before": "你给你",
+   "blank": "父母",
+   "after": "看了吗？",
+   "translation": "Did you show it to your parents?",
+   "credit": "Tatoeba #871087 (Martha) / #41920 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 12,
+   "word": "有",
+   "reading": "yǒu",
+   "pos": "verb",
+   "meaning": "to have; there is / are",
+   "before": "",
+   "blank": "有",
+   "after": "你不能做的事吗？",
+   "translation": "Is there anything you can't do?",
+   "credit": "Tatoeba #5780580 (verdastelo9604) / #3197861 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 36,
+   "word": "对",
+   "reading": "duì",
+   "pos": "adjective",
+   "meaning": "right, correct; to, towards",
+   "before": "我",
+   "blank": "对",
+   "after": "他的态度变了。",
+   "translation": "My attitude towards him changed.",
+   "credit": "Tatoeba #333218 (fucongcong) / #285120 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 501,
+   "word": "鱼",
+   "reading": "yú",
+   "pos": "",
+   "meaning": "fish",
+   "before": "不只吃",
+   "blank": "鱼",
+   "after": "，也吃肉。",
+   "translation": "Eat not only fish, but also meat.",
+   "credit": "Tatoeba #3962565 (JSakuragi) / #19364 (JSakuragi)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 806,
+   "word": "同样",
+   "reading": "tóng yàng",
+   "pos": "",
+   "meaning": "same; similar",
+   "before": "请给我",
+   "blank": "同样",
+   "after": "的东西。",
+   "translation": "Give me the same, please.",
+   "credit": "Tatoeba #787608 (fucongcong) / #250028 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1114,
+   "word": "笑话",
+   "reading": "xiào hua",
+   "pos": "",
+   "meaning": "joke; to laugh at",
+   "before": "他的",
+   "blank": "笑话",
+   "after": "笑死我了。",
+   "translation": "His joke killed me.",
+   "credit": "Tatoeba #834563 (Martha) / #285345 (\\N)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1424,
+   "word": "互相",
+   "reading": "hù xiāng",
+   "pos": "",
+   "meaning": "each other; mutual",
+   "before": "让我们",
+   "blank": "互相",
+   "after": "帮忙吧。",
+   "translation": "Let's help each other!",
+   "credit": "Tatoeba #6146333 (rayshih715) / #6148627 (grindeldore)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1723,
+   "word": "不在乎",
+   "reading": "bù zài hu",
+   "pos": "",
+   "meaning": "not to care",
+   "before": "我",
+   "blank": "不在乎",
+   "after": "他做什么。",
+   "translation": "I don't care what he does.",
+   "credit": "Tatoeba #846264 (Martha) / #283422 (CK)",
+   "lang": "zh-CN"
+  }
+ ]
+}

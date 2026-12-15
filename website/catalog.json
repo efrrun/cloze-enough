@@ -11,8 +11,17 @@
       "price_display": "",
       "card_count": 2000,
       "script_note": "Traditional characters with Hong Kong glyph forms, Jyutping, and an extra card for writing each word.",
-      "features": ["Jyutping on every word", "Spoken, not written, Cantonese", "Write card for characters"],
-      "sample_sentence": {"before": "我哋今晚去", "word": "食", "after": "飯啦。", "translation": "Let's go eat tonight."},
+      "features": [
+        "Jyutping on every word",
+        "Spoken, not written, Cantonese",
+        "Write card for characters"
+      ],
+      "sample_sentence": {
+        "before": "我哋今晚去",
+        "word": "食",
+        "after": "飯啦。",
+        "translation": "Let's go eat tonight."
+      },
       "screenshots": []
     },
     {
@@ -25,8 +34,17 @@
       "stripe_price_id": "",
       "price_display": "",
       "card_count": 2000,
-      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
-      "sample_sentence": {"before": "Gusto kong ", "word": "kumain", "after": " ngayon.", "translation": "I want to eat now."},
+      "features": [
+        "Frequency ordered",
+        "Example sentence on every card",
+        "Audio where available"
+      ],
+      "sample_sentence": {
+        "before": "Gusto kong ",
+        "word": "kumain",
+        "after": " ngayon.",
+        "translation": "I want to eat now."
+      },
       "screenshots": []
     },
     {
@@ -39,8 +57,65 @@
       "stripe_price_id": "",
       "price_display": "",
       "card_count": 2000,
-      "features": ["Frequency ordered", "Multi-syllable words", "Audio where available"],
-      "sample_sentence": {"before": "Tôi muốn ", "word": "ăn", "after": " cơm.", "translation": "I want to eat rice."},
+      "features": [
+        "Frequency ordered",
+        "Multi-syllable words",
+        "Audio where available"
+      ],
+      "sample_sentence": {
+        "before": "Tôi muốn ",
+        "word": "ăn",
+        "after": " cơm.",
+        "translation": "I want to eat rice."
+      },
+      "screenshots": []
+    },
+    {
+      "slug": "mandarin-core-2000",
+      "language": "Mandarin",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Mandarin words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Mandarin Chinese. Every card has the word, its pinyin, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Mandarin - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "script_note": "Simplified characters with pinyin, and an extra card for writing each word.",
+      "features": [
+        "Pinyin on every word",
+        "Simplified characters",
+        "Write card for characters"
+      ],
+      "sample_sentence": {
+        "before": "你给你",
+        "word": "父母",
+        "after": "看了吗？",
+        "translation": "Did you show it to your parents?"
+      },
+      "screenshots": []
+    },
+    {
+      "slug": "japanese-core-2000",
+      "language": "Japanese",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Japanese words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Japanese. Every card has the word, its kana reading, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Japanese - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "script_note": "Kanji with kana readings shown on the back, and an extra card for writing each word.",
+      "features": [
+        "Kana reading on every word",
+        "Frequency ordered",
+        "Write card for kanji"
+      ],
+      "sample_sentence": {
+        "before": "１",
+        "word": "時間",
+        "after": "前に出たよ。",
+        "translation": "He left an hour ago."
+      },
       "screenshots": []
     }
   ]

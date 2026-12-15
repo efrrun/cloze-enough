@@ -1,0 +1,109 @@
+{
+ "source": "jpn.apkg",
+ "cards": [
+  {
+   "rank": 49,
+   "word": "時間",
+   "reading": "じかん",
+   "pos": "noun",
+   "meaning": "time; hour",
+   "before": "１",
+   "blank": "時間",
+   "after": "前に出たよ。",
+   "translation": "He left an hour ago.",
+   "credit": "Tatoeba #235771 (e4zh1nmcz) / #73151 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 18,
+   "word": "人",
+   "reading": "ひと",
+   "pos": "noun",
+   "meaning": "person; people",
+   "before": "月には",
+   "blank": "人",
+   "after": "がいない。",
+   "translation": "There are no people on the moon.",
+   "credit": "Tatoeba #6828194 (D0UG) / #7924218 (AlanF_US)",
+   "lang": "ja"
+  },
+  {
+   "rank": 258,
+   "word": "質問",
+   "reading": "しつもん",
+   "pos": "noun",
+   "meaning": "question; inquiry; enquiry",
+   "before": "彼は私に",
+   "blank": "質問",
+   "after": "した。",
+   "translation": "He asked me a question.",
+   "credit": "Tatoeba #106060 (\\N) / #297626 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 537,
+   "word": "今朝",
+   "reading": "けさ",
+   "pos": "noun",
+   "meaning": "this morning",
+   "before": "",
+   "blank": "今朝",
+   "after": "は何をしたの？",
+   "translation": "What did you do this morning?",
+   "credit": "Tatoeba #172280 (bunbuku) / #371902 (saeb)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1028,
+   "word": "演説",
+   "reading": "えんぜつ",
+   "pos": "noun",
+   "meaning": "speech; address",
+   "before": "彼は",
+   "blank": "演説",
+   "after": "していた。",
+   "translation": "He was giving a speech.",
+   "credit": "Tatoeba #109586 (bunbuku) / #2840699 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1235,
+   "word": "割る",
+   "reading": "わる",
+   "pos": "verb",
+   "meaning": "to break; to crack; to smash; to divide",
+   "before": "６",
+   "blank": "割る",
+   "after": "２は３です。",
+   "translation": "Six divided by two is three.",
+   "credit": "Tatoeba #8609332 (bunbuku) / #713155 (CM)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1492,
+   "word": "引っ越す",
+   "reading": "ひっこす",
+   "pos": "verb",
+   "meaning": "to move (house); to change residence",
+   "before": "彼は先月東京に",
+   "blank": "引っ越し",
+   "after": "た。",
+   "translation": "He moved to Tokyo last month.",
+   "credit": "Tatoeba #103065 (\\N) / #300628 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1739,
+   "word": "ベル",
+   "reading": "",
+   "pos": "noun",
+   "meaning": "bell",
+   "before": "",
+   "blank": "ベル",
+   "after": "の音がしたよ。",
+   "translation": "I heard a bell ringing.",
+   "credit": "Tatoeba #10802288 (small_snow) / #8913141 (CK)",
+   "lang": "ja"
+  }
+ ]
+}

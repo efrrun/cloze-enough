@@ -1,5 +1,5 @@
 {
- "source": "Cloze Enough - Cantonese - Spoken 2000.apkg",
+ "source": "yue.apkg",
  "cards": [
   {
    "rank": 38,
@@ -7,11 +7,11 @@
    "reading": "tai2",
    "pos": "verb",
    "meaning": "to look; to watch; to read",
-   "before": "你",
+   "before": "我想再",
    "blank": "睇",
-   "after": "完份報紙未呀？",
-   "translation": "Have you finished reading the newspaper?",
-   "credit": "Tatoeba #5761197 (nickyeow) / #5707381 (CK)",
+   "after": "多次套戲。",
+   "translation": "I want to see the movie again.",
+   "credit": "Tatoeba #616054 (nickyeow) / #49519 (CK)",
    "lang": "zh-HK"
   },
   {
@@ -20,11 +20,11 @@
    "reading": "je5",
    "pos": "noun",
    "meaning": "thing; stuff",
-   "before": "你應該食啲",
+   "before": "我哋有好多",
    "blank": "嘢",
-   "after": "先走。",
-   "translation": "You should eat something before you go.",
-   "credit": "Tatoeba #595048 (nickyeow) / #40193 (CK)",
+   "after": "要做。",
+   "translation": "We have lots of things to do.",
+   "credit": "Tatoeba #1132200 (nickyeow) / #247339 (CK)",
    "lang": "zh-HK"
   },
   {
@@ -33,11 +33,11 @@
    "reading": "din6 si6",
    "pos": "",
    "meaning": "TV show",
-   "before": "好悶呀，睇",
+   "before": "我嗰陣喺度睇緊",
    "blank": "電視",
-   "after": "先。",
-   "translation": "I'm bored. I'll watch TV.",
-   "credit": "Tatoeba #6551756 (nickyeow) / #5820638 (OsoHombre)",
+   "after": "。",
+   "translation": "I was watching TV then.",
+   "credit": "Tatoeba #402944 (nickyeow) / #254432 (sacredceltic)",
    "lang": "zh-HK"
   },
   {
@@ -46,11 +46,11 @@
    "reading": "ze3",
    "pos": "",
    "meaning": "to lend; to borrow",
-   "before": "佢會",
+   "before": "可唔可以",
    "blank": "借",
-   "after": "佢本書俾你。",
-   "translation": "He'll lend you his book.",
-   "credit": "Tatoeba #4544272 (kaenif) / #295634 (CK)",
+   "after": "俾我呀？",
+   "translation": "Can I borrow it?",
+   "credit": "Tatoeba #7986234 (nickyeow) / #3327487 (CK)",
    "lang": "zh-HK"
   },
   {
