@@ -263,9 +263,39 @@ def credits_block(cfg, sources, audio_people):
             lines_h.append(f"<li>{esc(who)} ({esc(l)}), {esc(where)}</li>")
             lines_t.append(f"- {who} ({l}), {where}")
         lines_h.append("</ul>")
-    lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor.</p>" + store_h)
-    lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor."]
+    lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor. "
+                   "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited).</p>" + store_h)
+    lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor.",
+                "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited)."]
     return "".join(lines_h), "\n".join(lines_t) + "\n"
+
+
+# ------------------------------------------------------------------ hand-written meanings
+def load_overrides(code):
+    """overrides/<code>.tsv: word<TAB>meaning<TAB>pos. Used for very common grammar words where dictionaries
+    list rare senses first. These meanings are written by Cloze Enough (part of the CC BY-SA deck)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", f"{code}.tsv")
+    out = {}
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            p = line.rstrip("\n").split("\t")
+            out[p[0]] = (p[1], p[2] if len(p) > 2 else "")
+    return out
+
+
+def apply_overrides(code, entries):
+    ov = load_overrides(code)
+    n = 0
+    for e in entries:
+        if e["word"] in ov:
+            e["meaning"], pos = ov[e["word"]]
+            if pos:
+                e["pos"] = pos
+            e.setdefault("tags", []).append("meaning_edited")
+            n += 1
+    return n
 
 
 # ------------------------------------------------------------------ meanings
