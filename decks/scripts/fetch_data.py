@@ -260,24 +260,33 @@ def dictionaries():
 
 
 # ---------------------------------------------------------------- helpers
+AUDIO_DEADLINE = time.time() + 60 * float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))
+_fail_streak = {"n": 0}
+
+
 def fetch_one(job):
     urls, path = job
     if os.path.exists(path) and os.path.getsize(path) > 0:
         return "skip"
+    if time.time() > AUDIO_DEADLINE or _fail_streak["n"] > 200:
+        return "budget"
     for url in urls:
         try:
-            data = get(url, tries=3, timeout=60)
+            data = get(url, tries=2, timeout=20)
+            _fail_streak["n"] = 0
             with open(path, "wb") as f:
                 f.write(data)
             time.sleep(float(os.environ.get("CLOZE_DELAY", "0.4")))
             return "ok"
         except Exception:
             continue
+    _fail_streak["n"] += 1
     return "failed"
 
 
 def fetch_many(jobs):
-    counts = {"ok": 0, "skip": 0, "failed": 0}
+    _fail_streak["n"] = 0
+    counts = {"ok": 0, "skip": 0, "failed": 0, "budget": 0}
     with ThreadPoolExecutor(int(os.environ.get("CLOZE_WORKERS", "3"))) as pool:
         for i, r in enumerate(pool.map(fetch_one, jobs), 1):
             counts[r] += 1
@@ -291,7 +300,11 @@ def main():
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
              ("Chinese dictionaries", dictionaries)]
+    only = os.environ.get("CLOZE_STEPS", "text audio").split()
     for name, fn in steps:
+        kind = "audio" if fn in (tatoeba_audio, commons_audio) else "text"
+        if kind not in only:
+            continue
         log(f"\n== {name}")
         try:
             fn()
