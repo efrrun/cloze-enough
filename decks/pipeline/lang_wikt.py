@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -116,6 +116,18 @@ def tokens(text, multi, vocab, maxn=4, elision=False):
     return out
 
 
+def load_form_overrides(code):
+    """overrides/<code>_forms.tsv: token<TAB>base word, for tokens the automatic choice gets wrong."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", f"{code}_forms.tsv")
+    out = {}
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 2 and not line.startswith("#"):
+                out[norm(p[0])] = norm(p[1])
+    return out
+
+
 def find_span(text, surface):
     """Where the token occurs in the sentence (start, end), or None."""
     pat = re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
@@ -159,9 +171,32 @@ def build(code):
             if bases and sum(raw[b] for b in bases) >= 3 * raw[t]:
                 form2lemma[t] = max(bases, key=lambda b: raw[b])
                 lemmas.pop(t, None)
+    # A token can be a dictionary word and also a form of another word: French est ('east' / 'is'), German einen
+    # ('to unite' / 'a'), Spanish casa ('house' / 'marries'). Decide by how its sentences are translated.
+    amb = {t for t in raw if t in lemmas and form2lemma.get(t) in lemmas and form2lemma[t] != t and raw[t] >= 3}
+    prefer_form = set(load_form_overrides(code))
+    if amb:
+        tok_pairs = collections.defaultdict(list)
+        for p in pairs:
+            for t in set(tokens(p["text"], multi, vocab, elision=el)) & amb:
+                if len(tok_pairs[t]) < 300:
+                    tok_pairs[t].append(p)
+        st = EnglishStats(pairs)
+        for t in amb:
+            prof = english_profile(tok_pairs.get(t, []), st)
+            own = max((gloss_score(g, prof) for e in lemmas[t] for g in e["_glosses"]), default=0)
+            tgt = max((gloss_score(g, prof) for e in lemmas[form2lemma[t]] for g in e["_glosses"]), default=0)
+            if tgt > own:
+                prefer_form.add(t)
+    for t, target in load_form_overrides(code).items():
+        form2lemma[t] = target
+
+    def lemma_of(t):
+        return form2lemma.get(t) if t in prefer_form or t not in lemmas else t
+
     cnt = collections.Counter()
     for t, n in raw.items():
-        lem = t if t in lemmas else form2lemma.get(t)
+        lem = lemma_of(t)
         if lem in lemmas:
             cnt[lem] += n
     # which translated sentences contain each word (used to pick the right sense and the example)
@@ -169,7 +204,7 @@ def build(code):
     pairs_by_lemma = collections.defaultdict(list)
     for p in pairs:
         toks = tokens(p["text"], multi, vocab, elision=el)
-        lem_toks = [t if t in lemmas else form2lemma.get(t, t) for t in toks]
+        lem_toks = [lemma_of(t) or t for t in toks]
         pair_toks.append((p, toks, lem_toks))
         for lt in set(lem_toks):
             if lt in lemmas:

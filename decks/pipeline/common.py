@@ -373,15 +373,27 @@ def apply_overrides(code, entries):
 
 
 # ------------------------------------------------------------------ meanings
-FILLER = {"to", "the", "a", "an", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
+FILLER = {"to", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
 SKIP_SENSE = re.compile(r"(name of the .*letter|the letter |^letter |only used in|romanization of|misspelling|"
                         r"abbreviation of|initialism of|surname|given name|alternative (form|spelling) of|"
                         r"a derogatory way|phonetic |\b(?:ligatured|inflected|plural|conjugated|imperative|participle|"
                         r"infinitive|gerund|contemplative|progressive|completed|aspect|mood|tense) (?:form |mood |aspect )?of )", re.I)
 
 
+# irregular English forms, so "Il est ici" (He is here) supports the gloss "to be"
+EN_BASE = {"is": "be", "are": "be", "was": "be", "were": "be", "am": "be", "been": "be", "being": "be",
+           "has": "have", "had": "have", "having": "have", "does": "do", "did": "do", "done": "do",
+           "went": "go", "gone": "go", "goes": "go", "made": "make", "said": "say", "says": "say", "got": "get",
+           "came": "come", "saw": "see", "seen": "see", "knew": "know", "known": "know", "took": "take",
+           "taken": "take", "gave": "give", "given": "give", "thought": "think", "told": "tell", "felt": "feel",
+           "could": "can", "would": "will", "i'm": "be", "it's": "be", "he's": "be", "she's": "be",
+           "you're": "be", "we're": "be", "they're": "be", "that's": "be", "isn't": "be", "wasn't": "be",
+           "don't": "do", "doesn't": "do", "didn't": "do", "can't": "can", "won't": "will"}
+
+
 def words_of(text):
-    return [w for w in re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower()) if w not in FILLER]
+    return [EN_BASE.get(w, w) for w in re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower().replace("’", "'"))
+            if w not in FILLER]
 
 
 class EnglishStats:
