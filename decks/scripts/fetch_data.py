@@ -14,7 +14,7 @@ Needs only Python 3. Run:  python3 cloze_fetch_data.py
 Output: cloze_data.zip in the folder you run it from (roughly 100-300 MB).
 Safe to stop (Ctrl+C) and re-run: finished steps and files are skipped.
 """
-import bz2, csv, gzip, io, json, os, shutil, sys, tarfile, time, urllib.parse, urllib.request, urllib.error
+import bz2, csv, re, gzip, io, json, os, shutil, sys, tarfile, time, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
@@ -263,14 +263,16 @@ def commons_audio():
                 if not free_licence(lic):
                     continue
                 url, word = files[fn]
-                ext = ".mp3" if url.endswith(".mp3") else ".ogg"
-                saved = f"c{i:05d}{ext}"
+                saved = f"c{i:05d}.mp3"
                 artist = " ".join(m.get("artist", "").replace("\t", " ").split())
                 o.write(f"{fn}\t{word}\t{lic}\t{artist}\t{saved}\n")
-                jobs.append(([url], f"{d}/{saved}"))
+                # The original upload first: Wikimedia rate-limits its transcoded copies (HTTP 429) much harder.
+                # Originals (often WAV or FLAC) are converted to small MP3s with ffmpeg below.
+                orig = re.sub(r"/transcoded/([0-9a-f]/[0-9a-f]{2}/[^/]+)/[^/]+$", r"/\1", url)
+                jobs.append(([orig, url] if orig != url else [url], f"{d}/{saved}"))
         # upload.wikimedia.org rate-limits bulk downloads hard: fewer parallel downloads, longer pauses
-        c = fetch_many(jobs, workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "2")),
-                       delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.0")))
+        c = fetch_many(jobs, workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
+                       delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
             mark("commons_v2_" + L)
 
@@ -307,6 +309,19 @@ AUDIO_DEADLINE = [0.0]
 _fail_streak = {"n": 0}
 
 
+def to_mp3(data, ext, path):
+    """Convert a WAV / FLAC / OGG recording to a small mono MP3 (ffmpeg is installed on GitHub's runners)."""
+    import subprocess, tempfile
+    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as t:
+        t.write(data)
+    try:
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", t.name, "-ac", "1", "-ar", "44100", "-b:a", "64k",
+                        path + ".tmp.mp3"], check=True, timeout=60)
+        os.replace(path + ".tmp.mp3", path)
+    finally:
+        os.unlink(t.name)
+
+
 def fetch_one(job, delay=None):
     urls, path = job
     if os.path.exists(path) and os.path.getsize(path) > 0:
@@ -317,8 +332,12 @@ def fetch_one(job, delay=None):
         try:
             data = get(url, tries=2, timeout=20)
             _fail_streak["n"] = 0
-            with open(path, "wb") as f:
-                f.write(data)
+            ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower()
+            if path.endswith(".mp3") and ext not in (".mp3", ""):
+                to_mp3(data, ext, path)
+            else:
+                with open(path, "wb") as f:
+                    f.write(data)
             time.sleep(delay if delay is not None else float(os.environ.get("CLOZE_DELAY", "0.4")))
             return "ok"
         except Exception as e:
