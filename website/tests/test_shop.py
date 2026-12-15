@@ -225,6 +225,21 @@ def test_old_database_gets_new_column(client, tmp_path):
     with sqlite3.connect(main.config.DB_PATH) as conn:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(orders)")]
     assert "last_resend_at" in cols
+
+
+def test_robots_sitemap_and_share_tags(client):
+    c, _ = client
+    robots = c.get("/robots.txt").text
+    assert "Disallow: /download/" in robots and "Sitemap: http://localhost:8000/sitemap.xml" in robots
+    sitemap = c.get("/sitemap.xml")
+    assert sitemap.headers["content-type"].startswith("application/xml")
+    assert "<loc>http://localhost:8000/decks/test-deck</loc>" in sitemap.text
+    assert "/success" not in sitemap.text
+    page = c.get("/decks/test-deck").text
+    assert '<meta property="og:title" content="Cloze Enough: Testish - Core 2000">' in page
+    assert '<link rel="canonical" href="http://localhost:8000/decks/test-deck">' in page
+    assert 'name="robots"' not in page
+    assert 'content="noindex"' in c.get("/cancel").text
 def test_real_previews_match_catalog():
     """Every previews/<slug>.json belongs to a catalog deck and has well-formed cards."""
     import json
