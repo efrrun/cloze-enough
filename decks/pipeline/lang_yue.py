@@ -126,7 +126,9 @@ def build():
 
     def ok(p, w):
         i = p["text"].find(w)
-        return i >= 0 and sentence_ok("yue", p) and not inside_longer_han_word(p["text"], i, i + len(w), vocab)
+        # 渠 is a non-standard spelling of 佢 ('he, she') in Tatoeba: keep it out of the examples
+        return (i >= 0 and sentence_ok("yue", p) and not inside_longer_han_word(p["text"], i, i + len(w), vocab)
+                and ("渠" in w or "渠" not in p["text"]))
 
     used = set()
     for e in entries:

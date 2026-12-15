@@ -137,10 +137,13 @@ def build(code):
         raw.update(tokens(text, multi, vocab, elision=el))
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
+        # and n-final words take -g: taong = taon + g ("ilang taong gulang"), which can also be tao + ng
         for t in list(raw):
-            base = t[:-2]
-            if t.endswith("ng") and len(base) >= 2 and base[-1] in "aeiou" and base in lemmas and raw[base] >= 3 * raw[t]:
-                form2lemma[t] = base
+            if not t.endswith("ng"):
+                continue
+            bases = [b for b in (t[:-2], t[:-1]) if len(b) >= 2 and b in lemmas and b[-1] in ("aeiou" if b == t[:-2] else "n")]
+            if bases and sum(raw[b] for b in bases) >= 3 * raw[t]:
+                form2lemma[t] = max(bases, key=lambda b: raw[b])
                 lemmas.pop(t, None)
     cnt = collections.Counter()
     for t, n in raw.items():
