@@ -1,0 +1,30 @@
+# Cloze Enough deck pipeline
+
+Build with the "Build decks" GitHub workflow (language codes, e.g. `yue tgl vie`). Each build is published to the
+`builds` branch (`out_noaudio/<code>/` first, then `out/<code>/` with audio). Run one build at a time.
+
+## Languages
+
+| Code | Deck | Builder | Words and frequency | Meanings and readings | Audio |
+|---|---|---|---|---|---|
+| yue | Cantonese - Spoken 2000 | `lang_yue.py` | HKCanCor + CTCPC (PyCantonese) | CC-Canto, CC-CEDICT; Jyutping from rime-cantonese | Tatoeba sentences |
+| tgl | Tagalog - Core 2000 | `lang_wikt.py` | Tatoeba | English Wiktionary (kaikki.org) | none openly licensed |
+| vie | Vietnamese - Core 2000 | `lang_wikt.py` | Tatoeba (syllables grouped by dictionary) | English Wiktionary | Wikimedia Commons words |
+| spa, fra, deu | Spanish / French / German - Core 2000 | `lang_wikt.py` | Tatoeba (French elisions split) | English Wiktionary | Tatoeba sentences, Commons words |
+| cmn | Mandarin - Core 2000 (Simplified) | `lang_cmn.py` | Tatoeba, jieba segmentation | CC-CEDICT, pinyin | Tatoeba sentences |
+| jpn | Japanese - Core 2000 | `lang_jpn.py` | Tatoeba, SudachiPy | JMdict (jmdict-simplified) | Tatoeba sentences |
+| kor | Korean - Core 2000 | `lang_kor.py` | Tatoeba, Kiwi | English Wiktionary | Tatoeba sentences, Commons words |
+
+## Quality checks built into every deck
+
+- Meanings: the dictionary sense that best matches how the word is translated in real sentences; hand-written
+  meanings in `overrides/<code>.tsv` (tagged `meaning_edited`); "X form of Y" glosses map to the base word.
+- Example sentences: prefer ones whose English uses the card's meaning, then easy, short sentences, then ones with a
+  recording. Skipped: profanity (`common.RUDE_EN`, `common.RUDE`), words inside a longer dictionary word, sentence IDs
+  in `overrides/bad_sentences.tsv`.
+- Each build writes `qa_report.json`, `word_list.csv` and `native_review_sample.csv` (50 cards for a native speaker).
+
+## Audio downloads
+
+Tatoeba clips are slow (7-12 s each). Wikimedia rate-limits transcoded files, so originals are downloaded one at a
+time and converted to MP3 with ffmpeg. All audio shares a 240-minute limit per run; unfinished downloads resume next run.
