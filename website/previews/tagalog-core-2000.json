@@ -2,7 +2,7 @@
  "source": "tgl.apkg",
  "cards": [
   {
-   "rank": 1101,
+   "rank": 1092,
    "word": "maligo",
    "reading": "/maˈliɡoʔ/",
    "pos": "verb",
@@ -15,7 +15,7 @@
    "lang": "tl"
   },
   {
-   "rank": 132,
+   "rank": 130,
    "word": "iba",
    "reading": "/ʔiˈba/",
    "pos": "adjective",
@@ -28,16 +28,16 @@
    "lang": "tl"
   },
   {
-   "rank": 152,
+   "rank": 149,
    "word": "itim",
    "reading": "/ʔiˈtim/",
    "pos": "adjective",
    "meaning": "black (absorbing all light)",
-   "before": "Nasaan kaya ang ",
+   "before": "Ang watawat namin ay pula at ",
    "blank": "itim",
-   "after": " na pusa?",
-   "translation": "Where can the black cat be?",
-   "credit": "Tatoeba #11552870 (qwertzu) / #5263701 (dynamo)",
+   "after": ".",
+   "translation": "Our flag is red and black.",
+   "credit": "Tatoeba #13817922 (kangkong) / #6984042 (aln)",
    "lang": "tl"
   },
   {
@@ -54,7 +54,7 @@
    "lang": "tl"
   },
   {
-   "rank": 506,
+   "rank": 508,
    "word": "prutas",
    "reading": "/ˈpɾutas/",
    "pos": "noun",
@@ -67,7 +67,7 @@
    "lang": "tl"
   },
   {
-   "rank": 806,
+   "rank": 803,
    "word": "pangyayari",
    "reading": "/paŋjaˈjaɾi/",
    "pos": "noun",
@@ -80,7 +80,7 @@
    "lang": "tl"
   },
   {
-   "rank": 1409,
+   "rank": 1394,
    "word": "bulak",
    "reading": "/ˈbulak/",
    "pos": "noun",
@@ -93,7 +93,7 @@
    "lang": "tl"
   },
   {
-   "rank": 1711,
+   "rank": 1670,
    "word": "memorya",
    "reading": "/meˈmoɾja/",
    "pos": "noun",
