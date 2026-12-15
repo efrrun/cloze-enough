@@ -1,0 +1,6 @@
+.env
+data/
+files/*.apkg
+__pycache__/
+.pytest_cache/
+.venv/

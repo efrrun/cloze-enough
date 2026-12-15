@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}: About{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>About {{ site_name }}</h1>
+
+  <h2>What's a cloze card?</h2>
+  <p>A cloze card shows a sentence with one word missing, and you recall the word. It trains you to recognise and use the word in context, which sticks better than a word-and-translation pair on its own. Each {{ site_name }} deck also includes a plain recognition card for each word, and a writing card for languages written in characters.</p>
+
+  <h2>Where the content comes from</h2>
+  <p>Every deck is built only from data that is licensed for reuse, including commercial reuse:</p>
+  <ul>
+    <li><a href="https://tatoeba.org">Tatoeba</a>: example sentences, translations and sentence recordings (CC BY 2.0 FR, and CC0 where marked)</li>
+    <li><a href="https://en.wiktionary.org">English Wiktionary</a>, via <a href="https://kaikki.org">kaikki.org</a>: meanings and parts of speech (CC BY-SA)</li>
+    <li><a href="https://commons.wikimedia.org">Wikimedia Commons</a>: word pronunciations (free licences only)</li>
+    <li>CC-Canto and CC-CEDICT: Cantonese readings and meanings (CC BY-SA)</li>
+    <li>HKCanCor and other spoken-Cantonese corpora: word frequencies for the Cantonese deck</li>
+  </ul>
+  <p>The people and projects behind each deck are credited by name on the deck's <em>00 About and credits</em> card. We never use machine translation services whose terms forbid reuse.</p>
+
+  <h2>Licence, and why pay?</h2>
+  <p>Because the sources are open, the decks are open too: each one is licensed
+     <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, so you may share and adapt it as long as you credit it and share your changes under the same licence.</p>
+  <p>Buying a deck pays for the work of turning raw data into a deck worth studying: choosing and ordering the words, matching each one with a good sentence, formatting every script properly, and having a native speaker check it. It also pays for fixes and updates.</p>
+
+  <h2>Updates</h2>
+  <p>When a deck is improved, download it again with your link and import it into Anki. Your review history is kept. If your link has expired, <a href="mailto:{{ support_email }}">email us</a> with your receipt.</p>
+</article>
+{% endblock %}

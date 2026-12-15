@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Learn each word the way you'll meet it: <span class="accent">in a sentence.</span></h1>
+    <p class="lead">Anki decks of the most common words in a language. Every card blanks the word out of a real sentence, so you learn how it's used as well as what it means.</p>
+    <a class="btn btn-lg" href="#decks">Browse decks</a>
+  </div>
+  {% set p = products[0] %}
+  {% include "_sample_card.html" %}
+</section>
+
+<section class="points">
+  <div>
+    <h2>Most common words first</h2>
+    <p>Each deck is ordered by how often words actually come up, so the first few hundred cards cover most of what you'll hear and read.</p>
+  </div>
+  <div>
+    <h2>Real sentences, real audio</h2>
+    <p>Example sentences and recordings come from people who speak the language, not from machine translation.</p>
+  </div>
+  <div>
+    <h2>Open and credited</h2>
+    <p>Built only from openly licensed data. Every source is credited inside the deck, and a native speaker checks each deck before it goes on sale.</p>
+  </div>
+</section>
+
+<section id="decks">
+  <h2 class="section-title">Decks</h2>
+  <div class="grid">
+    {% for p in products %}
+    <article class="card">
+      <div class="card-body">
+        <p class="card-lang">{{ p.language }}</p>
+        <h3><a href="/decks/{{ p.slug }}">{{ p.product }}</a></h3>
+        <p>{{ p.tagline }}</p>
+        <div class="meta">
+          {% if p.available %}<span class="price">{{ p.price_display }}</span>{% else %}<span class="badge">Coming soon</span>{% endif %}
+          {% if p.card_count %}<span>{{ "{:,}".format(p.card_count) }} words</span>{% endif %}
+        </div>
+        <a class="btn {% if not p.available %}btn-quiet{% endif %}" href="/decks/{{ p.slug }}">{% if p.available %}View deck{% else %}Preview{% endif %}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,190 @@
+"""Cloze Enough: storefront for Cloze Enough Anki decks.
+
+Payments run through Stripe Checkout with Managed Payments enabled, so Stripe
+is the merchant of record and handles sales tax / VAT / GST.
+"""
+import logging
+
+import stripe
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from . import config, db, emailer
+from .catalog import CATALOG, by_price_id
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("clozeenough")
+
+stripe.api_key = config.STRIPE_SECRET_KEY
+
+app = FastAPI(title=config.SITE_NAME, docs_url=None, redoc_url=None)
+app.mount("/static", StaticFiles(directory=config.BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=config.BASE_DIR / "templates")
+templates.env.globals.update(site_name=config.SITE_NAME, support_email=config.SUPPORT_EMAIL)
+
+db.init_db()
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    # Success and download URLs act as bearer tokens; don't leak them via Referer.
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    if request.url.path.startswith(("/success", "/download")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# ---------- Pages ----------
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request):
+    return templates.TemplateResponse(
+        request, "index.html", {"products": list(CATALOG.values())}
+    )
+
+
+@app.get("/decks/{slug}", response_class=HTMLResponse)
+def product_page(request: Request, slug: str):
+    product = CATALOG.get(slug)
+    if product is None:
+        raise HTTPException(404)
+    return templates.TemplateResponse(request, "product.html", {"product": product})
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about(request: Request):
+    return templates.TemplateResponse(request, "about.html", {})
+
+
+@app.get("/cancel", response_class=HTMLResponse)
+def cancel(request: Request):
+    return templates.TemplateResponse(request, "cancel.html", {})
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
+# ---------- Checkout ----------
+
+@app.post("/checkout")
+def create_checkout_session(slug: str = Form(...)):
+    product = CATALOG.get(slug)
+    if product is None:
+        raise HTTPException(404)
+    if not product.available:
+        raise HTTPException(409, "This deck isn't on sale yet.")
+    session = stripe.checkout.Session.create(
+        ui_mode="hosted_page",
+        mode="payment",
+        line_items=[{"price": product.stripe_price_id, "quantity": 1}],
+        managed_payments={"enabled": True},  # Stripe acts as merchant of record
+        metadata={"slug": product.slug},
+        success_url=f"{config.SITE_URL}/success?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{config.SITE_URL}/cancel",
+    )
+    return RedirectResponse(session.url, status_code=303)
+
+
+def fulfill_checkout(session_id: str):
+    """Create the order and email the link. Idempotent: safe to call repeatedly.
+
+    Called from both the webhook (the reliable path) and the success page
+    (so the buyer sees their link immediately even if the webhook is slow).
+    Returns the order row, or None if the session isn't paid yet.
+    """
+    session = stripe.checkout.Session.retrieve(session_id, expand=["line_items"])
+    if session.payment_status not in ("paid", "no_payment_required"):
+        return None
+
+    # The price actually charged (from Stripe) decides what the buyer gets.
+    # Metadata is only a cross-check: if they disagree, refuse to fulfil.
+    items = session.line_items.data if session.line_items else []
+    product = by_price_id(items[0].price.id) if len(items) == 1 else None
+    metadata = session.metadata.to_dict() if session.metadata else {}
+    if product is None or metadata.get("slug") not in (None, product.slug):
+        log.error("Session %s doesn't match the catalog; not fulfilling", session_id)
+        return None
+    slug = product.slug
+
+    email = session.customer_details.email if session.customer_details else None
+    order, created = db.create_order_if_new(
+        session_id=session.id,
+        product_slug=slug,
+        email=email,
+        amount_total=session.amount_total,
+        currency=session.currency,
+    )
+    if created:
+        log.info("New order %s for %s (%s)", order["id"], slug, email)
+    if email and not order["email_sent"]:
+        url = f"{config.SITE_URL}/download/{order['download_token']}"
+        if emailer.send_download_email(email, CATALOG[slug].name, url):
+            db.mark_email_sent(order["id"])
+    return order
+
+
+@app.get("/success", response_class=HTMLResponse)
+def success(request: Request, session_id: str):
+    try:
+        order = db.get_order_by_session(session_id) or fulfill_checkout(session_id)
+    except stripe.InvalidRequestError:
+        raise HTTPException(404)
+    product = CATALOG.get(order["product_slug"]) if order else None
+    return templates.TemplateResponse(
+        request,
+        "success.html",
+        {
+            "order": order,
+            "product": product,
+            "download_url": f"/download/{order['download_token']}" if order else None,
+            "link_days": config.DOWNLOAD_LINK_DAYS,
+            "max_downloads": config.MAX_DOWNLOADS,
+        },
+    )
+
+
+@app.post("/webhooks/stripe")
+async def stripe_webhook(request: Request):
+    payload = await request.body()
+    sig = request.headers.get("stripe-signature")
+    try:
+        event = stripe.Webhook.construct_event(payload, sig, config.STRIPE_WEBHOOK_SECRET)
+    except (ValueError, stripe.SignatureVerificationError):
+        raise HTTPException(400, "Invalid signature")
+
+    if event["type"] in (
+        "checkout.session.completed",
+        "checkout.session.async_payment_succeeded",
+    ):
+        # Always re-fetch the session from Stripe rather than trusting the event
+        # payload, so a stale or duplicate event can't fulfil the wrong state.
+        # Any exception here returns a 500, and Stripe retries the event later.
+        fulfill_checkout(event["data"]["object"]["id"])
+    elif event["type"] == "checkout.session.async_payment_failed":
+        # Delayed payment (e.g. bank debit) failed: no order was created, so
+        # there's nothing to revoke. Stripe emails the buyer as merchant of record.
+        log.warning("Async payment failed for session %s", event["data"]["object"]["id"])
+    return {"received": True}
+
+
+# ---------- Downloads ----------
+
+@app.get("/download/{token}")
+def download(request: Request, token: str):
+    result = db.claim_download(token)
+    if isinstance(result, str):
+        return templates.TemplateResponse(
+            request, "download_error.html", {"reason": result}, status_code=410
+        )
+    product = CATALOG[result["product_slug"]]
+    path = (config.FILES_DIR / product.file).resolve()
+    if config.FILES_DIR.resolve() not in path.parents or not path.is_file():
+        log.error("Missing file for %s: %s", product.slug, path)
+        raise HTTPException(500, "File unavailable; please contact support.")
+    return FileResponse(path, filename=product.file, media_type="application/octet-stream")

@@ -9,3 +9,4 @@
 - After each change, add a dated line to the tracker's Update log tab and update the language's Status.
 - A deck is never marked Ready until a native speaker has reviewed `native_review_sample.csv`.
 - Never commit downloaded data or built decks (see .gitignore).
+- Website: everything lives in `website/`. Each deck has an entry in `website/catalog.json` whose `file` must equal `brand.file_name(language, product)`, which a test checks. A deck gets a `stripe_price_id` (and goes on sale) only once it is Ready. When adding or renaming a deck product, update its catalog entry too.

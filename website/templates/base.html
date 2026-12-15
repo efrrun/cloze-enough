@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}: Anki decks that teach words in sentences{% endblock %}</title>
+  <meta name="description" content="{% block description %}Frequency-ordered Anki vocabulary decks where every word comes in a real sentence. Built from open data, reviewed by native speakers.{% endblock %}">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="{{ site_name }} home">Cloze <span class="logo-gap">Enough</span></a>
+      <nav><a href="/#decks">Decks</a><a href="/about">About</a><a href="mailto:{{ support_email }}">Contact</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>{{ site_name }} decks are .apkg files for <a href="https://apps.ankiweb.net">Anki</a>, the free, open-source flashcard app.
+         {{ site_name }} is not affiliated with Anki.</p>
+      <p>Decks are licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and built from openly licensed data; sources are credited inside each deck and on the <a href="/about">About</a> page.
+         Payments and sales tax are handled by Stripe.</p>
+    </div>
+  </footer>
+  <script>
+    // Reveal the blank on sample cards (click or press Enter/Space).
+    document.querySelectorAll('[data-reveal]').forEach(function (card) {
+      function toggle() { card.classList.toggle('revealed'); card.setAttribute('aria-pressed', card.classList.contains('revealed')); }
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+  </script>
+</body>
+</html>
