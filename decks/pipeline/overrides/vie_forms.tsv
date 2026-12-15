@@ -1,0 +1,10 @@
+# token	base word. Tokens that are both a dictionary word and a form of a commoner word (base = token keeps it as its own word, '-' drops it).
+sự	-
+thằng	-
+bức	bức
+bữa	bữa
+quyển	quyển
+bài	bài
+món	món
+giờ	giờ
+ngay	ngay
