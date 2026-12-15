@@ -96,7 +96,36 @@ Open http://localhost:8000, buy a deck with test card `4242 4242 4242 4242`, any
 expiry date and any CVC, and download it from the success page. Try a few billing countries
 to see how the tax changes.
 
-## 5. Go live on your home PC
+## 5. Go live for free on Cloudflare Workers (current setup)
+
+The site runs as a Python Cloudflare Worker: free, always on, no home PC needed. Orders are
+stored in Cloudflare D1 and deck files in Workers KV, both on the free plan without a card.
+The address is `https://cloze-enough.<your-subdomain>.workers.dev`.
+
+**One-time setup (you):**
+
+1. Create a free Cloudflare account and pick a workers.dev subdomain under *Workers & Pages*.
+2. Create an API token from the **Edit Cloudflare Workers** template, adding *Account → D1 → Edit*.
+3. In GitHub → Settings → Secrets and variables → Actions, add the secrets
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Optional *variables*: `SUPPORT_EMAIL`
+   (shown on the site), `EMAIL_FROM`, and `SITE_URL` if you later use your own domain.
+
+**Every push to `main` that touches `website/`** then runs the *Website on Cloudflare*
+workflow: it runs the Worker locally and checks every page, finds or creates the D1 database,
+KV namespace and workers.dev subdomain, applies `migrations/`, deploys, and checks the live site.
+
+**Secrets** (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ADMIN_PASSWORD`):
+add them as GitHub Actions secrets and the next deploy copies them to the Worker. Until the
+Stripe keys exist, checkout is switched off and the site works as a catalogue.
+
+**Deck files:** upload a Ready deck to KV with
+`npx wrangler kv key put --binding DECKS "Cloze Enough - Tagalog - Core 2000.apkg" --path <file> --remote`
+from `build/worker` (after `python scripts/build_worker.py --kv-id <id>`).
+
+**Try the Worker locally:** `python scripts/build_worker.py`, then in `build/worker`:
+`uv sync`, `uv run pywrangler d1 migrations apply DB --local`, `uv run pywrangler dev`.
+
+## 6. Or host it yourself with Docker
 
 **Recommended:** install Ubuntu Server (simplest to keep running unattended). On Windows,
 Docker Desktop with WSL2 also works, but you have to set Windows to never sleep and to
