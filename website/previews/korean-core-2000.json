@@ -2,7 +2,7 @@
  "source": "kor.apkg",
  "cards": [
   {
-   "rank": 1221,
+   "rank": 1562,
    "word": "짜다",
    "reading": "[t͡ɕ͈a̠da̠]",
    "pos": "adjective",
@@ -15,7 +15,7 @@
    "lang": "ko"
   },
   {
-   "rank": 74,
+   "rank": 68,
    "word": "만나다",
    "reading": "[ma̠nna̠da̠]",
    "pos": "verb",
@@ -28,20 +28,20 @@
    "lang": "ko"
   },
   {
-   "rank": 333,
-   "word": "부모",
-   "reading": "[pumo̞]",
+   "rank": 417,
+   "word": "비행기",
+   "reading": "[piɦɛŋɡi]",
    "pos": "noun",
-   "meaning": "parents",
-   "before": "어제 너희 ",
-   "blank": "부모",
-   "after": "님을 만났다.",
-   "translation": "I met your parents yesterday.",
-   "credit": "Tatoeba #11105941 (intertime) / #63320 (CK)",
+   "meaning": "airplane",
+   "before": "우리 아버지는 ",
+   "blank": "비행기",
+   "after": "를 몰 줄 안다.",
+   "translation": "My father can fly an airplane.",
+   "credit": "Tatoeba #11106635 (intertime) / #251726 (CK)",
    "lang": "ko"
   },
   {
-   "rank": 444,
+   "rank": 453,
    "word": "고기",
    "reading": "[ko̞ɡi]",
    "pos": "noun",
@@ -54,20 +54,20 @@
    "lang": "ko"
   },
   {
-   "rank": 703,
+   "rank": 794,
    "word": "바닥",
    "reading": "[pɐdɐk̚]",
    "pos": "noun",
    "meaning": "floor; bottom; rock bottom",
-   "before": "난 ",
+   "before": "조심해. ",
    "blank": "바닥",
-   "after": "에 앉는 건 별로야.",
-   "translation": "I don't like sitting on the floor.",
-   "credit": "Tatoeba #8813328 (Eunhee) / #8813301 (CK)",
+   "after": "에 구멍이 있어.",
+   "translation": "Be careful. There's a hole in the floor.",
+   "credit": "Tatoeba #8361874 (Eunhee) / #2264729 (_undertoad)",
    "lang": "ko"
   },
   {
-   "rank": 925,
+   "rank": 1121,
    "word": "어울리다",
    "reading": "[ʌ̹uʎʎida̠]",
    "pos": "verb",
@@ -80,29 +80,29 @@
    "lang": "ko"
   },
   {
-   "rank": 1184,
-   "word": "다행",
-   "reading": "[ta̠ɦɛŋ]",
+   "rank": 1463,
+   "word": "뇌",
+   "reading": "[nwe̞(ː)]",
    "pos": "noun",
-   "meaning": "good fortune",
-   "before": "톰이 다시 건강해져서 ",
-   "blank": "다행",
-   "after": "이야.",
-   "translation": "I'm glad that Tom is healthy again.",
-   "credit": "Tatoeba #8358631 (Eunhee) / #7126125 (CK)",
+   "meaning": "brain",
+   "before": "영어 시험을 봤더니 내 ",
+   "blank": "뇌",
+   "after": "가 굳었어.",
+   "translation": "After that English exam, my brain is fried.",
+   "credit": "Tatoeba #8365749 (Eunhee) / #720520 (Zifre)",
    "lang": "ko"
   },
   {
-   "rank": 1702,
-   "word": "중앙",
-   "reading": "[t͡ɕuŋa̠ŋ]",
+   "rank": 1953,
+   "word": "아르바이트",
+   "reading": "[a̠ɾɯba̠itʰɯ]",
    "pos": "noun",
-   "meaning": "center, middle; central, primary",
-   "before": "천장 ",
-   "blank": "중앙",
-   "after": "에 둥근 전등이 매달려 있다.",
-   "translation": "A round light is hanging from the middle of the ceiling.",
-   "credit": "Tatoeba #8543822 (okja) / #3652057 (karloelkebekio)",
+   "meaning": "part-time job; side job",
+   "before": "너는 ",
+   "blank": "아르바이트",
+   "after": "를 해요?",
+   "translation": "Do you work part-time?",
+   "credit": "Tatoeba #6932025 (\\N) / #6932028 (robbieheslop)",
    "lang": "ko"
   }
  ]

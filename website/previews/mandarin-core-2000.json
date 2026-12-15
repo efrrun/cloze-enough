@@ -20,11 +20,11 @@
    "reading": "yǒu",
    "pos": "verb",
    "meaning": "to have; there is / are",
-   "before": "",
+   "before": "你的袜子上",
    "blank": "有",
-   "after": "你不能做的事吗？",
-   "translation": "Is there anything you can't do?",
-   "credit": "Tatoeba #5780580 (verdastelo9604) / #3197861 (CK)",
+   "after": "个洞。",
+   "translation": "There is a hole in your sock.",
+   "credit": "Tatoeba #1878281 (sadhen) / #18089 (Zifre)",
    "lang": "zh-CN"
   },
   {
@@ -67,7 +67,7 @@
    "lang": "zh-CN"
   },
   {
-   "rank": 1114,
+   "rank": 1113,
    "word": "笑话",
    "reading": "xiào hua",
    "pos": "",
@@ -80,7 +80,7 @@
    "lang": "zh-CN"
   },
   {
-   "rank": 1424,
+   "rank": 1423,
    "word": "互相",
    "reading": "hù xiāng",
    "pos": "",
@@ -93,7 +93,7 @@
    "lang": "zh-CN"
   },
   {
-   "rank": 1723,
+   "rank": 1722,
    "word": "不在乎",
    "reading": "bù zài hu",
    "pos": "",
