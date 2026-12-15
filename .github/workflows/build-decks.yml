@@ -9,7 +9,7 @@ on:
         default: "yue tgl vie"
 
 permissions:
-  contents: read
+  contents: write   # publishes build output to the separate "builds" branch
 
 jobs:
   build:
@@ -24,6 +24,7 @@ jobs:
       CLOZE_DATA: data/cloze_data
       CLOZE_OUT: out
       CLOZE_NO_ZIP: "1"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,20 +38,58 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Restore downloaded data
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: decks/data
           key: data-${{ inputs.languages }}-${{ github.run_id }}
           restore-keys: data-${{ inputs.languages }}-
 
-      - name: Download open data
+      - name: Download text data (sentences, dictionaries)
+        env:
+          CLOZE_STEPS: text
         run: python scripts/fetch_data.py
 
       - name: Cantonese word frequencies
         if: contains(inputs.languages, 'yue')
         run: python scripts/prep_yue_freq.py data/yue_freq.json
 
-      - name: Build decks
+      - name: Build decks without audio
+        working-directory: decks/pipeline
+        env:
+          CLOZE_DATA: ../data/cloze_data
+          CLOZE_OUT: ../out_noaudio
+          CLOZE_YUE_FREQ: ../data/yue_freq.json
+        run: |
+          mkdir -p ../out_noaudio
+          python run.py $CLOZE_LANGS | tee ../out_noaudio/build_log.txt
+
+      - name: Upload decks without audio
+        uses: actions/upload-artifact@v4
+        with:
+          name: decks-noaudio-${{ github.run_number }}
+          path: decks/out_noaudio
+          retention-days: 14
+
+      - name: Publish no-audio build to the builds branch
+        run: bash scripts/publish_build.sh out_noaudio "no audio, run ${{ github.run_number }}"
+
+      - name: Download audio (time-limited)
+        continue-on-error: true
+        env:
+          CLOZE_STEPS: audio
+          CLOZE_WORKERS: "6"
+          CLOZE_DELAY: "0.2"
+          CLOZE_AUDIO_MINUTES: "90"   # per source
+        run: python -u scripts/fetch_data.py
+
+      - name: Save downloaded data (even if a later step fails)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: decks/data
+          key: data-${{ inputs.languages }}-${{ github.run_id }}
+
+      - name: Build decks with audio
         working-directory: decks/pipeline
         env:
           CLOZE_DATA: ../data/cloze_data
@@ -65,6 +104,10 @@ jobs:
         run: |
           mkdir -p out
           { echo "== data files"; find data/cloze_data -maxdepth 2 -not -path '*/_raw*' | head -200; du -sh data/cloze_data/* 2>/dev/null; } > out/data_summary.txt
+
+      - name: Publish full build to the builds branch
+        if: always()
+        run: bash scripts/publish_build.sh out "with audio, run ${{ github.run_number }}"
 
       - name: Upload decks and reports
         if: always()

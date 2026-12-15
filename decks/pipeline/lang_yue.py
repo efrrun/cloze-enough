@@ -2,7 +2,7 @@
 in Traditional characters with Jyutping, for heritage speakers learning to read what they say."""
 import collections, io, json, os, re, zipfile
 import pycantonese
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, english_profile, best_meaning, EnglishStats
 
 import brand
 CFG = {"code": "yue", "name": "Cantonese", "title": brand.deck_title("Cantonese", "Spoken 2000"),
@@ -44,37 +44,60 @@ def load_dicts():
     return canto, readings, cedict
 
 
+POS_LABEL = re.compile(r"\((?:verb|adverb|noun|adjective|adj|particle|interjection|phrase|pronoun|classifier|"
+                       r"conjunction|preposition|measure word|sentence final particle)[^)]*\)", re.I)
+PINYIN_AFTER_HAN = re.compile(r"([\u3400-\u9fff]+)[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+[1-5]?", re.I)
+
+
 def clean_glosses(gl):
     out = []
     for g in gl:
-        g = g.strip()
-        if not g or SKIP_GLOSS.match(g):
-            continue
-        g = re.sub(r"\s*\((Cantonese|Cant\.)\)\s*", " ", g).strip()
-        g = re.sub(r"\s*\[[^\]]*\]", "", g)          # drop embedded pinyin
-        g = re.sub(r"\|\S+", "", g)                     # trad|simp pairs inside glosses
-        if g and g not in out:
-            out.append(g)
+        g = POS_LABEL.sub(";", g)
+        g = PINYIN_AFTER_HAN.sub(r"\1", g)
+        for part in re.split(r";|\s\d+\.\s*|^\d+\.\s*", g):
+            part = re.sub(r"^\d+\.\s*", "", part.strip(" ,.;")).strip()
+            if not part or SKIP_GLOSS.match(part):
+                continue
+            part = re.sub(r"\s*\((Cantonese|Cant\.)\)\s*", " ", part).strip()
+            part = re.sub(r"\s*\[[^\]]*\]", "", part)          # embedded pinyin in brackets
+            part = re.sub(r"\s*\b(M|CL):\s*\S+", "", part).strip()   # measure-word notes
+            part = re.sub(r"\|\S+", "", part)                     # trad|simp pairs
+            if part and part not in out:
+                out.append(part)
     return out
 
 
-def meaning_for(word, jp, canto, cedict):
-    """Prefer CC-Canto (Cantonese senses); fall back to CC-CEDICT. Returns (meaning, source) or (None, None)."""
+def meaning_for(word, jp, canto, cedict, prof):
+    """Candidate entries from CC-Canto (Cantonese senses first) and CC-CEDICT; pick the one whose senses
+    match how the word is translated in real sentences. Returns (meaning, source) or (None, None)."""
+    groups, srcs = [], []
     for jy, gl, src in sorted(canto.get(word, []), key=lambda x: x[0] != jp):
         g = clean_glosses(gl)
         if g:
-            return "; ".join(g[:3])[:110], "CC-Canto"
-    ents = [e for e in cedict.get(word, []) if not e[2]] or []
-    for pin, gl, _ in ents:
+            groups.append(g); srcs.append("CC-Canto")
+    for pin, gl, proper in cedict.get(word, []):
         g = clean_glosses(gl)
-        if g:
-            return "; ".join(g[:3])[:110], "CC-CEDICT"
-    return None, None
+        if g and not proper:
+            groups.append(g); srcs.append("CC-CEDICT")
+    if not groups:
+        return None, None
+    m, idx = best_meaning(groups, prof)
+    return (m, srcs[idx]) if m else (None, None)
 
 
 def build():
     canto, readings, cedict = load_dicts()
     freq = json.load(open(FREQ, encoding="utf-8"))["score"]
+    pairs, _ = load_tatoeba("yue")
+    audio = load_tatoeba_audio("yue")
+    pair_toks, pairs_by_word = [], collections.defaultdict(list)
+    for p in pairs:
+        toks = [t for t in pycantonese.segment(p["text"].replace(" ", "")) if HAN.match(t)]
+        toks = ["".join(VARIANTS.get(ch, ch) for ch in t) for t in toks]
+        pair_toks.append((p, toks))
+        for t in set(toks):
+            pairs_by_word[t].append(p)
+    stats = EnglishStats(pairs)
     entries, rank_of, seen = [], {}, set()
     for w, sc in freq:
         w = "".join(VARIANTS.get(ch, ch) for ch in w)
@@ -85,7 +108,7 @@ def build():
         if "?" in jp or not jp:
             r = readings.get(w)
             jp = r[0] if r else ""
-        mean, src = meaning_for(w, jp, canto, cedict)
+        mean, src = meaning_for(w, jp, canto, cedict, english_profile(pairs_by_word.get(w, []), stats))
         if not mean or not jp:
             continue
         rank_of[w] = len(entries) + 1
@@ -94,12 +117,8 @@ def build():
         if len(entries) >= CFG["size"]:
             break
     # example sentences from Tatoeba (Cantonese with English translation)
-    pairs, _ = load_tatoeba("yue")
-    audio = load_tatoeba_audio("yue")
     by_word = collections.defaultdict(list)
-    for p in pairs:
-        toks = [t for t in pycantonese.segment(p["text"].replace(" ", "")) if HAN.match(t)]
-        toks = ["".join(VARIANTS.get(ch, ch) for ch in t) for t in toks]
+    for p, toks in pair_toks:
         for t in set(toks):
             if t in rank_of:
                 by_word[t].append((p, toks, t))

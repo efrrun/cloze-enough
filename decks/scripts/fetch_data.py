@@ -41,10 +41,10 @@ def log(*a):
     print(*a, flush=True)
 
 
-def get(url, tries=4, timeout=120):
+def get(url, tries=4, timeout=120, data=None):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA)
+            req = urllib.request.Request(url, headers=UA, data=data)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
@@ -113,7 +113,7 @@ def tatoeba():
 
 
 def tatoeba_audio():
-    if done("tatoeba_audio"):
+    if done("tatoeba_audio_v2"):
         return
     raw = os.path.join(OUT, "_raw")
     tb = download("https://downloads.tatoeba.org/exports/sentences_with_audio.tar.bz2", f"{raw}/sentences_with_audio.tar.bz2")
@@ -157,8 +157,9 @@ def tatoeba_audio():
                    [f"https://audio.tatoeba.org/sentences/{L}/{r[0]}.mp3"]
             jobs.append((urls, f"{d}/{r[0]}.mp3"))
         log(f"  Tatoeba audio {L}: {len(rs)} licensed clips")
-    fetch_many(jobs)
-    mark("tatoeba_audio")
+    c = fetch_many(jobs)
+    if c["budget"] == 0:
+        mark("tatoeba_audio_v2")       # finished; otherwise the next run picks up where this one stopped
 
 
 # ---------------------------------------------------------------- Wiktionary (kaikki)
@@ -197,7 +198,7 @@ def kaikki():
 
 def commons_audio():
     for L, name in LANGS.items():
-        if not name or done("commons_" + L):
+        if not name or done("commons_v2_" + L):
             continue
         files = {}
         with gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "rt", encoding="utf-8") as f:
@@ -211,12 +212,13 @@ def commons_audio():
         names = list(files)[:COMMONS_CAP]
         log(f"  Commons {name}: {len(names)} pronunciation files listed")
         meta = {}
-        for i in range(0, len(names), 50):
-            batch = names[i:i + 50]
+        for i in range(0, len(names), 25):
+            batch = names[i:i + 25]
             q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo",
-                                        "iiprop": "extmetadata", "titles": "|".join("File:" + n for n in batch)})
+                                        "iiprop": "extmetadata", "iiextmetadatafilter": "LicenseShortName|Artist|Credit",
+                                        "titles": "|".join("File:" + n for n in batch)}).encode()
             try:
-                data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q))
+                data = json.loads(get("https://commons.wikimedia.org/w/api.php", data=q))
             except Exception as ex:
                 log("   metadata batch failed:", ex); continue
             for p in data.get("query", {}).get("pages", {}).values():
@@ -244,8 +246,9 @@ def commons_audio():
                 artist = " ".join(m.get("artist", "").replace("\t", " ").split())
                 o.write(f"{fn}\t{word}\t{lic}\t{artist}\t{saved}\n")
                 jobs.append(([url], f"{d}/{saved}"))
-        fetch_many(jobs)
-        mark("commons_" + L)
+        c = fetch_many(jobs)
+        if c["budget"] == 0:
+            mark("commons_v2_" + L)
 
 
 # ---------------------------------------------------------------- Chinese dictionaries
@@ -260,30 +263,42 @@ def dictionaries():
 
 
 # ---------------------------------------------------------------- helpers
+AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
+AUDIO_DEADLINE = [0.0]
+_fail_streak = {"n": 0}
+
+
 def fetch_one(job):
     urls, path = job
     if os.path.exists(path) and os.path.getsize(path) > 0:
         return "skip"
+    if time.time() > AUDIO_DEADLINE[0] or _fail_streak["n"] > 200:
+        return "budget"
     for url in urls:
         try:
-            data = get(url, tries=3, timeout=60)
+            data = get(url, tries=2, timeout=20)
+            _fail_streak["n"] = 0
             with open(path, "wb") as f:
                 f.write(data)
-            time.sleep(0.4)
+            time.sleep(float(os.environ.get("CLOZE_DELAY", "0.4")))
             return "ok"
         except Exception:
             continue
+    _fail_streak["n"] += 1
     return "failed"
 
 
 def fetch_many(jobs):
-    counts = {"ok": 0, "skip": 0, "failed": 0}
-    with ThreadPoolExecutor(3) as pool:
+    _fail_streak["n"] = 0
+    AUDIO_DEADLINE[0] = time.time() + 60 * AUDIO_MINUTES
+    counts = {"ok": 0, "skip": 0, "failed": 0, "budget": 0}
+    with ThreadPoolExecutor(int(os.environ.get("CLOZE_WORKERS", "3"))) as pool:
         for i, r in enumerate(pool.map(fetch_one, jobs), 1):
             counts[r] += 1
             if i % 250 == 0:
                 log(f"   {i}/{len(jobs)} {counts}")
     log("   files:", counts)
+    return counts
 
 
 def main():
@@ -291,7 +306,11 @@ def main():
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
              ("Chinese dictionaries", dictionaries)]
+    only = os.environ.get("CLOZE_STEPS", "text audio").split()
     for name, fn in steps:
+        kind = "audio" if fn in (tatoeba_audio, commons_audio) else "text"
+        if kind not in only:
+            continue
         log(f"\n== {name}")
         try:
             fn()

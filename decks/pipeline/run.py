@@ -12,9 +12,10 @@ def one(code):
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)
+        n_ed = common.apply_overrides(cfg["code"], entries)
         h, t = common.credits_block(cfg, sources, people)
         path = common.build_deck(cfg, entries, h, t)
-        rep = common.qa_report(cfg, entries, {"apkg": path})
+        rep = common.qa_report(cfg, entries, {"apkg": path, "meanings_edited": n_ed})
         return code, rep
     except Exception:
         return code, {"error": traceback.format_exc()}

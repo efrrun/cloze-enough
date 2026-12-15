@@ -263,6 +263,115 @@ def credits_block(cfg, sources, audio_people):
             lines_h.append(f"<li>{esc(who)} ({esc(l)}), {esc(where)}</li>")
             lines_t.append(f"- {who} ({l}), {where}")
         lines_h.append("</ul>")
-    lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor.</p>" + store_h)
-    lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor."]
+    lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor. "
+                   "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited).</p>" + store_h)
+    lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor.",
+                "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited)."]
     return "".join(lines_h), "\n".join(lines_t) + "\n"
+
+
+# ------------------------------------------------------------------ hand-written meanings
+def load_overrides(code):
+    """overrides/<code>.tsv: word<TAB>meaning<TAB>pos. Used for very common grammar words where dictionaries
+    list rare senses first. These meanings are written by Cloze Enough (part of the CC BY-SA deck)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", f"{code}.tsv")
+    out = {}
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            p = line.rstrip("\n").split("\t")
+            out[p[0]] = (p[1], p[2] if len(p) > 2 else "")
+    return out
+
+
+def apply_overrides(code, entries):
+    ov = load_overrides(code)
+    n = 0
+    for e in entries:
+        if e["word"] in ov:
+            e["meaning"], pos = ov[e["word"]]
+            if pos:
+                e["pos"] = pos
+            e.setdefault("tags", []).append("meaning_edited")
+            n += 1
+    return n
+
+
+# ------------------------------------------------------------------ meanings
+FILLER = {"to", "the", "a", "an", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
+SKIP_SENSE = re.compile(r"(name of the .*letter|the letter |^letter |only used in|romanization of|misspelling|"
+                        r"abbreviation of|initialism of|surname|given name|alternative (form|spelling) of|"
+                        r"a derogatory way|phonetic )", re.I)
+
+
+def words_of(text):
+    return [w for w in re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower()) if w not in FILLER]
+
+
+class EnglishStats:
+    """How often each English word appears in all translations for a language, to measure 'lift'."""
+    def __init__(self, pairs):
+        self.n = max(1, len(pairs))
+        self.df = collections.Counter()
+        for p in pairs:
+            self.df.update(set(words_of(p["en"])))
+
+    def profile(self, pairs_for_word, limit=300):
+        """Word -> how much more often it appears in translations of sentences with this word than overall."""
+        sample = pairs_for_word[:limit]
+        if not sample:
+            return {}
+        local = collections.Counter()
+        for p in sample:
+            local.update(set(words_of(p["en"])))
+        k = len(sample)
+        return {w: c / k - self.df[w] / self.n for w, c in local.items()}
+
+
+def english_profile(pairs_for_word, stats=None):
+    return stats.profile(pairs_for_word) if stats else {}
+
+
+def gloss_score(gloss, prof):
+    best = 0.0
+    for w in words_of(re.sub(r"\([^)]*\)", "", gloss)) or words_of(gloss):
+        for v in (w, w.rstrip("s"), w + "s", w[:-1] if w.endswith("e") else w + "e", w + "ed", w + "ing"):
+            best = max(best, prof.get(v, 0.0))
+    return best
+
+
+def shorten(g, limit=45):
+    g = re.sub(r"\s*\([^)]{25,}\)", "", g).strip(" ;,.")
+    if len(g) > limit:
+        for sep in ("; ", ", ", " – ", " - "):
+            i = g.find(sep, 12)
+            if 0 < i <= limit + 10:
+                return g[:i]
+        g = g[:limit].rsplit(" ", 1)[0] + "…"
+    return g
+
+
+def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
+    """gloss_groups: list of lists of glosses (one list per dictionary entry, in dictionary order).
+    Picks the entry whose senses best match how the word is actually translated in example sentences
+    (dictionary order breaks ties), then its best senses. Returns (meaning, index of chosen entry)."""
+    groups = [[g for g in gl if g and not SKIP_SENSE.search(g)] for gl in gloss_groups]
+    if not any(groups):
+        return "", -1
+    scored = [(max(gloss_score(g, prof) for g in gl) + 0.03 / (i + 1), i) for i, gl in enumerate(groups) if gl]
+    idx = max(scored)[1]
+    gl = groups[idx]
+    order = sorted(range(len(gl)), key=lambda i: -(gloss_score(gl[i], prof) + 0.02 / (i + 1)))
+    out, seen = [], set()
+    for i in order:
+        s = shorten(gl[i])
+        ws = set(words_of(s))
+        if not s or (ws and ws <= seen):
+            continue
+        out.append(s)
+        seen |= ws
+        if len(out) >= max_senses:
+            break
+    m = "; ".join(out)
+    return (m if len(m) <= max_len else out[0]), idx

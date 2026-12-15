@@ -8,5 +8,13 @@
 - No scraping of Google Translate or other services whose terms forbid reuse.
 - After each change, add a dated line to the tracker's Update log tab and update the language's Status.
 - A deck is never marked Ready until a native speaker has reviewed `native_review_sample.csv`.
-- Never commit downloaded data or built decks (see .gitignore).
-- Website: everything lives in `website/`. Each deck has an entry in `website/catalog.json` whose `file` must equal `brand.file_name(language, product)`, which a test checks. A deck gets a `stripe_price_id` (and goes on sale) only once it is Ready. When adding or renaming a deck product, update its catalog entry too.
+- Never commit downloaded data or built decks to main (see .gitignore). The workflow publishes each build to the separate `builds` branch (one force-pushed commit) so Claude can fetch it for review; nothing else writes to that branch.
+- Website: everything lives in `website/`; its own rules are in `website/CLAUDE.md`. Each deck has an entry in `website/catalog.json` whose `file` must equal `brand.file_name(language, product)`, which a test checks. A deck gets a `stripe_price_id` (and goes on sale) only once it is Ready. When adding or renaming a deck product, update its catalog entry too.
+
+## Working alongside other Claude chats
+
+Separate chats work on this repo at the same time (one on `decks/`, one on `website/`).
+- Stay in your own folder. Changes to shared files (this file, `README.md`, `.github/`) are small, one-line additions, never rewrites or reorderings of other lines.
+- Before editing, fetch the latest `main`. Commit and push small changes often rather than one large change at the end.
+- Never force-push or rebase `main` or another chat's branch. Bring `main` into your branch with a merge, not a rebase.
+- If a merge conflict touches another chat's lines, keep both sides and ask the user if they truly contradict.
