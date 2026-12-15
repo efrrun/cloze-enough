@@ -55,6 +55,10 @@ jobs:
       - name: Worker log
         if: always()
         run: tail -n 150 dev.log || true
+      - name: Stop the Worker
+        # The dev server holds uv's cache lock, which would fail setup-uv's cleanup.
+        if: always()
+        run: pkill -f "wrangler dev" || true; pkill -f "pywrangler" || true; sleep 2
 
   deploy:
     needs: worker-smoke
