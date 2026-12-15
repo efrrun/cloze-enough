@@ -346,7 +346,7 @@ def credits_block(cfg, sources, audio_people):
 
 # ------------------------------------------------------------------ hand-written meanings
 def load_overrides(code):
-    """overrides/<code>.tsv: word<TAB>meaning<TAB>pos. Used for very common grammar words where dictionaries
+    """overrides/<code>.tsv: word<TAB>meaning<TAB>pos<TAB>reading (pos and reading optional). Used for very common grammar words where dictionaries
     list rare senses first. These meanings are written by Cloze Enough (part of the CC BY-SA deck)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", f"{code}.tsv")
     out = {}
@@ -355,7 +355,7 @@ def load_overrides(code):
             if line.startswith("#") or not line.strip():
                 continue
             p = line.rstrip("\n").split("\t")
-            out[p[0]] = (p[1], p[2] if len(p) > 2 else "")
+            out[p[0]] = (p[1], p[2] if len(p) > 2 else "", p[3] if len(p) > 3 else "")
     return out
 
 
@@ -364,9 +364,11 @@ def apply_overrides(code, entries):
     n = 0
     for e in entries:
         if e["word"] in ov:
-            e["meaning"], pos = ov[e["word"]]
+            e["meaning"], pos, reading = ov[e["word"]]
             if pos:
                 e["pos"] = pos
+            if reading:                      # optional 4th column: corrected reading
+                e["reading"] = reading
             e.setdefault("tags", []).append("meaning_edited")
             n += 1
     return n
