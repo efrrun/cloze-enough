@@ -1,0 +1,38 @@
+== data files
+data/cloze_data
+data/cloze_data/audio_tatoeba
+data/cloze_data/audio_tatoeba/por
+data/cloze_data/audio_tatoeba/swe
+data/cloze_data/audio_tatoeba/nld
+data/cloze_data/audio_tatoeba/ita
+data/cloze_data/tatoeba
+data/cloze_data/tatoeba/swe-eng_links.tsv
+data/cloze_data/tatoeba/nld_sentences.tsv
+data/cloze_data/tatoeba/eng_linked.tsv
+data/cloze_data/tatoeba/nld-eng_links.tsv
+data/cloze_data/tatoeba/por_sentences.tsv
+data/cloze_data/tatoeba/por-eng_links.tsv
+data/cloze_data/tatoeba/ita-eng_links.tsv
+data/cloze_data/tatoeba/swe_sentences.tsv
+data/cloze_data/tatoeba/ita_sentences.tsv
+data/cloze_data/.done_tatoeba
+data/cloze_data/.done_kaikki_por
+data/cloze_data/.done_commons_v3_ita
+data/cloze_data/.done_kaikki_ita
+data/cloze_data/wiktionary
+data/cloze_data/wiktionary/por.jsonl.gz
+data/cloze_data/wiktionary/swe.jsonl.gz
+data/cloze_data/wiktionary/nld.jsonl.gz
+data/cloze_data/wiktionary/ita.jsonl.gz
+data/cloze_data/.done_kaikki_swe
+data/cloze_data/audio_commons
+data/cloze_data/audio_commons/por
+data/cloze_data/audio_commons/swe
+data/cloze_data/audio_commons/nld
+data/cloze_data/audio_commons/ita
+data/cloze_data/.done_kaikki_nld
+75M	data/cloze_data/_raw
+111M	data/cloze_data/audio_commons
+43M	data/cloze_data/audio_tatoeba
+139M	data/cloze_data/tatoeba
+75M	data/cloze_data/wiktionary
