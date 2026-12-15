@@ -46,13 +46,20 @@ class Product:
 
 
 def load_catalog() -> dict[str, Product]:
-    with open(config.CATALOG_PATH, encoding="utf-8") as f:
-        raw = json.load(f)
+    try:  # On Cloudflare Workers, catalog and previews are bundled into a module.
+        from . import _bundle
+
+        raw, previews = json.loads(_bundle.CATALOG), _bundle.PREVIEWS
+    except ImportError:
+        with open(config.CATALOG_PATH, encoding="utf-8") as f:
+            raw = json.load(f)
+        previews = {
+            f.stem: f.read_text(encoding="utf-8") for f in config.PREVIEWS_DIR.glob("*.json")
+        } if config.PREVIEWS_DIR.is_dir() else {}
     products = {}
     for item in raw["products"]:
-        preview = config.PREVIEWS_DIR / f"{item['slug']}.json"
-        if preview.is_file():
-            item = {**item, "preview_cards": json.loads(preview.read_text(encoding="utf-8"))["cards"]}
+        if item["slug"] in previews:
+            item = {**item, "preview_cards": json.loads(previews[item["slug"]])["cards"]}
         p = Product(**item)
         products[p.slug] = p
     return products
