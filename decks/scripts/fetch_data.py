@@ -14,7 +14,7 @@ Needs only Python 3. Run:  python3 cloze_fetch_data.py
 Output: cloze_data.zip in the folder you run it from (roughly 100-300 MB).
 Safe to stop (Ctrl+C) and re-run: finished steps and files are skipped.
 """
-import bz2, csv, re, gzip, io, json, os, shutil, sys, tarfile, time, urllib.parse, urllib.request, urllib.error
+import bz2, csv, hashlib, re, gzip, io, json, os, shutil, sys, tarfile, time, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
@@ -220,9 +220,14 @@ def kaikki():
         os.remove(raw)   # the full dump is several GB for big languages; only the slim copy is cached
 
 
+def commons_name(fn):
+    """Saved file name for a Commons recording, stable across runs."""
+    return "h" + hashlib.sha1(fn.encode("utf-8")).hexdigest()[:16] + ".mp3"
+
+
 def commons_audio():
     for L, name in LANGS.items():
-        if not name or done("commons_v2_" + L):
+        if not name or done("commons_v3_" + L):
             continue
         files = {}
         with gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "rt", encoding="utf-8") as f:
@@ -233,7 +238,16 @@ def commons_audio():
                     url = s.get("mp3_url") or s.get("ogg_url")
                     if fn and url and fn not in files:
                         files[fn] = (url, e["word"])
-        names = list(files)[:COMMONS_CAP]
+        # Wiktionary lists words alphabetically: keep the recordings of the words most common in Tatoeba sentences,
+        # so the cap covers the deck's words rather than words starting with a-c
+        freq = {}
+        sp = f"{OUT}/tatoeba/{L}_sentences.tsv"
+        if os.path.exists(sp):
+            with open(sp, encoding="utf-8") as f:
+                for line in f:
+                    for w in re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", line.split("\t", 1)[-1].lower()):
+                        freq[w] = freq.get(w, 0) + 1
+        names = sorted(files, key=lambda fn: -freq.get(files[fn][1].lower(), 0))[:COMMONS_CAP]
         log(f"  Commons {name}: {len(names)} pronunciation files listed")
         meta = {}
         for i in range(0, len(names), 25):
@@ -257,6 +271,10 @@ def commons_audio():
         log(f"  Commons {name}: licence details for {len(meta) // 2} of {len(names)} files")
         d = f"{OUT}/audio_commons/{L}"
         os.makedirs(d, exist_ok=True)
+        # files saved before Dec 2026 were named by position in Wiktionary's order: rename them, keep the download
+        for i, fn in enumerate(list(files)[:COMMONS_CAP]):
+            if os.path.exists(f"{d}/c{i:05d}.mp3"):
+                os.replace(f"{d}/c{i:05d}.mp3", f"{d}/" + commons_name(fn))
         jobs = []
         with open(f"{d}/_meta.tsv", "w", encoding="utf-8") as o:
             o.write("file\tword\tlicence\tartist\tsaved_as\n")
@@ -266,7 +284,7 @@ def commons_audio():
                 if not free_licence(lic):
                     continue
                 url, word = files[fn]
-                saved = f"c{i:05d}.mp3"
+                saved = commons_name(fn)
                 artist = " ".join(m.get("artist", "").replace("\t", " ").split())
                 o.write(f"{fn}\t{word}\t{lic}\t{artist}\t{saved}\n")
                 # The original upload first: Wikimedia rate-limits its transcoded copies (HTTP 429) much harder.
@@ -280,7 +298,7 @@ def commons_audio():
                        workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
                        delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
-            mark("commons_v2_" + L)
+            mark("commons_v3_" + L)
 
 
 # ---------------------------------------------------------------- Chinese dictionaries
