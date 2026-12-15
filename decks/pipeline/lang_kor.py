@@ -64,9 +64,9 @@ def build():
             pairs_by_word[lem].append(p)
     stats = EnglishStats(pairs)
     entries, rank_of = [], {}
-    # Korean has far fewer Tatoeba sentences than the big languages, so words seen twice still count
+    # Korean has far fewer Tatoeba sentences than the big languages, so any word Wiktionary confirms counts
     for w, c in cnt.most_common():
-        if c < int(os.environ.get("MINCOUNT", 2)):
+        if c < int(os.environ.get("MINCOUNT", 1)):
             break
         ents = lemmas[w]
         mean, idx = best_meaning([e["_glosses"] for e in ents], english_profile(pairs_by_word.get(w, []), stats))
