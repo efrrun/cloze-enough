@@ -129,6 +129,28 @@ RUDE = {
 _BAD_IDS = {}
 
 
+def word_ok(code, word):
+    """Rude words are not taught as vocabulary (Korean 개새끼, glossed 'puppy', is an insult)."""
+    r = RUDE.get(code)
+    return not (r and r.search(word))
+
+
+POOL = 1.6   # builders rank this many times the deck size, then keep words that have an example sentence
+
+
+def finalize(entries, size):
+    """Keep the most frequent words that have an example sentence (the product promises one per card),
+    topping up with sentence-less words only if there are not enough; renumber ranks and rank tags."""
+    with_s = [e for e in entries if e.get("cloze")]
+    without = [e for e in entries if not e.get("cloze")]
+    keep = with_s[:size] + without[:max(0, size - len(with_s))]
+    keep.sort(key=lambda e: e["rank"])
+    for i, e in enumerate(keep, 1):
+        e["rank"] = i
+        e["tags"] = [f"rank_{(i - 1) // 500 + 1}"] + [t for t in e.get("tags", []) if not t.startswith("rank_")]
+    return keep
+
+
 def blocked_ids(code):
     """overrides/bad_sentences.tsv: language code, Tatoeba sentence id, reason. Sentences found wrong in review."""
     if not _BAD_IDS:

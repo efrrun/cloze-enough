@@ -3,7 +3,7 @@ readings and meanings from JMdict, example sentences from Tatoeba."""
 import collections, glob, json, os, zipfile
 from sudachipy import Dictionary, SplitMode
 import brand
-from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
 
 CFG = {"code": "jpn", "name": "Japanese", "title": brand.deck_title("Japanese", "Core 2000"),
        "file": brand.file_name("Japanese", "Core 2000"), "template": "Japanese", "bcp47": "ja", "size": 2000}
@@ -88,6 +88,8 @@ def build():
     stats = EnglishStats(pairs)
     entries, rank_of = [], {}
     for w, c in cnt.most_common():
+        if not word_ok("jpn", w):
+            continue
         if c < int(os.environ.get("MINCOUNT", 3)):
             break
         cands = jm[w]
@@ -99,7 +101,7 @@ def build():
         entries.append({"word": w, "reading": reading if reading != w else "", "pos": pos_of[w].most_common(1)[0][0],
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c,
                         "write": not set(w) <= KANA})      # no Write card for words spelt only in kana
-        if len(entries) >= CFG["size"]:
+        if len(entries) >= int(CFG["size"] * POOL):
             break
     rank_of[""] = 0   # particles and endings: count as known words when judging a sentence
     by_word = collections.defaultdict(list)
@@ -125,6 +127,7 @@ def build():
                 e["sent_audio"] = audio[p["id"]]
         e.setdefault("credit", "")
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}", e["pos"].replace(" ", "_")]
+    entries = finalize(entries, CFG["size"])
     sources = [
         ("JMdict (Electronic Dictionary Research and Development Group), via jmdict-simplified",
          "https://www.edrdg.org/edrdg/licence.html", "CC BY-SA 4.0", "Meanings and kana readings"),

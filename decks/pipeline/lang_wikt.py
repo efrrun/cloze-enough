@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
+from common import apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -220,6 +220,8 @@ def build(code):
     stats = EnglishStats(pairs)
     entries, rank_of = [], {}
     for w, c in cnt.most_common():
+        if not word_ok(code, w):
+            continue
         if c < int(os.environ.get("MINCOUNT", 3)):
             break
         ents = lemmas[w]
@@ -235,7 +237,7 @@ def build(code):
         shown = main.get("word", w) if cfg.get("keep_case") and norm(main.get("word", "")) == w else w
         entries.append({"word": shown, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
-        if len(entries) >= cfg["size"]:
+        if len(entries) >= int(cfg["size"] * POOL):
             break
     # sentences
     s_audio = load_tatoeba_audio(code)
@@ -289,6 +291,7 @@ def build(code):
         if wa:
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
+    entries = finalize(entries, cfg["size"])
     sources = [
         ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
          "Meanings, parts of speech and IPA"),

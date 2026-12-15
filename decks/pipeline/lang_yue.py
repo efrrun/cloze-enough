@@ -2,7 +2,7 @@
 in Traditional characters with Jyutping, for heritage speakers learning to read what they say."""
 import collections, io, json, os, re, zipfile
 import pycantonese
-from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
 
 import brand
 CFG = {"code": "yue", "name": "Cantonese", "title": brand.deck_title("Cantonese", "Spoken 2000"),
@@ -100,6 +100,8 @@ def build():
     stats = EnglishStats(pairs)
     entries, rank_of, seen = [], {}, set()
     for w, sc in freq:
+        if not word_ok("yue", w):
+            continue
         w = "".join(VARIANTS.get(ch, ch) for ch in w)
         if w in seen or not HAN.match(w) or len(w) > 4:
             continue
@@ -114,7 +116,7 @@ def build():
         rank_of[w] = len(entries) + 1
         entries.append({"word": w, "reading": jp, "pos": "", "meaning": mean, "src": src,
                         "rank": len(entries) + 1, "key": w, "tags": []})
-        if len(entries) >= CFG["size"]:
+        if len(entries) >= int(CFG["size"] * POOL):
             break
     # example sentences from Tatoeba (Cantonese with English translation)
     by_word = collections.defaultdict(list)
@@ -149,6 +151,7 @@ def build():
                 e["sent_audio"] = audio[p["id"]]
         e.setdefault("credit", "")
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}", "src_" + e["src"].replace("-", "").lower()]
+    entries = finalize(entries, CFG["size"])
     sources = [
         ("CC-Canto", "https://cantonese.org", "CC BY-SA 3.0", "Cantonese meanings"),
         ("CC-CEDICT", "https://cc-cedict.org", "CC BY-SA 4.0", "Additional meanings"),

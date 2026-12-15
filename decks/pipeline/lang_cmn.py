@@ -4,7 +4,7 @@ import collections, os, re
 import jieba
 from opencc import OpenCC
 import brand
-from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
 from lang_yue import read_zip_lines, LINE, clean_glosses, HAN
 
 CFG = {"code": "cmn", "name": "Mandarin", "title": brand.deck_title("Mandarin", "Core 2000"),
@@ -75,6 +75,8 @@ def build():
     stats = EnglishStats(pairs)
     entries, rank_of = [], {}
     for w, c in cnt.most_common():
+        if not word_ok("cmn", w):
+            continue
         if c < int(os.environ.get("MINCOUNT", 3)):
             break
         cands = [(pin, clean_glosses(gl), gl) for pin, gl in cedict[w]]
@@ -88,7 +90,7 @@ def build():
         rank_of[w] = len(entries) + 1
         entries.append({"word": w, "reading": pinyin(pin), "pos": "", "meaning": mean,
                         "rank": len(entries) + 1, "key": w, "count": c})
-        if len(entries) >= CFG["size"]:
+        if len(entries) >= int(CFG["size"] * POOL):
             break
     by_word = collections.defaultdict(list)
     for p, toks in pair_toks:
@@ -117,6 +119,7 @@ def build():
                     e["sent_audio"] = audio[p["id"]]
         e.setdefault("credit", "")
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"]
+    entries = finalize(entries, CFG["size"])
     sources = [
         ("CC-CEDICT", "https://cc-cedict.org", "CC BY-SA 4.0", "Meanings and pinyin readings"),
         ("Tatoeba", "https://tatoeba.org", "CC BY 2.0 FR",

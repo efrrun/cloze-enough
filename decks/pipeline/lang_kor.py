@@ -3,7 +3,7 @@ English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from 
 import collections, os
 from kiwipiepy import Kiwi
 import brand
-from common import apply_overrides, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, word_ok, finalize, POOL, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
 from lang_wikt import load_wikt, norm, POS_NAMES
 
 CFG = {"code": "kor", "name": "Korean", "title": brand.deck_title("Korean", "Core 2000"),
@@ -25,14 +25,25 @@ def content_tokens(text):
     """[(lemma, pos, begin, end)] and the number of words. Verbs and adjectives span their whole written word
     (the conjugated form), nouns only the noun, so particles stay visible."""
     out, n = [], 0
-    for t in kiwi().tokenize(text):
+    toks = kiwi().tokenize(text)
+    for k, t in enumerate(toks):
         tag = t.tag.split("-")[0]
         if tag.startswith(("S", "W")):
             continue
         n += 1
         if tag not in TAGS:
             continue
+        nxt = toks[k + 1].tag.split("-")[0] if k + 1 < len(toks) else ""
+        if tag in ("NNG", "XR") and nxt == "XSN" and toks[k + 1].start == t.start + t.len:
+            continue      # 보수 + 적 = 보수적 'conservative': a different word from 보수 'pay'
         a, b = t.start, t.start + t.len
+        if tag in ("NNG", "XR") and nxt in ("XSV", "XSA") and toks[k + 1].start == t.start + t.len:
+            # 공부 + 하다 = 공부하다 'to study': teach the verb, blank the whole written word
+            lem = t.form + toks[k + 1].form + "다"
+            while b < len(text) and not text[b].isspace() and text[b] not in ".,!?\"'":
+                b += 1
+            out.append((lem, "verb" if nxt == "XSV" else "adjective", a, b))
+            continue
         if tag in ("VV", "VA"):
             lem = t.lemma if t.lemma.endswith("다") else t.form + "다"
             while b < len(text) and not text[b].isspace() and text[b] not in ".,!?\"'":
@@ -66,6 +77,8 @@ def build():
     entries, rank_of = [], {}
     # Korean has far fewer Tatoeba sentences than the big languages, so any word Wiktionary confirms counts
     for w, c in cnt.most_common():
+        if not word_ok("kor", w):
+            continue
         if c < int(os.environ.get("MINCOUNT", 1)):
             break
         ents = lemmas[w]
@@ -77,7 +90,7 @@ def build():
         rank_of[w] = len(entries) + 1
         entries.append({"word": w, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), pos_of[w].most_common(1)[0][0]),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
-        if len(entries) >= CFG["size"]:
+        if len(entries) >= int(CFG["size"] * POOL):
             break
     rank_of[""] = 0   # particles and endings count as known when judging a sentence
     by_word = collections.defaultdict(list)
@@ -106,6 +119,7 @@ def build():
         if wa:
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
+    entries = finalize(entries, CFG["size"])
     sources = [
         ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
          "Meanings, parts of speech and IPA"),
