@@ -114,6 +114,9 @@ nav a:hover { color: var(--ink); }
 .tags li { border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: .85rem; color: var(--muted); }
 .buy { margin: 28px 0 8px; }
 .buy p { margin: 10px 0 0; }
+.buy .consent { display: flex; gap: 10px; align-items: flex-start; max-width: 46ch; margin: 0 0 14px; font-size: .95rem; color: var(--muted); }
+.buy .consent input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.buy .consent input:focus-visible { outline: 3px solid var(--reading); outline-offset: 2px; }
 .fine { font-size: .85rem; color: var(--muted); }
 .small-heading { font-size: 1rem; margin: 36px 0 8px; }
 .plain { padding-left: 1.2em; margin: 0; color: var(--muted); }

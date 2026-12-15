@@ -44,7 +44,7 @@ def test_checkout_enables_managed_payments(client, monkeypatch):
         return stripe.checkout.Session.construct_from({"url": "https://checkout.stripe.com/x"}, "k")
 
     monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(fake_create))
-    r = c.post("/checkout", data={"slug": "test-deck"}, follow_redirects=False)
+    r = c.post("/checkout", data={"slug": "test-deck", "consent": "yes"}, follow_redirects=False)
     assert r.status_code == 303
     assert r.headers["location"] == "https://checkout.stripe.com/x"
     assert captured["managed_payments"] == {"enabled": True}
@@ -99,7 +99,7 @@ def test_checkout_uses_hosted_page(client, monkeypatch):
     captured = {}
     monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(lambda **kw: captured.update(kw) or
                         stripe.checkout.Session.construct_from({"url": "https://checkout.stripe.com/x"}, "k")))
-    c.post("/checkout", data={"slug": "test-deck"}, follow_redirects=False)
+    c.post("/checkout", data={"slug": "test-deck", "consent": "yes"}, follow_redirects=False)
     assert captured["ui_mode"] == "hosted_page"
 
 
@@ -310,7 +310,7 @@ def test_policy_pages_render_and_are_linked(client):
         r = c.get(path)
         assert r.status_code == 200 and heading in r.text
         assert f'href="{path}"' in home
-    assert "30 days" in c.get("/refunds").text
+    assert "All sales are final" in c.get("/refunds").text
 
 
 def _reload_with(monkeypatch, **env):
@@ -391,3 +391,13 @@ def test_stripe_webhook_script(monkeypatch, tmp_path):
     assert secret.exists() and len(state["endpoints"]) == 1
     sw.delete("https://x.example")
     assert state["endpoints"] == []
+
+
+def test_checkout_requires_delivery_consent(client, monkeypatch):
+    c, _ = client
+    called = []
+    monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(lambda **k: called.append(k)))
+    assert c.post("/checkout", data={"slug": "test-deck"}).status_code == 400
+    assert not called
+    page = c.get("/decks/test-deck").text
+    assert 'name="consent"' in page and "required" in page
