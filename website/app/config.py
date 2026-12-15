@@ -34,5 +34,9 @@ CATALOG_PATH = Path(os.getenv("CATALOG_PATH", BASE_DIR / "catalog.json"))
 # Sample cards picked from built decks by scripts/make_previews.py.
 PREVIEWS_DIR = Path(os.getenv("PREVIEWS_DIR", BASE_DIR / "previews"))
 
+# Shown on the refund, terms and privacy pages.
+REFUND_DAYS = int(os.getenv("REFUND_DAYS", "30"))
+BUSINESS_LOCATION = os.getenv("BUSINESS_LOCATION", "British Columbia, Canada")
+
 DOWNLOAD_LINK_DAYS = int(os.getenv("DOWNLOAD_LINK_DAYS", "30"))
 MAX_DOWNLOADS = int(os.getenv("MAX_DOWNLOADS", "10"))

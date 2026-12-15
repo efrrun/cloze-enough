@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}: Terms of sale{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>Terms of sale</h1>
+  <p class="fine">Last updated {{ policies_updated }}</p>
+
+  <h2>Who you're buying from</h2>
+  <p>{{ site_name }} is a small independent business based in {{ business_location }}. It makes vocabulary
+     decks for <a href="https://apps.ankiweb.net">Anki</a>. You can reach us at
+     <a href="mailto:{{ support_email }}">{{ support_email }}</a>. {{ site_name }} is not affiliated with Anki.</p>
+
+  <h2>What you get</h2>
+  <p>Each purchase is a one-time payment for one deck, delivered as an Anki package file (.apkg). There
+     are no subscriptions and no account to create. Each deck page lists what's included.
+     You need Anki or a compatible app to use the file. Anki is free on Windows, Mac, Linux and Android,
+     and AnkiMobile is a paid app on iPhone and iPad.</p>
+
+  <h2>Payment, tax and receipts</h2>
+  <p>Payments are processed by Stripe through Link, which acts as the reseller (merchant of record) for
+     your order. Your receipt comes from Link, and your card statement shows <code>LINK.COM*</code> followed
+     by our name. Prices are shown before checkout. Any sales tax, VAT or GST is worked out from your
+     location and shown at checkout before you pay. Your price may be converted into your local currency.</p>
+
+  <h2>Delivery</h2>
+  <p>As soon as your payment is confirmed you'll see a download link{% if can_email %}, and we'll email it
+     to you as well{% endif %}. Each link works for {{ link_days }} days and up to {{ max_downloads }}
+     downloads. If you lose it or it expires, you can <a href="/resend">get a new link</a> at any time.</p>
+  <p>By downloading the deck straight away you ask us to deliver it right after purchase. Our
+     <a href="/refunds">refund policy</a> still applies in full: {{ refund_days }} days, no questions asked.</p>
+
+  <h2>Licence</h2>
+  <p>Every deck is released under the
+     <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0</a>
+     licence, because it is built from openly licensed sources. You may copy, share and adapt it, including
+     commercially, as long as you credit it and release your changes under the same licence. The sources
+     and their authors are listed on each deck's <em>00 About and credits</em> card and on the
+     <a href="/about">About</a> page.</p>
+
+  <h2>Updates</h2>
+  <p>We may improve a deck after you buy it, for example by fixing mistakes or adding audio. Updates are
+     free: download the deck again with your link and import it into Anki. Your review history is kept.</p>
+
+  <h2>Accuracy</h2>
+  <p>Every deck is checked by a native speaker before it goes on sale, but a deck of thousands of
+     cards can still contain mistakes. Please tell us about any you find and we'll fix them in the next
+     update. The decks are study material and are provided without other warranties, except those that
+     the law where you live doesn't allow us to exclude.</p>
+
+  <h2>Your rights</h2>
+  <p>Nothing in these terms limits rights you have under consumer protection law where you live.
+     These terms are governed by the laws of {{ business_location }}.</p>
+
+  <h2>Changes</h2>
+  <p>We may update these terms. The version in place when you bought a deck applies to that purchase.</p>
+</article>
+{% endblock %}

@@ -258,3 +258,13 @@ def test_preview_cards_shown_with_credits(client, tmp_path, monkeypatch):
     assert "It&#39;s raining." in page and "#900" in page
     assert 'href="https://tatoeba.org/en/sentences/show/12"' in page
     assert "<b>x</b>" not in page  # card text is escaped
+
+
+def test_policy_pages_render_and_are_linked(client):
+    c, _ = client
+    home = c.get("/").text
+    for path, heading in [("/terms", "Terms of sale"), ("/privacy", "Privacy policy"), ("/refunds", "Refund policy")]:
+        r = c.get(path)
+        assert r.status_code == 200 and heading in r.text
+        assert f'href="{path}"' in home
+    assert "30 days" in c.get("/refunds").text

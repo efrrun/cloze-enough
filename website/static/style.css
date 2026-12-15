@@ -140,3 +140,4 @@ nav a:hover { color: var(--ink); }
   .gallery { position: static; order: -1; }
   nav a { margin-left: 14px; }
 }
+.footer-links a { margin-right: 16px; }

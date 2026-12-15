@@ -25,7 +25,16 @@ stripe.api_key = config.STRIPE_SECRET_KEY
 app = FastAPI(title=config.SITE_NAME, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=config.BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=config.BASE_DIR / "templates")
-templates.env.globals.update(site_name=config.SITE_NAME, support_email=config.SUPPORT_EMAIL)
+templates.env.globals.update(
+    site_name=config.SITE_NAME,
+    support_email=config.SUPPORT_EMAIL,
+    refund_days=config.REFUND_DAYS,
+    business_location=config.BUSINESS_LOCATION,
+    link_days=config.DOWNLOAD_LINK_DAYS,
+    max_downloads=config.MAX_DOWNLOADS,
+    can_email=bool(config.RESEND_API_KEY),
+    policies_updated="15 December 2026",
+)
 
 db.init_db()
 
@@ -73,6 +82,21 @@ def product_page(request: Request, slug: str):
 @app.get("/about", response_class=HTMLResponse)
 def about(request: Request):
     return templates.TemplateResponse(request, "about.html", {})
+
+
+@app.get("/terms", response_class=HTMLResponse)
+def terms(request: Request):
+    return templates.TemplateResponse(request, "terms.html", {})
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy(request: Request):
+    return templates.TemplateResponse(request, "privacy.html", {})
+
+
+@app.get("/refunds", response_class=HTMLResponse)
+def refunds(request: Request):
+    return templates.TemplateResponse(request, "refunds.html", {})
 
 
 @app.get("/cancel", response_class=HTMLResponse)
