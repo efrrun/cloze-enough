@@ -147,3 +147,9 @@ def replace_links(new_links: dict[int, tuple[str, str]]) -> None:
                    download_count = 0, last_resend_at = ? WHERE id = ?""",
                 (token, expires, now, order_id),
             )
+
+
+def all_orders(limit: int = 500):
+    """Most recent orders first, for the admin page."""
+    with connect() as conn:
+        return conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,)).fetchall()

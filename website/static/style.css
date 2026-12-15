@@ -123,3 +123,11 @@ nav a:hover { color: var(--ink); }
   .gallery { position: static; order: -1; }
   nav a { margin-left: 14px; }
 }
+
+/* Admin orders page */
+.admin { padding: 40px 0 72px; }
+.admin table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-bottom: 24px; }
+.admin th, .admin td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.admin th { color: var(--muted); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+.copy-link { font: inherit; font-size: .8rem; width: 16em; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }

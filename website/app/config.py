@@ -32,5 +32,9 @@ DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "data" / "shop.db"))
 FILES_DIR = Path(os.getenv("FILES_DIR", BASE_DIR / "files"))
 CATALOG_PATH = Path(os.getenv("CATALOG_PATH", BASE_DIR / "catalog.json"))
 
+# Orders page at /admin, behind HTTP Basic auth (any username). Left unset, or
+# shorter than 12 characters, the page is switched off and returns 404.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+
 DOWNLOAD_LINK_DAYS = int(os.getenv("DOWNLOAD_LINK_DAYS", "30"))
 MAX_DOWNLOADS = int(os.getenv("MAX_DOWNLOADS", "10"))
