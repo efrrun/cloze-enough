@@ -1,25 +1,31 @@
-{# The tap-to-reveal card, set in a tile tray on the felt. Expects `p` (Product) in scope.
-   Chinese sentences are laid out as mahjong tiles with the missing word face down;
-   other scripts are typeset in the tray, since tiles only suit characters. #}
-{% set s = p.hero_card %}
+{# The tap-to-reveal card, set in a tile tray on the felt. Expects `p` (Product) in scope,
+   or `card` (a daily sentence from previews/daily.json, which names its own language).
+   Chinese sentences, and the home page's daily Japanese and Korean ones, are laid out as
+   mahjong tiles, one character per tile, with the missing word face down. Other scripts
+   are typeset in the tray. #}
+{% set s = card if card else p.hero_card %}
+{% set language = s.language or p.language %}
 {% if s %}
-{% set cjk = (s.lang or "")[:2] in ("zh", "yu") %}
+{% set lg = (s.lang or "")[:2] %}
+{% set cjk = lg in ("zh", "yu") or (card and lg in ("ja", "ko")) %}
 {% set punct = "，。？！、；：「」『』（）…—,.?!" %}
-{% macro tiles(text) %}{% for ch in text %}{% if ch in punct %}<span class="punct">{{ ch }}</span>{% elif ch.strip() %}<span class="tile">{{ ch }}</span>{% endif %}{% endfor %}{% endmacro %}
+{% macro tiles(text) %}{% for ch in text %}{% if ch in punct %}<span class="punct">{{ ch }}</span>{% elif ch == " " %}<span class="sp"></span>{% elif ch.strip() %}<span class="tile">{{ ch }}</span>{% endif %}{% endfor %}{% endmacro %}
 <div class="sample-card{% if cjk %} has-tiles{% endif %}" data-reveal role="button" tabindex="0" aria-pressed="false"
-     aria-label="Sample {{ p.language }} card. Activate to reveal the missing word.">
+     aria-label="Sample {{ language }} card. Activate to reveal the missing word.">
   <div class="tray">
     {% if cjk %}
-    {% set rd = (s.reading or "").split() %}
-    <div class="tiles" lang="{{ s.lang }}">{{ tiles(s.before) }}{% for ch in s.blank %}<span class="col"><span class="tile turn"><span class="face back" aria-hidden="true"></span><span class="face front">{{ ch }}</span></span>{% if rd | length == s.blank | length %}<span class="jp">{{ rd[loop.index0] }}</span>{% endif %}</span>{% endfor %}{{ tiles((s.after or "").rstrip(punct)) }}</div>
+    {% set rd = (s.reading or "").split() if lg != "ko" else [] %}
+    {# the reading line is always there, empty if unused, so the tray keeps one height every day #}
+    {% set per_tile = rd | length == s.blank | length %}
+    <div class="tiles" lang="{{ s.lang }}">{{ tiles(s.before) }}{% for ch in s.blank %}<span class="col"><span class="tile turn"><span class="face back" aria-hidden="true"></span><span class="face front">{{ ch }}</span></span><span class="jp">{{ rd[loop.index0] if per_tile else "\u00a0" }}</span></span>{% endfor %}{{ tiles((s.after or "").rstrip(punct)) }}</div>
     {% else %}
     <div class="sent"{% if s.lang %} lang="{{ s.lang }}"{% endif %}>{{ s.before }}<span class="blank"><span class="t">{{ s.blank }}</span></span>{{ s.after }}</div>
     {% endif %}
   </div>
   <p class="sent-en">{{ s.translation }}</p>
   {% if s.meaning %}<p class="answer"><span class="t" lang="{{ s.lang }}">{{ s.word }}</span>{% if s.reading %} <span class="reading">{{ s.reading }}</span>{% endif %} <span class="meaning">{{ s.meaning }}</span></p>{% endif %}
-  <p class="hint">Which word is missing? <span class="reveal-cue">Tap to check</span></p>
-  <p class="card-brand">{{ site_name }} - {{ p.language }}{% if s.rank %}, word {{ s.rank }}{% endif %}</p>
+  <p class="hint">{% if card %}Today's puzzle: which word is missing?{% else %}Which word is missing?{% endif %} <span class="reveal-cue">Tap to flip</span></p>
+  <p class="card-brand">{{ site_name }} - {{ language }}{% if s.rank %}, word {{ s.rank }}{% endif %}</p>
 </div>
 {% if s.credit %}<p class="card-credit">Sentences: {{ s.credit | tatoeba_links }}, CC BY 2.0 FR</p>{% endif %}
 {% endif %}

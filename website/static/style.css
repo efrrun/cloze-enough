@@ -1,8 +1,9 @@
 /* Hallmark · shape: the table, a jade felt band holding the tile tray, decks laid out below as racks · genre: editorial · theme: custom · redesign: full · job: buy · idea: "the top of every page is a mahjong table: jade felt, and on it an ivory tray where the Cantonese sentence sits as tiles with the missing word face down" · vibe: "ivory tiles, jade felt, tile-ink blue and red"
- * paper: oklch(96.5% 0.02 92) ivory tile face · accent: oklch(52% 0.2 27) the red of the 中 tile, on prices, Buy and the turned-over word · display: Alegreya · body: Hanken Grotesk · outlier: Noto Serif HK, Chinese only, tiles only in the felt tray · hero: head left on the felt, the tile tray right with one tile face down · nav: wordmark with its cloze underline left, four links right, on the felt · footer: one hairline, the Anki and licence lines, then the policy links · imagery: the product (real cards from the deck), no photographs · signature: the face-down green tile in the tray that turns over to show the missing word
+ * paper: oklch(96.5% 0.02 92) ivory tile face · accent: oklch(52% 0.2 27) the red of the 中 tile, on prices, Buy and the turned-over word · display: Alegreya · body: Hanken Grotesk · outlier: Noto Serif HK for Chinese, Noto Serif JP and KR cut to the daily sentences as one family, tiles only in the felt tray · hero: head left on the felt, the tile tray right with one tile face down · nav: wordmark with its cloze underline left, four links right, on the felt · footer: one hairline, the Anki and licence lines, then the policy links · imagery: the product (real cards from the deck), no photographs · signature: the face-down green tile in the tray that turns over to show the missing word, a new sentence each day
  * axes: light+felt/roman-serif/chromatic-red · posture: committed, the felt band is a declared surface · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H and R, ivory tray on jade felt on ivory paper is three surfaces; kept the tray the only raised thing on the felt and set everything else on it flat */
 /* Hallmark · ivory paper, Alegreya and the 中-tile red are by request: Ethan asked for an ivory ground with the mahjong green, blue and red as accents, and picked this mix of G1 and G3 by name */
+/* Hallmark · waive 37 · noto serif daily only renders the Japanese and Korean tiles, cut to today's sentences · the daily puzzle tiles need Japanese and Korean glyphs that Noto Serif HK lacks, so it is the same outlier role for those scripts */
 /* Hallmark · waive 39b · div.sample-card is the whole tile tray as one tap target · tapping anywhere on the tray turns the face-down tile over */
 /* Hallmark · waive 49b · the rack titles are deck names like "Vietnamese: Core 2000" · a deck name cannot shorten and wraps to two lines at most */
 /* Hallmark · waive 78 · the first heads under the hero are the three points' item titles · the section heads proper, Decks and What's on each card, are at --text-section */
@@ -21,7 +22,7 @@
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 140ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -46,6 +47,9 @@
   --font-display: "Alegreya", ui-serif, Georgia, serif;
   --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Noto Serif HK", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+  /* Japanese and Korean tiles: one family holding both cut-down fonts (see fonts.css) */
+  --font-outlier-ja: "Noto Serif Daily", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-outlier-ko: "Noto Serif Daily", "Noto Serif CJK KR", "AppleMyungjo", "Batang", serif;
   --radius-card: 10px; --radius-tile: 8px; --radius-tray: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.02em;
 }
@@ -124,22 +128,27 @@ a { color: var(--color-blue); }
 .sample-card:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 8px; }
 .tray { background: var(--color-tray); color: var(--color-tile-ink); border-radius: var(--radius-tray); padding: var(--space-xl) var(--space-lg) var(--space-lg);
   box-shadow: inset 0 2px 6px var(--color-tile-shadow), 0 18px 32px var(--color-tray-shadow); margin-bottom: var(--space-xs); }
-.tiles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-md) var(--space-xs); }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-md) var(--space-2xs); }
+.tiles:lang(ja) .tile, .tiles:lang(ja) .punct { font-family: var(--font-outlier-ja); }
+.tiles:lang(ko) .tile, .tiles:lang(ko) .punct { font-family: var(--font-outlier-ko); }
+.tiles .sp { inline-size: var(--space-sm); flex: none; }
 .tile { --w: 52px; inline-size: var(--w); block-size: 72px; display: grid; place-items: center; flex: none; background: var(--color-tile); color: var(--color-tile-ink);
   border-radius: var(--radius-tile); box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow);
   font: 700 2.1rem/1 var(--font-outlier); margin-bottom: var(--space-xs); }
 .punct { align-self: flex-end; font: 700 1.75rem/1 var(--font-outlier); color: var(--color-muted); padding-bottom: var(--space-sm); }
 .col { display: grid; justify-items: center; gap: var(--space-xs); }
-.turn { position: relative; perspective: 400px; background: none; box-shadow: none; }
-.turn .face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius-tile); backface-visibility: hidden;
-  transition: transform var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-short); }
-.turn .back { background: var(--color-tile-back); box-shadow: 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile), 0 12px 14px var(--color-tile-shadow); }
-.turn .front { background: var(--color-tile); color: var(--color-accent-text); transform: rotateY(180deg); visibility: hidden;
-  box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow); }
+.turn { position: relative; background: none; box-shadow: none; }
+/* The flip: the green back narrows to nothing, then the face widens from nothing. Transform only,
+   on two stacked faces, so nothing around the tile moves and the browser only composites. */
+.turn .face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius-tile); will-change: transform; }
+.turn .back { background: var(--color-tile-back); box-shadow: 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile), 0 12px 14px var(--color-tile-shadow);
+  transition: transform var(--dur-flip) var(--ease-out) var(--dur-flip); }
+.turn .front { background: var(--color-tile); color: var(--color-accent-text); transform: scaleX(0);
+  box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow);
+  transition: transform var(--dur-flip) var(--ease-in); }
 .sample-card:hover .back { background: var(--color-tile-back-hover); }
-.sample-card:active .tiles { transform: scale(0.995); }
-.revealed .turn .back { transform: rotateY(-180deg); }
-.revealed .turn .front { transform: none; visibility: visible; }
+.revealed .turn .back { transform: scaleX(0); transition: transform var(--dur-flip) var(--ease-in); }
+.revealed .turn .front { transform: none; transition: transform var(--dur-flip) var(--ease-out) var(--dur-flip); }
 .jp { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-accent-text); visibility: hidden; }
 .revealed .jp { visibility: visible; }
 .tray .sent { font: 600 clamp(1.75rem, 2vw + 1rem, 2.5rem)/1.3 var(--font-display); color: var(--color-tile-ink); }
@@ -147,13 +156,12 @@ a { color: var(--color-blue); }
 .blank { display: inline-block; min-inline-size: 2.2em; border-bottom: 3px solid var(--color-accent); color: transparent; }
 .revealed .blank { color: var(--color-accent-text); }
 .sample-card .sent-en { font-size: var(--text-lg); color: var(--color-felt-ink); }
-.sample-card .answer { display: none; font-size: var(--text-lg); }
-.sample-card.revealed .answer { display: block; }
+.sample-card .answer { visibility: hidden; font-size: var(--text-lg); }
+.sample-card.revealed .answer { visibility: visible; }
 .sample-card .answer .reading { color: var(--color-felt-reading); }
 .sample-card .answer .meaning, .sample-card .hint { color: var(--color-felt-ink-2); }
 .sample-card .hint { font-size: var(--text-sm); }
 .sample-card .reveal-cue { color: var(--color-felt-reading); text-decoration: underline; text-underline-offset: 0.2em; }
-.sample-card.revealed .reveal-cue { display: none; }
 .card-brand { font-size: var(--text-xs); color: var(--color-felt-ink-2); }
 .answer .meaning::before { content: "- "; }
 .card-credit { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-sm); }
@@ -269,7 +277,9 @@ main { padding-bottom: var(--space-3xl); }
   .site-header { flex-wrap: wrap; padding-block: var(--space-sm); }
   .site-header nav { justify-content: flex-start; gap: var(--space-2xs) var(--space-md); }
   .tray { padding: var(--space-lg) var(--space-md) var(--space-md); }
-  .tiles { gap: var(--space-sm) var(--space-xs); }
-  .tile { --w: 40px; block-size: 54px; font-size: 1.5rem; }
+  /* Eight tiles always fit one row: the width comes from the screen, less gutters, tray padding and gaps */
+  .tiles { gap: var(--space-sm) var(--space-2xs); }
+  .tiles .sp { inline-size: var(--space-2xs); }
+  .tile { --w: min(40px, calc((100vw - 112px) / 8)); block-size: calc(var(--w) * 1.36); font-size: calc(var(--w) * 0.6); }
   .punct { font-size: 1.4rem; }
 }

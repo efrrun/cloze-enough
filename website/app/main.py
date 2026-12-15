@@ -94,7 +94,8 @@ async def security_headers(request: Request, call_next):
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
-        request, "index.html", {"products": [p for p in CATALOG.values() if not p.hidden]}
+        request, "index.html",
+        {"products": [p for p in CATALOG.values() if not p.hidden], "daily": catalog.daily_card()}
     )
 
 

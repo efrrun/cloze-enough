@@ -275,6 +275,8 @@ def test_real_previews_match_catalog():
     root = Path(__file__).parent.parent
     slugs = {p["slug"] for p in json.loads((root / "catalog.json").read_text(encoding="utf-8"))["products"]}
     for f in (root / "previews").glob("*.json"):
+        if f.stem == "daily":
+            continue
         assert f.stem in slugs
         cards = json.loads(f.read_text(encoding="utf-8"))["cards"]
         assert cards
@@ -445,3 +447,26 @@ def test_checkout_requires_delivery_consent(client, monkeypatch):
     assert not called
     page = c.get("/decks/test-deck").text
     assert 'name="consent"' in page and "required" in page
+
+
+def test_daily_sentences_fill_one_tray():
+    """previews/daily.json: every day's sentence has the same number of tiles, with a credit."""
+    import json
+    from pathlib import Path
+    data = json.loads((Path(__file__).parent.parent / "previews" / "daily.json").read_text(encoding="utf-8"))
+    punct = set("，。？！、；：「」『』（）…—,.?!～~ ")
+    assert len(data["days"]) >= 7
+    for c in data["days"]:
+        assert sum(ch not in punct for ch in c["before"] + c["blank"] + c["after"]) == data["tiles"]
+        assert c["lang"][:2] in ("zh", "ja", "ko") and c["credit"].startswith("Tatoeba #")
+
+
+def test_home_page_shows_a_different_sentence_each_day(client):
+    from datetime import date
+    client, main = client
+    catalog = main.catalog
+    days = [catalog.daily_card(date(2027, 1, d)) for d in range(1, 4)]
+    assert len({(c["lang"], c["rank"]) for c in days}) == 3
+    html = client.get("/").text
+    today = catalog.daily_card()
+    assert "Today's puzzle" in html and f'class="face front">{today["blank"][0]}<' in html
