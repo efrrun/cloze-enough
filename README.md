@@ -4,11 +4,13 @@ Anki vocabulary decks built from openly licensed data, one shared design for eve
 
 ## Layout
 
-- `scripts/fetch_data.py`: downloads the open data for the languages in `CLOZE_LANGS` (Tatoeba, English Wiktionary via kaikki.org, Wikimedia Commons audio, CC-Canto / CC-CEDICT for Cantonese).
-- `scripts/prep_yue_freq.py`: Cantonese word frequencies from HKCanCor and CTCPC (bundled with PyCantonese).
-- `pipeline/brand.py`: name, version, colours, fonts, deck naming, storefront link, and the seven script templates.
-- `pipeline/common.py`: the shared note type, deck assembly, credits card, QA report and native-review sample.
-- `pipeline/lang_*.py`: one builder per language family.
+Everything for building decks lives in `decks/`. Other parts of the project (such as the website) get their own top-level folders.
+
+- `decks/scripts/fetch_data.py`: downloads the open data for the languages in `CLOZE_LANGS` (Tatoeba, English Wiktionary via kaikki.org, Wikimedia Commons audio, CC-Canto / CC-CEDICT for Cantonese).
+- `decks/scripts/prep_yue_freq.py`: Cantonese word frequencies from HKCanCor and CTCPC (bundled with PyCantonese).
+- `decks/pipeline/brand.py`: name, version, colours, fonts, deck naming, storefront link, and the seven script templates.
+- `decks/pipeline/common.py`: the shared note type, deck assembly, credits card, QA report and native-review sample.
+- `decks/pipeline/lang_*.py`: one builder per language family.
 - `.github/workflows/build-decks.yml`: run from the Actions tab (or `gh workflow run build-decks.yml -f languages="yue tgl vie"`). Decks and reports are uploaded as a build artifact for 14 days.
 
 ## Licence rules

@@ -15,6 +15,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: decks
     env:
       CLOZE_LANGS: ${{ inputs.languages }}
       CLOZE_FETCH_OUT: data/cloze_data
@@ -28,6 +31,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: decks/requirements.txt
 
       - name: Install
         run: pip install -r requirements.txt
@@ -35,7 +39,7 @@ jobs:
       - name: Restore downloaded data
         uses: actions/cache@v4
         with:
-          path: data
+          path: decks/data
           key: data-${{ inputs.languages }}-${{ github.run_id }}
           restore-keys: data-${{ inputs.languages }}-
 
@@ -47,7 +51,7 @@ jobs:
         run: python scripts/prep_yue_freq.py data/yue_freq.json
 
       - name: Build decks
-        working-directory: pipeline
+        working-directory: decks/pipeline
         env:
           CLOZE_DATA: ../data/cloze_data
           CLOZE_OUT: ../out
@@ -67,5 +71,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: decks-${{ github.run_number }}
-          path: out
+          path: decks/out
           retention-days: 14
