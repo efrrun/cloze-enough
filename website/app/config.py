@@ -24,6 +24,9 @@ def load(env) -> None:
     # Stripe. Without these, the site still runs but checkout is switched off.
     g["STRIPE_SECRET_KEY"] = get("STRIPE_SECRET_KEY")
     g["STRIPE_WEBHOOK_SECRET"] = get("STRIPE_WEBHOOK_SECRET")
+    # A Stripe test-mode price for the hidden /decks/test-purchase page. Ignored
+    # unless STRIPE_SECRET_KEY is a test key (sk_test_...).
+    g["TEST_PRICE_ID"] = get("TEST_PRICE_ID")
 
     # Public URL of the site, used to build success/cancel/download links.
     g["SITE_URL"] = get("SITE_URL", "http://localhost:8000").rstrip("/")

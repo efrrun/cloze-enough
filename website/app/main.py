@@ -17,7 +17,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from . import config, db, emailer, storage
+from . import catalog, config, db, emailer, storage
 from .catalog import CATALOG, by_price_id
 
 logging.basicConfig(level=logging.INFO)
@@ -40,6 +40,7 @@ def configure() -> None:
     """Apply settings from app.config. Runs at import, and again on Workers once the
     Worker has passed in its vars and secrets."""
     stripe.api_key = config.STRIPE_SECRET_KEY
+    catalog.refresh()
     # httpx works both in normal Python and on Workers, where it uses fetch().
     stripe.default_http_client = stripe.HTTPXClient()
     templates.env.globals.update(
@@ -94,7 +95,7 @@ async def security_headers(request: Request, call_next):
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
-        request, "index.html", {"products": list(CATALOG.values())}
+        request, "index.html", {"products": [p for p in CATALOG.values() if not p.hidden]}
     )
 
 
@@ -103,7 +104,10 @@ async def product_page(request: Request, slug: str):
     product = CATALOG.get(slug)
     if product is None:
         raise HTTPException(404)
-    return templates.TemplateResponse(request, "product.html", {"product": product})
+    response = templates.TemplateResponse(request, "product.html", {"product": product})
+    if product.hidden:
+        response.headers["X-Robots-Tag"] = "noindex"
+    return response
 
 
 @app.get("/about", response_class=HTMLResponse)
@@ -151,7 +155,8 @@ async def robots():
 @app.get("/sitemap.xml")
 async def sitemap():
     routes = {getattr(r, "path", None) for r in app.routes}
-    paths = [p for p in PUBLIC_PATHS if p in routes] + [f"/decks/{slug}" for slug in CATALOG]
+    paths = [p for p in PUBLIC_PATHS if p in routes] + [
+        f"/decks/{p.slug}" for p in CATALOG.values() if not p.hidden]
     urls = "".join(f"<url><loc>{escape(config.SITE_URL + p)}</loc></url>" for p in paths)
     body = ('<?xml version="1.0" encoding="UTF-8"?>'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')

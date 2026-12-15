@@ -26,6 +26,7 @@ class Product:
     sample_sentence: dict = field(default_factory=dict)  # {"before","word","after","translation"}
     screenshots: list[str] = field(default_factory=list)  # paths under /static
     preview_cards: list[dict] = field(default_factory=list)  # from previews/<slug>.json
+    hidden: bool = False  # left off the home page and sitemap, and not indexed
 
     @property
     def name(self) -> str:
@@ -65,7 +66,39 @@ def load_catalog() -> dict[str, Product]:
     return products
 
 
+# Slug and file of the hidden CA$1 product used to test the whole purchase flow.
+TEST_SLUG = "test-purchase"
+TEST_FILE = "cloze-enough-test-download.txt"
+
+
+def test_product(price_id: str) -> Product:
+    return Product(
+        slug=TEST_SLUG,
+        language="Test",
+        product="Test purchase",
+        tagline="A hidden product for testing checkout, the webhook and downloads.",
+        description="Only shown while Stripe is in test mode. Pay with card 4242 4242 4242 4242, "
+                    "any future expiry date and any CVC. The download is a small text file.",
+        file=TEST_FILE,
+        stripe_price_id=price_id,
+        price_display="CA$1.00 (test)",
+        sample_sentence={"before": "This is only a ", "word": "test", "after": ".",
+                         "translation": "This is only a test."},
+        hidden=True,
+    )
+
+
 CATALOG = load_catalog()
+
+
+def refresh() -> None:
+    """Rebuild CATALOG in place (other modules import it by name). Adds the hidden
+    test product only when TEST_PRICE_ID is set and Stripe is in test mode."""
+    products = load_catalog()
+    if config.TEST_PRICE_ID and config.STRIPE_SECRET_KEY.startswith("sk_test_"):
+        products[TEST_SLUG] = test_product(config.TEST_PRICE_ID)
+    CATALOG.clear()
+    CATALOG.update(products)
 
 
 def by_price_id(price_id: str) -> Product | None:

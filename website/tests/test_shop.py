@@ -1,3 +1,4 @@
+from pathlib import Path
 import stripe
 
 
@@ -310,3 +311,83 @@ def test_policy_pages_render_and_are_linked(client):
         assert r.status_code == 200 and heading in r.text
         assert f'href="{path}"' in home
     assert "30 days" in c.get("/refunds").text
+
+
+def _reload_with(monkeypatch, **env):
+    import sys
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    for mod in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
+        del sys.modules[mod]
+    from fastapi.testclient import TestClient
+    import app.main as main
+    return TestClient(main.app), main
+
+
+def test_hidden_test_product_only_in_test_mode(client, monkeypatch, tmp_path):
+    c, main = _reload_with(monkeypatch, TEST_PRICE_ID="price_tp")
+    page = c.get("/decks/test-purchase")
+    assert page.status_code == 200
+    assert page.headers["X-Robots-Tag"] == "noindex" and 'content="noindex"' in page.text
+    assert "test-purchase" not in c.get("/").text
+    assert "test-purchase" not in c.get("/sitemap.xml").text
+    assert main.by_price_id("price_tp").slug == "test-purchase"
+
+    # With a live key the test product disappears.
+    c, main = _reload_with(monkeypatch, TEST_PRICE_ID="price_tp", STRIPE_SECRET_KEY="sk_live_x")
+    assert c.get("/decks/test-purchase").status_code == 404
+    assert main.by_price_id("price_tp") is None
+
+
+def test_catalog_refresh_keeps_imported_reference(client, monkeypatch):
+    c, main = client
+    from app import catalog, config
+    before = main.CATALOG
+    config.load({**__import__("os").environ, "TEST_PRICE_ID": "price_tp"})
+    main.configure()
+    assert main.CATALOG is before and "test-purchase" in main.CATALOG
+    assert c.get("/decks/test-purchase").status_code == 200
+    config.load({**__import__("os").environ, "TEST_PRICE_ID": ""})
+    main.configure()
+    assert "test-purchase" not in catalog.CATALOG
+
+
+def test_stripe_webhook_script(monkeypatch, tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "stripe_webhook", Path(__file__).resolve().parent.parent / "scripts" / "stripe_webhook.py")
+    sw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sw)
+    url = "https://x.example/webhooks/stripe"
+    state = {"endpoints": []}
+    calls = []
+
+    def fake_call(method, path, data=None):
+        calls.append((method, path))
+        if method == "GET":
+            return {"data": list(state["endpoints"]), "has_more": False}
+        if method == "DELETE":
+            state["endpoints"] = [e for e in state["endpoints"] if not path.endswith(e["id"])]
+            return {}
+        if path == "/webhook_endpoints":
+            assert ("url", url) in data
+            e = {"id": f"we_{len(calls)}", "url": url, "status": "enabled",
+                 "enabled_events": [v for k, v in data if k == "enabled_events[]"]}
+            state["endpoints"].append(e)
+            return {**e, "secret": "whsec_new"}
+        return {}
+
+    monkeypatch.setattr(sw, "call", fake_call)
+    secret = tmp_path / "s"
+    sw.ensure("https://x.example/", str(secret), recreate=False)
+    assert secret.read_text() == "whsec_new" and len(state["endpoints"]) == 1
+    assert oct(secret.stat().st_mode & 0o777) == "0o600"
+
+    secret.unlink()
+    sw.ensure("https://x.example", str(secret), recreate=False)  # already there: nothing new
+    assert not secret.exists() and len(state["endpoints"]) == 1
+
+    sw.ensure("https://x.example", str(secret), recreate=True)  # Worker lost the secret
+    assert secret.exists() and len(state["endpoints"]) == 1
+    sw.delete("https://x.example")
+    assert state["endpoints"] == []

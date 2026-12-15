@@ -93,11 +93,15 @@ jobs:
         env:
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          # A Stripe test-mode price (not a secret) for the hidden /decks/test-purchase page.
+          # The app ignores it unless the Stripe key is a test key.
+          TEST_PRICE_ID: ${{ vars.TEST_PRICE_ID || 'price_1Umq6EIgyZarllVBNxnpoOAx' }}
         run: |
           uv python install 3.13
           args=(--d1-id "$D1_ID" --kv-id "$KV_ID" --var "SITE_URL=$SITE_URL")
           [ -n "$SUPPORT_EMAIL" ] && args+=(--var "SUPPORT_EMAIL=$SUPPORT_EMAIL")
           [ -n "$EMAIL_FROM" ] && args+=(--var "EMAIL_FROM=$EMAIL_FROM")
+          [ -n "$TEST_PRICE_ID" ] && args+=(--var "TEST_PRICE_ID=$TEST_PRICE_ID")
           python3 scripts/build_worker.py "${args[@]}"
       - name: Apply database migrations
         if: env.CLOUDFLARE_API_TOKEN != ''
@@ -124,6 +128,38 @@ jobs:
               echo "Set $name"
             fi
           done
+      - name: Connect the Stripe webhook
+        # Creates the Stripe webhook endpoint and stores its signing secret on the
+        # Worker, unless a STRIPE_WEBHOOK_SECRET GitHub secret is set by hand.
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: website/build/worker
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          MANUAL_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+        run: |
+          if [ -z "$STRIPE_SECRET_KEY" ] || [ -n "$MANUAL_WEBHOOK_SECRET" ]; then
+            echo "Skipped (no Stripe key, or the webhook secret is set by hand)"; exit 0
+          fi
+          flag=""
+          uv run pywrangler secret list 2>/dev/null | grep -q STRIPE_WEBHOOK_SECRET || flag="--recreate"
+          file="$RUNNER_TEMP/whsec"
+          python3 ../../scripts/stripe_webhook.py ensure "$SITE_URL" "$file" $flag
+          if [ -s "$file" ]; then
+            echo "::add-mask::$(cat "$file")"
+            if ! uv run pywrangler secret put STRIPE_WEBHOOK_SECRET < "$file" > /dev/null; then
+              rm -f "$file"
+              python3 ../../scripts/stripe_webhook.py delete "$SITE_URL"
+              exit 1
+            fi
+            rm -f "$file"
+            echo "Stored the webhook signing secret on the Worker"
+          fi
+      - name: Upload the test-purchase download
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: website/build/worker
+        run: |
+          printf 'Cloze Enough test download.\nIf you can read this, checkout, the webhook and downloads all work.\n' > "$RUNNER_TEMP/test.txt"
+          uv run pywrangler kv key put cloze-enough-test-download.txt --path "$RUNNER_TEMP/test.txt" --binding DECKS --remote
       - name: Check the live site
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
