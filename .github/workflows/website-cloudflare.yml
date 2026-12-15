@@ -70,6 +70,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HAS_STRIPE: ${{ secrets.STRIPE_SECRET_KEY != '' }}
     steps:
       - name: Skip until Cloudflare is connected
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
@@ -160,6 +161,19 @@ jobs:
         run: |
           printf 'Cloze Enough test download.\nIf you can read this, checkout, the webhook and downloads all work.\n' > "$RUNNER_TEMP/test.txt"
           uv run pywrangler kv key put cloze-enough-test-download.txt --path "$RUNNER_TEMP/test.txt" --binding DECKS --remote
+      - name: Check checkout on the live site
+        # Starts a sandbox Checkout Session for the hidden test product (no charge)
+        # and prints the Worker's logs if it fails.
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.HAS_STRIPE == 'true'
+        working-directory: website/build/worker
+        run: |
+          (timeout 60 uv run pywrangler tail --format pretty > "$RUNNER_TEMP/tail.log" 2>&1 &) ; sleep 15
+          code=$(curl -s -o "$RUNNER_TEMP/checkout.html" -w "%{http_code} %{redirect_url}" -X POST -d slug=test-purchase -d consent=yes "$SITE_URL/checkout")
+          echo "checkout answered: $code"
+          sleep 8
+          if [[ "$code" != 303\ https://checkout.stripe.com/* ]]; then
+            head -c 2000 "$RUNNER_TEMP/checkout.html"; echo; cat "$RUNNER_TEMP/tail.log"; exit 1
+          fi
       - name: Check the live site
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
