@@ -80,6 +80,7 @@ jobs:
           CLOZE_WORKERS: "6"
           CLOZE_DELAY: "0.2"
           CLOZE_AUDIO_MINUTES: "90"   # per source
+          CLOZE_AUDIO_TOTAL_MINUTES: "240"   # shared by all sources, under the 300-minute job limit
         run: python -u scripts/fetch_data.py
 
       - name: Save downloaded data (even if a later step fails)

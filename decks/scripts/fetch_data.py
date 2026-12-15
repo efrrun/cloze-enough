@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
 UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.0 (personal flashcard project; contact via Anki deck page)"}
 # Tatoeba code -> English Wiktionary (kaikki.org) language name; None = no Wiktionary download needed
-KAIKKI_NAMES = {"yue": None, "tgl": "Tagalog", "vie": "Vietnamese"}
+KAIKKI_NAMES = {"yue": None, "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -147,6 +147,17 @@ def tatoeba_audio():
     for L, rs in rows.items():
         d = f"{OUT}/audio_tatoeba/{L}"
         os.makedirs(d, exist_ok=True)
+        if len(rs) > AUDIO_CAP:
+            # big languages have more licensed clips than the cap: keep the ones the deck is most likely to use
+            # (the builder prefers example sentences of about 7 words, at most 12)
+            nw = {}
+            with open(f"{OUT}/tatoeba/{L}_sentences.tsv", encoding="utf-8") as f:
+                next(f)
+                for line in f:
+                    p = line.split("\t", 2)
+                    if len(p) >= 2:
+                        nw[p[0]] = len(p[1].split())
+            rs.sort(key=lambda r: (not 3 <= nw.get(r[0], 99) <= 12, abs(nw.get(r[0], 99) - 7)))
         rs = rs[:AUDIO_CAP]
         with open(f"{d}/_meta.tsv", "w", encoding="utf-8") as o:
             o.write("sentence_id\taudio_id\tusername\tlicence\tattribution_url\n")
@@ -194,6 +205,7 @@ def kaikki():
                 o.write(json.dumps(slim(e), ensure_ascii=False) + "\n"); n += 1
         log(f"  Wiktionary {name}: {n} entries")
         mark("kaikki_" + L)
+        os.remove(raw)   # the full dump is several GB for big languages; only the slim copy is cached
 
 
 def commons_audio():
@@ -264,6 +276,9 @@ def dictionaries():
 
 # ---------------------------------------------------------------- helpers
 AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
+# Overall audio limit, shared between sources, so the GitHub job (300-minute limit) is not killed when several
+# languages each have Commons recordings. Downloads resume on the next run.
+AUDIO_TOTAL_MINUTES = float(os.environ.get("CLOZE_AUDIO_TOTAL_MINUTES", "0")) or None
 AUDIO_DEADLINE = [0.0]
 _fail_streak = {"n": 0}
 
@@ -307,6 +322,11 @@ def main():
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
              ("Chinese dictionaries", dictionaries)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
+    global AUDIO_MINUTES
+    if AUDIO_TOTAL_MINUTES and "audio" in only:
+        n_sources = 1 + sum(1 for name in LANGS.values() if name)   # Tatoeba + one Commons pass per language
+        AUDIO_MINUTES = min(AUDIO_MINUTES, AUDIO_TOTAL_MINUTES / n_sources)
+        log(f"Audio time limit: {AUDIO_MINUTES:.0f} minutes per source ({n_sources} sources)")
     for name, fn in steps:
         kind = "audio" if fn in (tatoeba_audio, commons_audio) else "text"
         if kind not in only:

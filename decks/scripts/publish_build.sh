@@ -12,10 +12,17 @@ cd "$tmp"
 git init -q -b builds
 git config user.name "cloze-enough-bot"
 git config user.email "actions@users.noreply.github.com"
-# keep the other build folder (out / out_noaudio) from the previous publish
+# keep the other build folder (out / out_noaudio) from the previous publish, and inside each folder keep
+# the languages this run did not build (so a "spa fra deu" run does not wipe the "yue tgl vie" decks)
 if git fetch -q --depth 1 "$remote" builds 2>/dev/null; then
   for d in out out_noaudio; do
-    [ -e "$d" ] || git checkout -q FETCH_HEAD -- "$d" 2>/dev/null || true
+    if [ ! -e "$d" ]; then
+      git checkout -q FETCH_HEAD -- "$d" 2>/dev/null || true
+    else
+      for sub in $(git ls-tree --name-only FETCH_HEAD "$d/" 2>/dev/null); do
+        [ -e "$sub" ] || git checkout -q FETCH_HEAD -- "$sub" 2>/dev/null || true
+      done
+    fi
   done
 fi
 git add -A

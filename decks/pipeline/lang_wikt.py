@@ -1,4 +1,4 @@
-"""Tagalog and Vietnamese: core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
+"""Alphabet-script languages (Tagalog, Vietnamese, Spanish, French, German): core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
@@ -9,7 +9,20 @@ CFGS = {
             "file": brand.file_name("Tagalog", "Core 2000"), "template": "Alphabet", "bcp47": "tl", "size": 2000, "multi": False},
     "vie": {"code": "vie", "name": "Vietnamese", "title": brand.deck_title("Vietnamese", "Core 2000"),
             "file": brand.file_name("Vietnamese", "Core 2000"), "template": "Alphabet", "bcp47": "vi", "size": 2000, "multi": True},
+    # Next High-priority batch. Product names are placeholders until Ethan picks each language's angle.
+    "spa": {"code": "spa", "name": "Spanish", "title": brand.deck_title("Spanish", "Core 2000"),
+            "file": brand.file_name("Spanish", "Core 2000"), "template": "Alphabet", "bcp47": "es", "size": 2000, "multi": False},
+    "fra": {"code": "fra", "name": "French", "title": brand.deck_title("French", "Core 2000"),
+            "file": brand.file_name("French", "Core 2000"), "template": "Alphabet", "bcp47": "fr", "size": 2000, "multi": False,
+            "elision": True},
+    "deu": {"code": "deu", "name": "German", "title": brand.deck_title("German", "Core 2000"),
+            "file": brand.file_name("German", "Core 2000"), "template": "Alphabet", "bcp47": "de", "size": 2000, "multi": False,
+            "keep_case": True},
 }
+# French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
+ELISION = {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
+           "t'": "te", "jusqu'": "jusque", "lorsqu'": "lorsque", "puisqu'": "puisque", "quoiqu'": "quoique"}
+ELISION_RE = re.compile(r"^(" + "|".join(sorted((re.escape(k) for k in ELISION), key=len, reverse=True)) + r")(.+)$")
 SKIP_POS = {"name", "character", "symbol", "prefix", "suffix", "infix", "circumfix", "affix", "punct",
             "proverb", "phrase", "romanization", "abbrev", "letter", "num_symbol", "contraction"}
 SKIP_TAGS = {"obsolete", "archaic", "rare", "dated", "misspelling", "nonstandard", "Internet", "slang", "vulgar"}
@@ -58,9 +71,19 @@ def load_wikt(code):
     return lemmas, form2lemma
 
 
-def tokens(text, multi, vocab, maxn=4):
+def split_elision(toks):
+    out = []
+    for t in toks:
+        m = ELISION_RE.match(t)
+        out.extend([m.group(1), m.group(2)] if m else [t])
+    return out
+
+
+def tokens(text, multi, vocab, maxn=4, elision=False):
     """Single words, or for Vietnamese greedy longest match of up to maxn syllables against the dictionary."""
     toks = [norm(t) for t in WORD_RE.findall(text)]
+    if elision:
+        toks = split_elision(toks)
     if not multi:
         return toks
     out, i = [], 0
@@ -88,12 +111,16 @@ def short_meaning(glosses):
 def build(code):
     cfg = CFGS[code]
     multi = cfg["multi"]
+    el = cfg.get("elision", False)
     lemmas, form2lemma = load_wikt(code)
+    if el:
+        for k, v in ELISION.items():
+            form2lemma.setdefault(k, v)
     pairs, all_sents = load_tatoeba(code)
     vocab = set(lemmas) | set(form2lemma)
     raw = collections.Counter()
     for text, _ in all_sents.values():
-        raw.update(tokens(text, multi, vocab))
+        raw.update(tokens(text, multi, vocab, elision=el))
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
         for t in list(raw):
@@ -110,7 +137,7 @@ def build(code):
     pair_toks = []
     pairs_by_lemma = collections.defaultdict(list)
     for p in pairs:
-        toks = tokens(p["text"], multi, vocab)
+        toks = tokens(p["text"], multi, vocab, elision=el)
         lem_toks = [t if t in lemmas else form2lemma.get(t, t) for t in toks]
         pair_toks.append((p, toks, lem_toks))
         for lt in set(lem_toks):
@@ -130,7 +157,9 @@ def build(code):
         ipa = next((s["ipa"] for s in main.get("sounds", []) if s.get("ipa")), "") or \
               next((s["ipa"] for e in ents for s in e.get("sounds", []) if s.get("ipa")), "")
         rank_of[w] = len(entries) + 1
-        entries.append({"word": w, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
+        # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
+        shown = main.get("word", w) if cfg.get("keep_case") and norm(main.get("word", "")) == w else w
+        entries.append({"word": shown, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
         if len(entries) >= cfg["size"]:
             break
@@ -144,10 +173,12 @@ def build(code):
                 by_word[lt].append((p, lem_toks, t))
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12)
+        best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12)
         if best:
             p, surface = best
-            m = re.search(r"(?<![^\W\d_])" + re.escape(surface).replace(r"\ ", r"\s+") + r"(?![^\W\d_])",
+            pat = re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
+            end = "" if surface.endswith("'") else r"(?![^\W\d_])"   # elided clitic: l' is followed by a letter
+            m = re.search(r"(?<![^\W\d_])" + pat + end,
                           unicodedata.normalize("NFC", p["text"]), re.I | re.U)
             if m:
                 used.add(p["id"])
@@ -160,7 +191,7 @@ def build(code):
                 if p["id"] in s_audio:
                     e["sent_audio"] = s_audio[p["id"]]
         e.setdefault("credit", "")
-        wa = w_audio.get(e["word"]) or w_audio.get(e["word"].capitalize())
+        wa = w_audio.get(e["word"]) or w_audio.get(e["key"]) or w_audio.get(e["word"].capitalize())
         if wa:
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
