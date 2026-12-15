@@ -1,16 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ site_name }}: {{ product.name }}{% endblock %}
 {% block description %}{{ product.tagline }}{% endblock %}
-{% block content %}
-<article class="product">
+{% block band %}
+<section class="product-hero wrap">
   <div class="product-info">
-    <p class="card-lang">{{ product.language }}</p>
-    <h1>{{ product.product }}</h1>
+    <h1>{{ product.language }}: {{ product.product }}</h1>
     <p class="lead">{{ product.tagline }}</p>
-    <ul class="tags">{% for f in product.features %}<li>{{ f }}</li>{% endfor %}</ul>
-    <p>{{ product.description }}</p>
-    {% if product.script_note %}<p>{{ product.script_note }}</p>{% endif %}
-
     {% if product.available %}
     <form action="/checkout" method="post" class="buy">
       <input type="hidden" name="slug" value="{{ product.slug }}">
@@ -22,27 +17,42 @@
       All sales are final; faulty decks are fixed or refunded (<a href="/refunds">refund policy</a>).</p>
     {% else %}
     <div class="buy">
-      <span class="badge badge-lg">Coming soon</span>
+      <p class="soon-lg">Coming soon</p>
       <p>This deck is being reviewed by a native speaker.
          <a href="mailto:{{ support_email }}?subject={{ ('Tell me when ' ~ product.name ~ ' is ready') | urlencode }}">Email us</a> to hear when it's ready.</p>
     </div>
     {% endif %}
 
-    <h2 class="small-heading">What's on each card</h2>
-    <ul class="plain">
-      <li>The word{% if product.script_note %} and its reading{% endif %}, part of speech and English meaning</li>
-      <li>An example sentence with the word blanked out, and its English translation</li>
-      <li>Audio where openly licensed recordings exist</li>
-    </ul>
   </div>
-  <div class="gallery">
+  <div class="hero-card">
     {% set p = product %}
     {% include "_sample_card.html" %}
-    {% if product.preview_cards | length > 1 %}
-    <section class="preview-list" aria-labelledby="preview-heading">
-      <h2 id="preview-heading" class="small-heading">More cards from this deck</h2>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<article class="product">
+  <section class="product-about">
+    <h2 class="section-title">What's on each card</h2>
+    <div class="about-body">
+      <ul class="plain">
+        <li>The word{% if product.script_note %} and its reading{% endif %}, part of speech and English meaning</li>
+        <li>An example sentence with the word blanked out, and its English translation</li>
+        <li>Audio where openly licensed recordings exist</li>
+      </ul>
+      <p>{{ product.description }}</p>
+      {% if product.script_note %}<p>{{ product.script_note }}</p>{% endif %}
+      <ul class="tags">{% for f in product.features %}<li>{{ f }}</li>{% endfor %}</ul>
+    </div>
+  </section>
+  {% if product.preview_cards | length > 1 %}
+  <section class="preview-list" aria-labelledby="preview-heading">
+    <div class="preview-head">
+      <h2 id="preview-heading" class="section-title">More cards from this deck</h2>
       <p class="fine">Picked from across the deck, from common words to rarer ones. Tap a card to see the answer.</p>
-      {% for c in product.preview_cards[1:] %}
+    </div>
+    <div class="mini-grid">
+    {% for c in product.preview_cards[1:] %}
       <div class="mini-card" data-reveal role="button" tabindex="0" aria-pressed="false"
            aria-label="Card {{ c.rank }}. Activate to reveal the missing word.">
         <span class="rank">#{{ c.rank }}</span>
@@ -51,13 +61,17 @@
         <div class="answer"><span lang="{{ c.lang }}">{{ c.word }}</span>{% if c.reading %} <span class="reading">{{ c.reading }}</span>{% endif %} <span class="meaning">{{ c.meaning }}</span></div>
         <div class="card-credit">{{ c.credit | tatoeba_links }}</div>
       </div>
-      {% endfor %}
-      <p class="fine">Example sentences from <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR. The full credits are inside the deck.</p>
-    </section>
-    {% endif %}
+    {% endfor %}
+    </div>
+    <p class="fine">Example sentences from <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR. The full credits are inside the deck.</p>
+  </section>
+  {% endif %}
+  {% if product.screenshots %}
+  <section class="shots">
     {% for s in product.screenshots %}
     <img src="/static/{{ s }}" alt="{{ product.name }} screenshot {{ loop.index }}">
     {% endfor %}
-  </div>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}

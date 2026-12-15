@@ -1,47 +1,60 @@
 {% extends "base.html" %}
-{% block content %}
-<section class="hero">
+{% block band %}
+<section class="hero wrap">
   <div class="hero-text">
-    <h1>Learn each word the way you'll meet it: <span class="accent">in a sentence.</span></h1>
-    <p class="lead">Anki decks of the most common words in a language. Every card blanks the word out of a real sentence, so you learn how it's used as well as what it means.</p>
-    <a class="btn btn-lg" href="#decks">Browse decks</a>
+    <h1>Learn each word in a sentence.</h1>
+    <p class="lead">Anki decks of the most common words, each in a real sentence.</p>
+    <a class="btn-ghost" href="#decks">Browse decks</a>
   </div>
-  {% set p = products[0] %}
-  {% include "_sample_card.html" %}
+  <div class="hero-card">
+    {% set p = products[0] %}
+    {% include "_sample_card.html" %}
+  </div>
 </section>
-
-<section class="points">
-  <div>
+{% endblock %}
+{% block content %}
+<section class="points" aria-label="How the decks are made">
+  <div class="points-row">
+  <div class="point">
     <h2>Most common words first</h2>
     <p>Each deck is ordered by how often words actually come up, so the first few hundred cards cover most of what you'll hear and read.</p>
   </div>
-  <div>
+  <div class="point">
     <h2>Real sentences, real audio</h2>
     <p>Example sentences and recordings come from people who speak the language, not from machine translation.</p>
   </div>
-  <div>
+  <div class="point">
     <h2>Open and credited</h2>
     <p>Built only from openly licensed data. Every source is credited inside the deck, and a native speaker checks each deck before it goes on sale.</p>
   </div>
+  </div>
 </section>
 
-<section id="decks">
+<section id="decks" class="decks">
   <h2 class="section-title">Decks</h2>
-  <div class="grid">
-    {% for p in products %}
-    <article class="card">
-      <div class="card-body">
-        <p class="card-lang">{{ p.language }}</p>
-        <h3><a href="/decks/{{ p.slug }}">{{ p.product }}</a></h3>
-        <p>{{ p.tagline }}</p>
-        <div class="meta">
-          {% if p.available %}<span class="price">{{ p.price_display }}</span>{% else %}<span class="badge">Coming soon</span>{% endif %}
-          {% if p.card_count %}<span>{{ "{:,}".format(p.card_count) }} words</span>{% endif %}
-        </div>
-        <a class="btn {% if not p.available %}btn-quiet{% endif %}" href="/decks/{{ p.slug }}">{% if p.available %}View deck{% else %}Preview{% endif %}</a>
-      </div>
-    </article>
-    {% endfor %}
+  <div class="racks">
+  {% for p in products %}
+  {% set words = p.preview_cards[1:6] | map(attribute="word") | list if p.preview_cards else [] %}
+  {% set lang = p.preview_cards[0].lang if p.preview_cards else "" %}
+  <article class="rack">
+    <div class="rack-name">
+      <h3><a href="/decks/{{ p.slug }}">{{ p.language }}: {{ p.product }}</a></h3>
+      <p>{{ p.tagline }}</p>
+    </div>
+    {% if words %}
+    {% if lang[:2] in ("zh", "yu") %}
+    <p class="rack-tiles" lang="{{ lang }}" aria-label="Sample words">{% for w in words %}<span class="tile{% if w | length > 1 %} wide{% endif %}">{{ w }}</span>{% endfor %}</p>
+    {% else %}
+    <p class="rack-words" lang="{{ lang }}" aria-label="Sample words">{% for w in words %}<span>{{ w }}</span>{% endfor %}</p>
+    {% endif %}
+    {% else %}<span></span>{% endif %}
+    <div class="rack-buy">
+      <p class="rack-meta">{% if p.available %}<span class="price">{{ p.price_display }}</span>{% else %}<span class="soon">Coming soon</span>{% endif %}
+        {% if p.card_count %}<span>{{ "{:,}".format(p.card_count) }} words</span>{% endif %}</p>
+      <a class="btn{% if not p.available %} btn-quiet{% endif %}" href="/decks/{{ p.slug }}">{% if p.available %}View deck{% else %}Preview{% endif %}</a>
+    </div>
+  </article>
+  {% endfor %}
   </div>
 </section>
 {% endblock %}

@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Get a new download link | {{ site_name }}{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Get a new download link</h1>
+</div>
+{% endblock %}
 {% block content %}
 <section class="notice">
-  <h1>Get a new download link</h1>
 {% if not can_email %}
   <p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with the email address you
      used at checkout, and we'll send you a new link.</p>

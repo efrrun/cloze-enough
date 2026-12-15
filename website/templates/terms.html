@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ site_name }}: Terms of sale{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Terms of sale</h1>
+  <p class="updated">Last updated {{ policies_updated }}</p>
+</div>
+{% endblock %}
 {% block content %}
 <article class="prose">
-  <h1>Terms of sale</h1>
-  <p class="fine">Last updated {{ policies_updated }}</p>
-
   <h2>Who you're buying from</h2>
   <p>{{ site_name }} is a small independent business based in {{ business_location }}. It makes vocabulary
      decks for <a href="https://apps.ankiweb.net">Anki</a>. You can reach us at

@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ site_name }}: About{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>About {{ site_name }}</h1>
+</div>
+{% endblock %}
 {% block content %}
 <article class="prose">
-  <h1>About {{ site_name }}</h1>
-
   <h2>What's a cloze card?</h2>
   <p>A cloze card shows a sentence with one word missing, and you recall the word. It trains you to recognise and use the word in context, which sticks better than a word-and-translation pair on its own. Each {{ site_name }} deck also includes a plain recognition card for each word, and a writing card for languages written in characters.</p>
 

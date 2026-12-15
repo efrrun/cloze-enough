@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ site_name }}: Privacy policy{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Privacy policy</h1>
+  <p class="updated">Last updated {{ policies_updated }}</p>
+</div>
+{% endblock %}
 {% block content %}
 <article class="prose">
-  <h1>Privacy policy</h1>
-  <p class="fine">Last updated {{ policies_updated }}</p>
-
   <p>{{ site_name }} collects as little as possible. There are no accounts, no advertising and no tracking or analytics cookies.</p>
 
   <h2>What we keep when you buy a deck</h2>
