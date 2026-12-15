@@ -1,7 +1,11 @@
 {% extends "base.html" %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>This download link isn't available</h1>
+</div>
+{% endblock %}
 {% block content %}
 <section class="notice">
-  <h1>This download link isn't available</h1>
   {% if reason == "expired" %}<p>The link has expired.</p>
   {% elif reason == "limit" %}<p>The link has reached its download limit.</p>
   {% else %}<p>We couldn't find that link.</p>{% endif %}

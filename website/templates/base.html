@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site_name }}: Anki decks that teach words in sentences{% endblock %}</title>
   <meta name="description" content="{% block description %}Frequency-ordered Anki vocabulary decks where every word comes in a real sentence. Built from open data, reviewed by native speakers.{% endblock %}">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0b3a2c">
   {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel", "/admin")) or (product is defined and product.hidden) %}<meta name="robots" content="noindex">{% endif %}
   <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
   <meta property="og:site_name" content="{{ site_name }}">
@@ -21,12 +22,13 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
+  <div class="felt">
+    <header class="site-header wrap">
       <a class="logo" href="/" aria-label="{{ site_name }} home">Cloze <span class="logo-gap">Enough</span></a>
-      <nav><a href="/#decks">Decks</a><a href="/about">About</a><a href="/resend">Lost your link?</a><a href="mailto:{{ support_email }}">Contact</a></nav>
-    </div>
-  </header>
+      <nav aria-label="Main"><a href="/#decks">Decks</a><a href="/about">About</a><a href="/resend">Lost your link?</a><a href="mailto:{{ support_email }}">Contact</a></nav>
+    </header>
+    {% block band %}{% endblock %}
+  </div>
   <main class="wrap">
     {% block content %}{% endblock %}
   </main>

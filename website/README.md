@@ -1,8 +1,9 @@
 # Cloze Enough website
 
 The storefront for Cloze Enough decks, built with FastAPI. Run every command below from this
-`website/` folder. The site's colours and fonts mirror `decks/pipeline/brand.py`, so it looks
-like the cards.
+`website/` folder. The site uses its own ivory mahjong look (jade felt band, ivory tiles for
+Chinese script, red for prices and Buy). Tokens sit at the top of `static/style.css`, and the
+fonts are self-hosted in `static/fonts/`.
 
 - **Payments:** Stripe Checkout with **Managed Payments** enabled. Stripe is the
   merchant of record, so it calculates, collects and remits sales tax / VAT / GST.

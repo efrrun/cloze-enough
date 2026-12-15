@@ -1,7 +1,7 @@
 # Website notes for Claude
 
 - Everything for the storefront stays in this folder. Run commands from here.
-- Colours and fonts mirror `decks/pipeline/brand.py`; if those change, update `static/style.css` to match. Never edit `decks/` from website work.
+- The look is the ivory mahjong design Ethan picked (Dec 2026): tokens at the top of `static/style.css` under the Hallmark stamp, fonts self-hosted in `static/fonts/`. Mahjong tiles are for Chinese script only. Never edit `decks/` from website work.
 - Payments: Stripe Checkout with `managed_payments` enabled (Stripe is merchant of record). Never collect card details on our own pages, and never log or expose secret keys.
 - Fulfilment must stay idempotent (keyed on the Checkout Session ID) and decided by the price Stripe charged, not by metadata.
 - Run `pytest -q` before every commit; the `website-tests` workflow runs it too.

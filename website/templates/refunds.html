@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ site_name }}: Refund policy{% endblock %}
 {% block description %}Sales of {{ site_name }} decks are final, but a faulty deck is always fixed or refunded.{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Refund policy</h1>
+  <p class="updated">Last updated {{ policies_updated }}</p>
+</div>
+{% endblock %}
 {% block content %}
 <article class="prose">
-  <h1>Refund policy</h1>
-  <p class="fine">Last updated {{ policies_updated }}</p>
-
   <h2>All sales are final</h2>
   <p>Our decks are digital downloads delivered straight after you pay, so we don't offer refunds if you
      change your mind. Before you buy, each deck's page shows real sample cards so you can see exactly

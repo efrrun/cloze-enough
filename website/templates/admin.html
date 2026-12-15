@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Orders | {{ site_name }}{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Orders</h1>
+</div>
+{% endblock %}
 {% block content %}
 <section class="admin">
-  <h1>Orders</h1>
   <p class="fine">Newest first, up to 500. Amounts are what the buyer paid, including tax, before Stripe's fees.
      Payouts and refunds are in the <a href="https://dashboard.stripe.com/payments">Stripe Dashboard</a>.</p>
 
