@@ -18,7 +18,8 @@ import bz2, csv, re, gzip, io, json, os, shutil, sys, tarfile, time, urllib.pars
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
-UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.0 (personal flashcard project; contact via Anki deck page)"}
+# Wikimedia's User-Agent policy asks bots for contact details; the store's address serves as that contact page.
+UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenough.workers.dev; Anki decks from openly licensed data) python-urllib"}
 # Tatoeba code -> English Wiktionary (kaikki.org) language name; None = no Wiktionary download needed
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
@@ -275,7 +276,7 @@ def commons_audio():
         # upload.wikimedia.org rate-limits bulk downloads hard: fewer parallel downloads, longer pauses
         # Wikimedia answers most requests from GitHub's servers with HTTP 429 (about 40 files an hour), so give it
         # a short slot per run until the requests carry contact details (see the Wikimedia User-Agent policy)
-        c = fetch_many(jobs, minutes=float(os.environ.get("CLOZE_COMMONS_MINUTES", "20")),
+        c = fetch_many(jobs, minutes=float(os.environ.get("CLOZE_COMMONS_MINUTES", "60")),
                        workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
                        delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
