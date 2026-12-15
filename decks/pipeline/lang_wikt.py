@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
+from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -267,6 +267,7 @@ def build(code):
                     return False   # a longer or overlapping dictionary word: mở [cửa sổ], cửa [sổ]
         return True
 
+    apply_overrides(code, entries)   # hand-written meanings first, so example sentences match them
     used = set()
     for e in entries:
         best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=s_audio)

@@ -4,7 +4,7 @@ import collections, os, re
 import jieba
 from opencc import OpenCC
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, inside_longer_han_word, english_profile, best_meaning, EnglishStats
 from lang_yue import read_zip_lines, LINE, clean_glosses, HAN
 
 CFG = {"code": "cmn", "name": "Mandarin", "title": brand.deck_title("Mandarin", "Core 2000"),
@@ -99,6 +99,7 @@ def build():
         i = p["text"].find(w)
         return i >= 0 and sentence_ok("cmn", p) and not inside_longer_han_word(p["text"], i, i + len(w), cedict)
 
+    apply_overrides("cmn", entries)   # hand-written meanings first, so example sentences match them
     used = set()
     for e in entries:
         best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=audio)

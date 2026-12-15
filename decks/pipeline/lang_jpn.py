@@ -3,7 +3,7 @@ readings and meanings from JMdict, example sentences from Tatoeba."""
 import collections, glob, json, os, zipfile
 from sudachipy import Dictionary, SplitMode
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
 
 CFG = {"code": "jpn", "name": "Japanese", "title": brand.deck_title("Japanese", "Core 2000"),
        "file": brand.file_name("Japanese", "Core 2000"), "template": "Japanese", "bcp47": "ja", "size": 2000}
@@ -108,6 +108,7 @@ def build():
         for lem, _, a, b in toks:
             if lem in rank_of:
                 by_word[lem].append((p, lems, (a, b)))
+    apply_overrides("jpn", entries)   # hand-written meanings first, so example sentences match them
     used = set()
     for e in entries:
         best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=14,

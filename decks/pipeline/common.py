@@ -369,7 +369,8 @@ def apply_overrides(code, entries):
                 e["pos"] = pos
             if reading:                      # optional 4th column: corrected reading
                 e["reading"] = reading
-            e.setdefault("tags", []).append("meaning_edited")
+            if "meaning_edited" not in e.setdefault("tags", []):
+                e["tags"].append("meaning_edited")
             n += 1
     return n
 

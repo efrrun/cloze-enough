@@ -3,7 +3,7 @@ English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from 
 import collections, os
 from kiwipiepy import Kiwi
 import brand
-from common import esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
+from common import apply_overrides, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
 from lang_wikt import load_wikt, norm, POS_NAMES
 
 CFG = {"code": "kor", "name": "Korean", "title": brand.deck_title("Korean", "Core 2000"),
@@ -86,6 +86,7 @@ def build():
         for lem, _, a, b in toks:
             if lem in rank_of and lem:
                 by_word[lem].append((p, lems, (a, b)))
+    apply_overrides("kor", entries)   # hand-written meanings first, so example sentences match them
     used = set()
     for e in entries:
         best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12,
