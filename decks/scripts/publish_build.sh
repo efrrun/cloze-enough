@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
-# Publish a build folder (decks, reports, review samples) to the separate "builds" branch so Claude
-# can fetch it with git for review. The branch is force-pushed as a single commit each time, so old
-# builds do not pile up. main never contains built decks.
+# Publish a build folder (decks, reports, review samples) to a "builds" branch so Claude can fetch
+# it with git for review. The branch is force-pushed as a single commit each time, so old builds do
+# not pile up. main never contains built decks.
+#
+# The main repo is public, and built decks are paid content, so builds never go to this repo's own
+# branch while it is public. They go to the private repo named by the BUILDS_REPO variable (e.g.
+# efrrun/cloze-enough-builds), pushed with the BUILDS_TOKEN secret. Without both, nothing is published.
 set -euo pipefail
 src="$1"; msg="$2"
 [ -d "$src" ] || { echo "no $src folder, skipping"; exit 0; }
-remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+if [ "${REPO_PRIVATE:-false}" = "true" ] && [ -z "${BUILDS_REPO:-}" ]; then
+  remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+elif [ -n "${BUILDS_REPO:-}" ] && [ -n "${BUILDS_TOKEN:-}" ]; then
+  [ "$BUILDS_REPO" != "$GITHUB_REPOSITORY" ] || { echo "::error::BUILDS_REPO must be a separate private repo"; exit 1; }
+  remote="https://x-access-token:${BUILDS_TOKEN}@github.com/${BUILDS_REPO}.git"
+else
+  echo "::warning::Not publishing $src: this repo is public. Set the BUILDS_REPO variable and BUILDS_TOKEN secret to publish builds to a private repo."
+  exit 0
+fi
 publish() {
   tmp=$(mktemp -d)
   cp -r "$src" "$tmp/"
