@@ -3,7 +3,7 @@ readings and meanings from JMdict, example sentences from Tatoeba."""
 import collections, glob, json, os, zipfile
 from sudachipy import Dictionary, SplitMode
 import brand
-from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, english_profile, best_meaning, EnglishStats
+from common import DATA, esc, load_tatoeba, load_tatoeba_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats
 
 CFG = {"code": "jpn", "name": "Japanese", "title": brand.deck_title("Japanese", "Core 2000"),
        "file": brand.file_name("Japanese", "Core 2000"), "template": "Japanese", "bcp47": "ja", "size": 2000}
@@ -110,7 +110,8 @@ def build():
                 by_word[lem].append((p, lems, (a, b)))
     used = set()
     for e in entries:
-        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=14)
+        best = pick_sentence(by_word.get(e["word"], []), used, rank_of, max_len=14,
+                             ok=lambda p, h: sentence_ok("jpn", p), meaning=e["meaning"])
         if best:
             p, (a, b) = best
             t = p["text"]

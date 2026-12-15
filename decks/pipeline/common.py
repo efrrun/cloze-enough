@@ -71,17 +71,80 @@ def load_commons_audio(lang):
     return out
 
 
-def pick_sentence(cands, used, known_rank, max_len=14):
-    """cands: list of (pair, tokens, hit) ; prefer short sentences made of common words, not used before."""
-    best, best_key = None, None
-    for pair, toks, hit in cands:
+def meaning_words(meaning):
+    out = set()
+    for w in words_of(re.sub(r"\([^)]*\)", "", meaning)):
+        if len(w) > 2:
+            out |= {w, w + "s", w + "es", w + "ed", w + "d", w + "ing", w[:-1] + "ing" if w.endswith("e") else w,
+                    w[:-1] + "ies" if w.endswith("y") else w, w[:-1] + "ied" if w.endswith("y") else w}
+    return out
+
+
+def pick_sentence(cands, used, known_rank, max_len=14, ok=None, meaning=""):
+    """cands: list of (pair, tokens, hit) ; prefer sentences whose English translation uses a word of the
+    card's meaning (so the example shows that sense), then short sentences made of common words, not used before.
+    ok(pair, hit) can reject a candidate (rude sentence, word inside a longer compound, ...)."""
+    mw = meaning_words(meaning)
+    scored = []
+    for n, (pair, toks, hit) in enumerate(cands):
         if pair["id"] in used or len(toks) > max_len or len(toks) < 2:
             continue
         unknown = sum(1 for t in toks if known_rank.get(t, 10**6) > 3000)
-        key = (unknown, abs(len(toks) - 7), len(pair["text"]))
-        if best_key is None or key < best_key:
-            best, best_key = (pair, hit), key
-    return best
+        miss = bool(mw) and not (mw & set(re.findall(r"[a-z]+", pair["en"].lower())))
+        scored.append(((miss, unknown, abs(len(toks) - 7), len(pair["text"]), n), pair, hit))
+    scored.sort(key=lambda x: x[0])
+    for _, pair, hit in scored:
+        if ok is None or ok(pair, hit):
+            return pair, hit
+    return None
+
+
+# ------------------------------------------------------------------ sentence filters
+# Example sentences must suit a paid, general-audience deck: no profanity or slurs in either language.
+RUDE_EN = re.compile(r"\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(head)?s?|cock(s|sucker)?|pussy|bastards?|"
+                     r"motherfuck\w*|asshole\w*|arsehole\w*|wank\w*|twats?|whores?|sluts?|fag\w*|nigg\w*|"
+                     r"retard(ed)?|goddamn\w*|damn(ed|it)?|piss(ed)?|bollocks|crap)\b", re.I)
+RUDE = {
+    "yue": re.compile(r"屌|撚|閪|𨳒|𨶙|𨳊|仆街|冚家|戇鳩|on9", re.I),
+    "cmn": re.compile(r"操你|他妈的|妈的|傻逼|傻屄|屄|婊子|王八蛋|狗日|鸡巴"),
+    "vie": re.compile(r"\b(địt|đụ|đéo|đ\.m|đm|vãi lồn|lồn|cặc|buồi|đĩ|chó chết)\b", re.I),
+    "tgl": re.compile(r"\b(putang ?ina|tang ?ina|puta|gago|gaga|tarantado|ulol|bwisit|kupal|pakshet)\b", re.I),
+    "spa": re.compile(r"\b(puta\w*|joder|jodid\w*|mierda|coño|cabr[oó]n\w*|pendej\w*|chinga\w*|gilipoll\w*|maric[oó]n\w*|carajo|culero)\b", re.I),
+    "fra": re.compile(r"\b(putain|merde\w*|connard\w*|connasse|salope|encul\w*|nique|niquer|bordel|pute|chiant\w*|couille\w*|bite)\b", re.I),
+    "deu": re.compile(r"\b(schei(ß|ss)\w*|fick\w*|arsch\w*|hure\w*|fotze|wichser|schlampe|verdammt\w*|mist)\b", re.I),
+    "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
+    "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
+}
+_BAD_IDS = {}
+
+
+def blocked_ids(code):
+    """overrides/bad_sentences.tsv: language code, Tatoeba sentence id, reason. Sentences found wrong in review."""
+    if not _BAD_IDS:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", "bad_sentences.tsv")
+        _BAD_IDS["_"] = set()
+        if os.path.exists(path):
+            for line in open(path, encoding="utf-8"):
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 2 and not line.startswith("#"):
+                    _BAD_IDS.setdefault(p[0], set()).add(p[1])
+    return _BAD_IDS.get(code, set())
+
+
+def sentence_ok(code, pair):
+    if pair["id"] in blocked_ids(code) or RUDE_EN.search(pair["en"]):
+        return False
+    r = RUDE.get(code)
+    return not (r and r.search(pair["text"]))
+
+
+def inside_longer_han_word(text, a, b, vocab, maxlen=4):
+    """True if text[a:b] sits inside a longer dictionary word, e.g. 忙 in 幫忙 or 面對 in 面對面."""
+    for k in range(max(0, b - maxlen), a + 1):
+        for l in range(b, min(len(text), k + maxlen) + 1):
+            if (k, l) != (a, b) and text[k:l] in vocab:
+                return True
+    return False
 
 
 # ------------------------------------------------------------------ note type
@@ -302,7 +365,8 @@ def apply_overrides(code, entries):
 FILLER = {"to", "the", "a", "an", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
 SKIP_SENSE = re.compile(r"(name of the .*letter|the letter |^letter |only used in|romanization of|misspelling|"
                         r"abbreviation of|initialism of|surname|given name|alternative (form|spelling) of|"
-                        r"a derogatory way|phonetic )", re.I)
+                        r"a derogatory way|phonetic |\b(?:ligatured|inflected|plural|conjugated|imperative|participle|"
+                        r"infinitive|gerund|contemplative|progressive|completed|aspect|mood|tense) (?:form |mood |aspect )?of )", re.I)
 
 
 def words_of(text):
@@ -373,5 +437,18 @@ def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
         seen |= ws
         if len(out) >= max_senses:
             break
-    m = "; ".join(out)
-    return (m if len(m) <= max_len else out[0]), idx
+    m = tidy("; ".join(out))
+    return (m if len(m) <= max_len else tidy(out[0])), idx
+
+
+def tidy(m):
+    """Drop brackets left open or empty by gloss clean-up: 'decision (; to decide' -> 'decision; to decide'."""
+    m = re.sub(r"\(\s*\)", "", m)
+    while m.count("(") > m.count(")"):
+        i = m.rfind("(")
+        m = m[:i].rstrip() + m[i + 1:] if i >= 0 else m
+    while m.count(")") > m.count("("):
+        i = m.find(")")
+        m = m[:i] + m[i + 1:]
+    m = re.sub(r"\s+;", ";", re.sub(r"\s{2,}", " ", m))
+    return m.strip(" ;,")
