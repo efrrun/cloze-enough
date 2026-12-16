@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Your decks | {{ site_name }}{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Your decks</h1>
+  <p class="updated">Signed in as {{ user.email or user.name }}</p>
+</div>
+{% endblock %}
+{% block content %}
+<section class="library">
+  {% if decks %}
+  <ul class="library-list" role="list">
+    {% for d in decks %}
+    <li class="library-row">
+      <h2 class="library-name">{{ d.product.language }}: {{ d.product.product }}</h2>
+      <div class="library-actions">
+        {% if d.can_study %}<a class="btn-quiet" href="/study/{{ d.product.slug }}">Study online</a>
+        {% else %}<span class="fine">Online study coming soon</span>{% endif %}
+        <a class="btn-quiet" href="/account/download/{{ d.product.slug }}" download>Download for Anki</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="fine">Downloads are always the newest version of each deck, with no limit. Import the .apkg in Anki with File, then Import.</p>
+  {% else %}
+  <div class="library-empty">
+    <p>No decks on this account yet. If you bought one with a different email address,
+       <a href="/resend">get a new download link</a> or <a href="mailto:{{ support_email }}">write to us</a> and we'll move it over.</p>
+    <a class="btn-quiet" href="/#decks">See the decks</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="account-data">
+  <h2 class="section-title">Your account</h2>
+  <div class="account-grid">
+    <div>
+      <h3>Study history</h3>
+      <p>Every answer you've given, as a spreadsheet.</p>
+      <a class="btn-quiet" href="/account/history.csv">Download history (CSV)</a>
+    </div>
+    <div>
+      <h3>Sign out</h3>
+      <p>Signs you out on this device.</p>
+      <form action="/auth/logout" method="post"><button class="btn-quiet" type="submit">Sign out</button></form>
+    </div>
+    <div>
+      <h3>Delete your account</h3>
+      <p>Removes your account and all study progress for good. Your orders are kept as sales records.</p>
+      <form class="delete-form" action="/account/delete" method="post">
+        <label for="confirm-delete">Type delete to confirm</label>
+        <input id="confirm-delete" name="confirm" autocomplete="off" required pattern="[Dd][Ee][Ll][Ee][Tt][Ee]">
+        <button class="btn-quiet" type="submit">Delete my account</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

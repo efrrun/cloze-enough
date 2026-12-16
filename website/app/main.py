@@ -104,13 +104,23 @@ templates.env.filters["tatoeba_links"] = tatoeba_links
 
 
 @app.middleware("http")
+async def load_user(request: Request, call_next):
+    """Look up the signed-in user once per request, for the nav and the account pages.
+    Requests without a session cookie (most visitors) cost no database read."""
+    request.state.user = None
+    if request.cookies.get("ce_session") and not request.url.path.startswith(("/static", "/webhooks")):
+        request.state.user = await account_routes.accounts.user_for_token(request.cookies["ce_session"])
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     # Success and download URLs act as bearer tokens; don't leak them via Referer.
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
     if request.url.path.startswith(("/success", "/download", "/account", "/api", "/auth", "/study")):
-        response.headers["Cache-Control"] = "no-store"
+        response.headers.setdefault("Cache-Control", "no-store")
     return response
 
 

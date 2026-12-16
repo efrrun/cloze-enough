@@ -6,10 +6,10 @@ session cookie, so other sites can't submit answers or sign people out.
 """
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi import APIRouter, Body, Depends, Form, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 
-from . import accounts, config, study
+from . import accounts, config, storage, study
 from .catalog import CATALOG
 
 try:
@@ -81,6 +81,27 @@ async def study_queue(slug: str, tz: int = 0, user: dict = Depends(require_user)
     return result
 
 
+async def _study_file(slug: str, name: str, media_type: str, max_age: int) -> Response:
+    data = await storage.files.get(study.content_key(slug, name))
+    if data is None:
+        raise HTTPException(404)
+    # private: browsers may cache it, shared caches may not (it's paid content).
+    return Response(data, media_type=media_type,
+                    headers={"Cache-Control": f"private, max-age={max_age}"})
+
+
+@router.get("/api/study/{slug}/cards")
+async def study_cards(slug: str, product=Depends(owned_deck)):
+    return await _study_file(slug, "cards.json", "application/json", 600)
+
+
+@router.get("/api/study/{slug}/audio/{tier}")
+async def study_audio(slug: str, tier: int, product=Depends(owned_deck)):
+    if not 1 <= tier <= 20:
+        raise HTTPException(404)
+    return await _study_file(slug, f"audio-{tier}.bin", "application/octet-stream", 86400)
+
+
 @router.post("/api/study/{slug}/review", dependencies=[Depends(same_origin)])
 async def study_review(slug: str, card_id: str = Body(..., max_length=64), rating: int = Body(...),
                        duration_ms: int | None = Body(None),
@@ -114,11 +135,91 @@ async def logout(request: Request):
 
 
 @router.get("/auth/dev")
-async def dev_login(email: str, name: str = "Dev User"):
+async def dev_login(email: str, name: str = "Dev User", next: str = "/account"):
     """Local development only: sign in as any email, treated as verified."""
     if ON_WORKERS or not config.DEV_LOGIN:
         raise HTTPException(404)
     user = await accounts.sign_in("dev", email.lower(), email, True, name)
-    response = RedirectResponse("/", status_code=303)
+    response = RedirectResponse(safe_next(next), status_code=303)
     set_session_cookie(response, await accounts.create_session(user["id"]))
     return response
+
+
+# ---------- Pages ----------
+
+def _templates():
+    from .main import templates  # main imports this module, so look it up late
+
+    return templates
+
+
+def _signin_redirect(next_path: str) -> RedirectResponse:
+    from urllib.parse import quote
+
+    return RedirectResponse(f"/signin?next={quote(next_path)}", status_code=303)
+
+
+def safe_next(next_path: str | None) -> str:
+    """Only same-site paths, so /signin?next= can't send people to another site."""
+    if not next_path or not next_path.startswith("/") or next_path.startswith("//") or "\\" in next_path:
+        return "/account"
+    return next_path
+
+
+@router.get("/signin", response_class=HTMLResponse)
+async def signin_page(request: Request, next: str = "/account"):
+    if await current_user(request):
+        return RedirectResponse(safe_next(next), status_code=303)
+    return _templates().TemplateResponse(request, "signin.html", {
+        "next": safe_next(next),
+        "google": bool(config.GOOGLE_CLIENT_ID),
+        "dev": config.DEV_LOGIN and not ON_WORKERS,
+    })
+
+
+@router.get("/account", response_class=HTMLResponse)
+async def account_page(request: Request):
+    user = await current_user(request)
+    if user is None:
+        return _signin_redirect("/account")
+    slugs = await accounts.owned_slugs(user)
+    decks = []
+    for product in CATALOG.values():
+        if product.slug in slugs:
+            decks.append({"product": product, "can_study": await study.deck_cards(product.slug) is not None})
+    return _templates().TemplateResponse(request, "account.html", {"user": user, "decks": decks})
+
+
+@router.get("/account/download/{slug}")
+async def account_download(slug: str, user: dict = Depends(require_user), product=Depends(owned_deck)):
+    data = await storage.files.get(product.file)
+    if data is None:
+        raise HTTPException(404, "This deck's file isn't uploaded yet. Please contact support.")
+    return Response(data, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{product.file}"'})
+
+
+@router.post("/account/delete", dependencies=[Depends(same_origin)])
+async def account_delete(request: Request, confirm: str = Form(""), user: dict = Depends(require_user)):
+    if confirm.strip().lower() != "delete":
+        raise HTTPException(400, 'Type "delete" in the box to confirm.')
+    await accounts.delete_user(user["id"])
+    response = RedirectResponse("/?account=deleted", status_code=303)
+    response.delete_cookie(accounts.COOKIE, path="/")
+    return response
+
+
+@router.get("/study/{slug}", response_class=HTMLResponse)
+async def study_page(request: Request, slug: str):
+    user = await current_user(request)
+    if user is None:
+        return _signin_redirect(f"/study/{slug}")
+    if slug not in CATALOG:
+        raise HTTPException(404)
+    if not await accounts.owns(user, slug):
+        return RedirectResponse(f"/decks/{slug}", status_code=303)
+    return _templates().TemplateResponse(request, "study.html", {
+        "product": CATALOG[slug],
+        "prefs": await study.settings(user["id"], slug),
+        "ready": await study.deck_cards(slug) is not None,
+    })

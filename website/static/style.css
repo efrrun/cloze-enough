@@ -15,6 +15,7 @@
 /* Hallmark · reworded "Learn each word the way you'll meet it: in a sentence." to "Learn each word in a sentence." · 38iii names the red half of the old head; Ethan picked this head in the previews */
 /* Hallmark · reworded the hero lede "Anki decks of the most common words in a language. Every card blanks…" to "Anki decks of the most common words, each in a real sentence." · 58 caps the hero at a head and one sentence */
 /* Hallmark · dropped the dark colour scheme · the felt band is the site's dark surface now, and Ethan asked for an ivory ground */
+/* Hallmark · answered · study and account screens (16 Dec 2026), shape: app screen: /study/<deck> keeps the felt as the work surface, one tray holding the card (tiles for Chinese with the answer face down, typeset otherwise), four ivory-outline answer buttons Again, Hard, Good, Easy with their FSRS intervals, the answer set under the buttons so they never move; states: loading, not uploaded, no script, done for today, failed with retry, answer not saved and retrying. /account lists owned decks as ruled rows with Study online and Download for Anki; red stays off both screens except the turned-over tile */
 /* fonts.css is linked from base.html, with the two Latin files preloaded, so fonts start loading with the CSS */
 
 /* Tokens */
@@ -395,7 +396,96 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .copy-link { font: inherit; font-size: var(--text-xs); inline-size: 16em; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-muted); border-radius: 6px; background: var(--color-field); color: var(--color-ink); }
 .copy-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; }
 
+/* Study online (/study/<deck>): the felt holds the session. One tray, the card on it, the answer under the
+   buttons so the buttons never move when it appears. Answer buttons are ivory outlines on the felt, never red. */
+.study { padding-block: var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-lg); max-inline-size: 880px; }
+.study-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-xs) var(--space-lg); }
+.study-title { font-size: var(--text-2xl); line-height: 1.1; font-weight: 700; overflow-wrap: break-word; min-width: 0; }
+.study-counts { display: flex; gap: var(--space-lg); font-size: var(--text-sm); color: var(--color-felt-ink-2); }
+.study-counts b { font-size: var(--text-lg); color: var(--color-felt-ink); margin-inline-start: var(--space-2xs); }
+.study-stage { min-block-size: 240px; display: grid; align-content: start; }
+.study-card { display: grid; gap: var(--space-sm); cursor: pointer; }
+.study-card.revealed { cursor: default; }
+.study-card .tray { margin-bottom: 0; min-block-size: 200px; display: grid; align-content: center; gap: var(--space-lg); }
+.study-word { font: 700 clamp(2.5rem, 4vw + 1rem, 4rem)/1.1 var(--font-display); text-align: center; overflow-wrap: break-word; min-width: 0; }
+.study-word:lang(zh), .study-word:lang(ja), .study-word:lang(ko) { font-family: var(--font-outlier); }
+.study-prompt { text-align: center; display: grid; gap: var(--space-2xs); }
+.study-reading { font: 600 var(--text-xl)/1.2 var(--font-body); color: var(--color-blue); }
+.study-meaning-front { font-size: var(--text-lg); color: var(--color-ink-2); }
+.sent-word { font-weight: 700; color: var(--color-green); }
+.study-card .sent-en { font-size: var(--text-lg); color: var(--color-felt-ink); }
+.study-card .hint { font-size: var(--text-sm); color: var(--color-felt-ink-2); }
+.js .study-card.revealed .hint { visibility: hidden; }
+.study-actions { display: grid; }
+.study-actions > * { grid-area: 1 / 1; }
+.study-show { justify-self: start; gap: var(--space-sm); }
+kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var(--space-2xs); border: 1px solid currentColor; border-radius: 4px; opacity: 0.8; }
+.rate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
+.rate-btn { display: grid; justify-items: center; gap: var(--space-3xs); min-block-size: 56px; padding: var(--space-xs); border-radius: var(--radius-card);
+  background: transparent; color: var(--color-felt-ink); border: 1px solid var(--color-felt-ink-2); font: 700 var(--text-md)/1.2 var(--font-body); cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
+.rate-btn:active { transform: scale(0.97); }
+.rate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.rate-btn:focus-visible, .play:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
+.rate-when { font: 400 var(--text-xs)/1 var(--font-body); color: var(--color-felt-reading); font-variant-numeric: tabular-nums; }
+.study-reveal:empty { display: none; }
+.study-answer { display: grid; gap: var(--space-xs); border-top: var(--rule-hair) solid var(--color-felt-line); padding-top: var(--space-lg);
+  animation: answer-in var(--dur-reveal) var(--ease-out) both; }
+.study-answer .answer { font-size: var(--text-2xl); font-family: var(--font-display); font-weight: 700; }
+.study-answer .answer .t:lang(zh-HK), .study-answer .answer .t:lang(zh) { font-family: var(--font-outlier); }
+.study-answer .answer-word { color: var(--color-felt-ink); }
+.study-answer .reading { font: 600 var(--text-lg)/1.2 var(--font-body); color: var(--color-felt-reading); }
+.study-meaning { font-size: var(--text-lg); }
+.study-meaning .pos { color: var(--color-felt-ink-2); font-size: var(--text-sm); }
+.study-sentence { font-size: var(--text-lg); color: var(--color-felt-ink); }
+.study-sentence strong { color: var(--color-felt-reading); }
+.study-english { color: var(--color-felt-ink-2); }
+.study-tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.play { min-block-size: 40px; padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); background: transparent; color: var(--color-felt-ink);
+  border: 1px solid var(--color-felt-line); font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
+.play:active { background: var(--color-felt-deep); }
+.study-status { font-size: var(--text-sm); color: var(--color-felt-reading); min-block-size: 1.4em; }
+.study-state { display: grid; gap: var(--space-sm); justify-items: start; padding-block: var(--space-lg); }
+.study-state-head { font: 700 var(--text-2xl)/1.15 var(--font-display); }
+.study-state p:not(.study-state-head) { color: var(--color-felt-ink-2); }
+.tray-skeleton { inline-size: 100%; min-block-size: 200px; opacity: 0.35; }
+@keyframes answer-in { from { opacity: 0; transform: translateY(6px); } }
+.study-more { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2xl); padding-top: var(--space-2xl); }
+.study-more h2, .library-name, .account-grid h3 { font: 700 var(--text-xl)/1.2 var(--font-display); color: var(--color-green); margin-bottom: var(--space-sm); }
+.study-help p { color: var(--color-ink-2); max-width: 60ch; margin-bottom: var(--space-sm); }
+.study-settings { display: grid; gap: var(--space-xs); justify-items: start; align-content: start; }
+.study-settings label, .delete-form label { font-weight: 600; margin-top: var(--space-xs); }
+.study-settings input, .study-settings select, .delete-form input { min-block-size: 44px; inline-size: 14em; font: inherit; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-card);
+  border: 1px solid var(--color-muted); background: var(--color-field); color: var(--color-ink); transition: border-color var(--dur-micro) var(--ease-out); }
+.study-settings input:focus-visible, .study-settings select:focus-visible, .delete-form input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink); }
+.study-settings .btn-quiet { margin-top: var(--space-xs); }
+.study-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-lg); font-size: var(--text-sm); }
+.study-links a:focus-visible, .library a:focus-visible, .account-data a:focus-visible, .btn-quiet:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.btn-quiet:not(.btn) { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding: var(--space-xs) var(--space-lg); border-radius: var(--radius-card);
+  font: 700 var(--text-md)/1.2 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
+.btn-quiet:not(.btn):active { transform: scale(0.97); }
+.btn-wide { min-inline-size: min(100%, 20em); }
+
+/* Your decks (/account) */
+.library { padding-top: var(--space-2xl); max-width: 880px; }
+.library-list { list-style: none; margin: 0 0 var(--space-md); padding: 0; }
+.library-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm) var(--space-lg);
+  padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.library-row:first-child { border-top: var(--rule-hair) solid var(--color-rule); }
+.library-name { margin: 0; overflow-wrap: break-word; min-width: 0; }
+.library-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+.library-empty { display: grid; gap: var(--space-md); justify-items: start; max-width: 60ch; }
+.account-data { padding-top: var(--space-3xl); max-width: 1100px; }
+.account-data .section-title { font-size: var(--text-3xl); }
+.account-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); margin-top: var(--space-lg); }
+.account-grid p { color: var(--color-ink-2); margin-bottom: var(--space-sm); }
+.delete-form { display: grid; gap: var(--space-xs); justify-items: start; }
+.delete-form input:user-invalid { border-color: var(--color-error); }
+.signin .btn-quiet { margin-block: var(--space-sm); }
+
 @media (max-width: 60rem) {
+  .study-more, .account-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero, .product-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-2xl); }
   .felt-deck { margin-inline: 0; }
   .points-row, .product-about, .preview-head, .mini-grid, .shots { grid-template-columns: minmax(0, 1fr); }
@@ -430,6 +520,10 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
   .tiles { --w: min(40px, calc((100vw - 112px) / 8)); --h: calc(var(--w) * 1.36); }
   .tile { font-size: calc(var(--w) * 0.6); }
   .punct { font-size: 1.4rem; }
+  .study { padding-block: var(--space-lg) var(--space-xl); }
+  .rate { gap: var(--space-2xs); }
+  .rate-btn { padding-inline: var(--space-2xs); }
+  .study-show kbd { display: none; }
 }
 
 /* Hover: only for a real pointer, so a tapped tile or card on a phone doesn't stay lit */
@@ -450,6 +544,9 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
   .tug-up:hover svg { transform: translateY(-2px); }
   .deck-arrow:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink-2); }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
+  .rate-btn:hover, .play:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink); }
+  .study-card:not(.revealed):hover .turn .back { transform: translateY(-3px); background: var(--color-tile-back-hover); }
+  .study-settings input:hover, .study-settings select:hover, .delete-form input:hover { border-color: var(--color-ink-2); }
 }
 
 /* Reduced motion: no movement, but every change still shows. The tile crossfades from face down to face up
@@ -473,5 +570,9 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
   .js .deck-slides > .slide, .js .deck-slides > .slide.on, .js .deck-slides > .slide.leaving { transform: none; }  /* sample cards crossfade in place */
   .slide.redeal .tiles > * { animation: none; }
   .deck-arrow:active { transform: none; }
+  .rate-btn:active, .btn-quiet:active { transform: none; }
+  .study-answer { animation-name: answer-fade; }  /* the answer fades in, without rising */
+  .study-card:not(.revealed):hover .turn .back { transform: none; }
 }
+@keyframes answer-fade { from { opacity: 0; } }
 @keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

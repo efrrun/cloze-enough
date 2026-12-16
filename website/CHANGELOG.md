@@ -1,5 +1,14 @@
 # Changelog (design)
 
+## 2026-12-16, study online and Your decks
+
+- `templates/study.html` and `static/study.js`: the study screen on the felt (tray, Show answer, Again/Hard/Good/Easy
+  with FSRS intervals, answer under the buttons, audio, keys Space, 1 to 4 and R, settings on the paper below).
+- `templates/account.html` (Your decks, history export, sign out, delete), `templates/signin.html`.
+- `templates/base.html`: "Sign in" or "Your decks" at the end of the nav; noindex on the new pages.
+- `static/style.css`: `.study*`, `.rate*`, `.play`, `kbd`, `.library*`, `.account-*`, `.delete-form`, standalone
+  `.btn-quiet:not(.btn)`; 60rem, 40rem, hover and reduced-motion lines; a Hallmark "answered" line.
+
 ## 2026-12-16, three sample cards on the felt
 
 - `app/catalog.py`: `HERO_CARDS = 3` and `Product.hero_cards`.

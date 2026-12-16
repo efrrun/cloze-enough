@@ -57,6 +57,9 @@ def load(env) -> None:
     # Comma-separated emails that may study and download every deck, on sale or
     # not (Ethan, for checking decks). Only Google-verified addresses count.
     g["OWNER_EMAILS"] = {e.strip().lower() for e in get("OWNER_EMAILS").split(",") if e.strip()}
+    # Google sign-in (OAuth client from Google Cloud console). Unset: sign-in is off.
+    g["GOOGLE_CLIENT_ID"] = get("GOOGLE_CLIENT_ID")
+    g["GOOGLE_CLIENT_SECRET"] = get("GOOGLE_CLIENT_SECRET")
     # Local runs only: /auth/dev?email=... signs in without Google. Ignored on Workers.
     g["DEV_LOGIN"] = get("DEV_LOGIN") == "1"
 

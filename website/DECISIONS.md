@@ -179,3 +179,21 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - Taste "one section per screen", "hero alone on the first screen", photographs, a dealt palette and pairing,
   "h1 names the category": the layout, imagery, fonts, colours and head are Ethan's picks.
 - Taste `hidden-content` on the hidden answer: the hidden word is the puzzle.
+
+
+## 2026-12-16, study online and Your decks (Hallmark, app-screen scope)
+
+- **The felt is the study surface.** The card sits in the same ivory tray as the deck pages; Chinese words and
+  sentences are tiles, and on Cloze cards the missing word is face down and turns over on Show answer, with the
+  same dust, 碰 and clack. Other scripts are typeset in the tray.
+- **The answer goes under the buttons,** so Show answer and the four answer buttons sit in one place and never move
+  when the answer appears. Space reveals, then counts as Good (as in Anki); 1 to 4 answer.
+- **Answer buttons are ivory outlines, never red.** Red stays on prices, Buy and the turned-over word. Each shows the
+  interval FSRS would give (computed without fuzz; the saved due date has fuzz, as in Anki).
+- **One new card per word a day** (Anki's sibling burying), so the Cloze card never follows the Recognise card that
+  gave its answer away.
+- **States drawn:** loading, cards not uploaded yet, no JavaScript, done for today (with the next due time),
+  failed to load (Try again), and an answer that didn't save (kept and retried with backoff; leaving the page
+  warns).
+- **Your decks** is ruled rows on paper, not cards: name, Study online, Download for Anki. Account actions (history
+  CSV, sign out, delete with "type delete") sit in three columns below.

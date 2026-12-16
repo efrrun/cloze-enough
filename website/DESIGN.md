@@ -97,6 +97,13 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   (ivory outline) on the felt. Buy and resend buttons show a busy label and can't be pressed twice.
 - **Error page** (`templates/error.html`): felt page head, one sentence, "See the decks", a support line. Used for
   browser requests that end in 404, 400, 409 or 503.
+- **Study screen** (`/study/<deck>`, `templates/study.html`, `static/study.js`): on the felt, the deck name and
+  today's New, Learning and Review counts, one tray with the card (tiles for Chinese, the missing word face down on
+  Cloze cards), then one row that holds either "Show answer" or the four answer buttons (`.rate`, ivory outlines,
+  each with its FSRS interval), then the answer (`.study-answer`, fades up 6px). Keys: Space, 1 to 4, R.
+  Settings and help sit on the paper below.
+- **Your decks** (`/account`): ruled rows (`.library-row`) with the deck name and two quiet buttons; account
+  actions in a three-column grid (`.account-grid`).
 - **Skip link**: first tab stop, ivory pill on the felt.
 
 ## Motion
