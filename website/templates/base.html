@@ -59,16 +59,25 @@
     </div>
   </footer>
   <script>
-    // The tile landing: a short clack made on the spot with Web Audio (no sound file to
-    // download), and 碰 called out by the device's own Cantonese or Chinese voice, if it has one.
-    var audio;
-    function pong() {
+    // The tile landing: the same short clack every time, for every language, made with Web Audio (no sound
+    // file to download). The 碰 is only seen, never spoken. pong(card, delay) is called straight from the tap
+    // or key press, so the browser lets the sound play the first time too; the clack is timed on the audio
+    // clock to fall as the tile lands. card, if given, gets its 碰 stamp moved to a new spot.
+    var audio, clack;
+    function pong(card, delay) {
+      if (card) placeCall(card);
       try {
         audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        var t = audio.currentTime, n = audio.sampleRate * 0.05, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
-        for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+        if (audio.state === 'suspended') audio.resume();
+        if (!clack) {  // one noise burst, made once and reused, so every landing sounds alike
+          var n = Math.round(audio.sampleRate * 0.05), seed = 7;
+          clack = audio.createBuffer(1, n, audio.sampleRate);
+          var d = clack.getChannelData(0);
+          for (var i = 0; i < n; i++) { seed = (seed * 16807) % 2147483647; d[i] = (seed / 1073741823.5 - 1) * Math.pow(1 - i / n, 4); }
+        }
+        var t = audio.currentTime + (delay || 0);
         var src = audio.createBufferSource(), band = audio.createBiquadFilter(), gain = audio.createGain();
-        src.buffer = buf; band.type = 'bandpass'; band.frequency.value = 2400; band.Q.value = 4;
+        src.buffer = clack; band.type = 'bandpass'; band.frequency.value = 2400; band.Q.value = 4;
         gain.gain.setValueAtTime(0.5, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
         src.connect(band).connect(gain).connect(audio.destination); src.start(t);
         var knock = audio.createOscillator(), kg = audio.createGain();
@@ -76,16 +85,27 @@
         kg.gain.setValueAtTime(0.3, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
         knock.connect(kg).connect(audio.destination); knock.start(t); knock.stop(t + 0.1);
       } catch (e) {}
-      var say = window.speechSynthesis;
-      if (!say) return;
-      var voices = say.getVoices(), pick = function (re) { return voices.filter(function (v) { return re.test(v.lang); })[0]; };
-      var voice = pick(/^(zh[-_]HK|yue)/i) || pick(/^zh/i);
-      if (!voice) return;
-      var u = new SpeechSynthesisUtterance('碰');
-      u.voice = voice; u.lang = voice.lang; u.rate = 1.2; u.pitch = 1.1; u.volume = 0.8;
-      say.cancel(); say.speak(u);
     }
-    if (window.speechSynthesis) speechSynthesis.getVoices();  // some browsers load the voice list late
+    // The 碰 stamp lands somewhere new in the tray on every flip: a random spot that keeps it whole inside
+    // the tray and in the clear, off every tile (and the reading under the turned word), with a small random tilt.
+    function placeCall(card) {
+      var call = card.querySelector('.call'), tray = call && call.parentElement;
+      if (!call) return;
+      var tr = tray.getBoundingClientRect(), cw = call.offsetWidth, ch = call.offsetHeight, pad = 4;
+      var keep = [].map.call(card.querySelectorAll('.tiles > *'), function (c) { return c.getBoundingClientRect(); });
+      var x, y, tries = 0;
+      do {
+        x = pad + cw / 2 + Math.random() * Math.max(0, tr.width - cw - 2 * pad);
+        y = pad + ch / 2 + Math.random() * Math.max(0, tr.height - ch - 2 * pad);
+        var hit = keep.some(function (r) {
+          return tr.left + x + cw / 2 > r.left - pad && tr.left + x - cw / 2 < r.right + pad &&
+                 tr.top + y + ch / 2 > r.top - pad && tr.top + y - ch / 2 < r.bottom + pad;
+        });
+      } while (hit && ++tries < 200);
+      call.style.setProperty('--call-x', x + 'px');
+      call.style.setProperty('--call-y', y + 'px');
+      call.style.setProperty('--call-r', Math.round(Math.random() * 24 - 12) + 'deg');
+    }
     // Forms that leave the site (checkout) or send mail: one press only, and say what's happening.
     document.querySelectorAll('form.buy, form.resend-form').forEach(function (form) {
       form.addEventListener('submit', function () {
@@ -106,7 +126,7 @@
       function toggle() {
         var on = card.classList.toggle('revealed');
         card.setAttribute('aria-pressed', on);
-        if (on && card.classList.contains('has-tiles')) setTimeout(pong, 330);  // as the tile lands
+        if (on && card.classList.contains('has-tiles')) pong(card, 0.33);  // the clack falls as the tile lands
       }
       card.addEventListener('click', toggle);
       card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });

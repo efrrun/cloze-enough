@@ -120,12 +120,12 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 
 Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier(0.65, 0, 0.35, 1);
 `--dur-micro` 120ms, `--dur-press` 160ms, `--dur-reveal` 200ms, `--dur-deal` 260ms, `--deal-step` 40ms,
-`--dur-flip` 420ms, `--land` 330ms, `--stagger` 90ms, `--dur-dust` 520ms, `--dur-call` 1100ms.
+`--dur-flip` 420ms, `--land` 330ms, `--dur-dust` 520ms, `--dur-call` 1100ms.
 
 | Moment | What moves | Timing |
 |---|---|---|
 | The deal (on load, once) | Tray tiles drop 12px and fade in, left to right | 260ms ease-out, 40ms apart |
-| The flip (the signature) | Face-down tile lifts, turns over in 3D, lands; dust; 碰 stamp; clack and voice | 420ms ease-in-out; landing at 330ms; second tile of a two-character word 90ms later |
+| The flip (the signature) | Face-down tiles lift, turn over in 3D and land together, the same for every language and word length; dust; 碰 stamp at a random clear spot in the tray with a random tilt (seen, never spoken); one clack, the same sound every time | 420ms ease-in-out; landing at 330ms |
 | The answer | Hint fades out, answer fades in as the tile lands (other cards: right after the hint goes) | 120ms out, 200ms in |
 | Hover (mouse only) | Face-down tile rises 3px; buttons fill; link underlines fade in | 120-160ms |
 | Press | Buttons scale to 0.97 | 160ms ease-out |
