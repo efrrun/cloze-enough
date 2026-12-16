@@ -26,7 +26,24 @@
   </div>
   <div class="hero-card">
     {% set p = product %}
+    {% set n = product.hero_cards | length %}
+    {% if n > 1 %}
+    {# Three sample cards stacked in one place on the felt; the arrows step through them. With scripts off they simply list one under another. #}
+    <div class="felt-deck" data-felt-deck aria-roledescription="carousel" aria-label="Sample cards from this deck">
+      <button class="deck-arrow prev" type="button" aria-label="Previous sample card"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="deck-slides">
+        {% for slide in product.hero_cards %}
+        <div class="slide{% if loop.first %} on{% endif %}" role="group" aria-roledescription="slide" aria-label="Sample card {{ loop.index }} of {{ n }}">
+          {% include "_sample_card.html" %}
+        </div>
+        {% endfor %}
+      </div>
+      <button class="deck-arrow next" type="button" aria-label="Next sample card"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="deck-count" aria-live="polite">Card <span class="num" data-deck-at>1</span> of {{ n }}</p>
+    </div>
+    {% else %}
     {% include "_sample_card.html" %}
+    {% endif %}
   </div>
 </section>
 {% endblock %}
@@ -45,14 +62,14 @@
       <ul class="tags">{% for f in product.features %}<li>{{ f }}</li>{% endfor %}</ul>
     </div>
   </section>
-  {% if product.preview_cards | length > 1 %}
+  {% if product.preview_cards | length > product.hero_cards | length %}
   <section class="preview-list" aria-labelledby="preview-heading">
     <div class="preview-head">
       <h2 id="preview-heading" class="section-title">More cards from this deck</h2>
       <p class="fine">Picked from across the deck, from common words to rarer ones. Tap a card to see the answer.</p>
     </div>
     <div class="mini-grid">
-    {% for c in product.preview_cards[1:] %}
+    {% for c in product.preview_cards[product.hero_cards | length:] %}
       <div class="mini-card" data-reveal role="button" tabindex="0" aria-pressed="false"
            aria-label="Card {{ c.rank }}. Activate to reveal the missing word.">
         <span class="rank">#{{ c.rank }}</span>
@@ -77,4 +94,44 @@
   </section>
   {% endif %}
 </article>
+<script>
+  // The felt deck: step through the sample cards with the arrows, the arrow keys or a swipe, looping.
+  document.querySelectorAll('[data-felt-deck]').forEach(function (deck) {
+    var slides = [].slice.call(deck.querySelectorAll('.slide')), at = 0, count = deck.querySelector('[data-deck-at]');
+    function go(step) {
+      var from = slides[at];
+      at = (at + step + slides.length) % slides.length;
+      var to = slides[at];
+      deck.style.setProperty('--dir', step > 0 ? 1 : -1);
+      from.classList.remove('on'); from.classList.add('leaving');
+      setTimeout(function () { from.classList.remove('leaving'); }, 260);
+      to.classList.remove('leaving'); to.classList.toggle('redeal'); to.classList.add('on');
+      count.textContent = at + 1;
+    }
+    // Every tray takes the tallest one's height, so the felt and the arrows never move between cards.
+    var trays = [].slice.call(deck.querySelectorAll('.tray'));
+    function fit() {
+      deck.style.removeProperty('--tray-h');
+      var h = Math.max.apply(null, trays.map(function (t) { return t.offsetHeight; }));
+      deck.style.setProperty('--tray-h', h + 'px');
+    }
+    fit();
+    if (document.fonts) document.fonts.ready.then(fit);
+    var resized; addEventListener('resize', function () { clearTimeout(resized); resized = setTimeout(fit, 100); });
+    deck.querySelector('.prev').addEventListener('click', function () { go(-1); });
+    deck.querySelector('.next').addEventListener('click', function () { go(1); });
+    deck.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    });
+    var x0, y0;
+    deck.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    deck.addEventListener('touchend', function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    });
+  });
+</script>
 {% endblock %}
