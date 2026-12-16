@@ -5,6 +5,19 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 16 Dec 2026, the flip on every card (thread "Make the tile flip consistent across languages")
+
+- **Ethan saw** today's Japanese card fade in with no dust and asked for absolutely everything to match. Deck
+  pages only flipped for Chinese: Japanese, Korean and every other script faded a red word into an underline,
+  as did the "More cards" list and the study page.
+- **Japanese and Korean sentences are now tiles everywhere** (deck pages and study), like Chinese. The tile
+  fonts are cut to the daily sentences plus those decks' sample cards (`make_daily.py --fonts-only`).
+- **Other scripts get a word tile**: the missing word sits on one face-down tile as wide as the word, set in
+  the line of text. It is the same `.tile.turn`, so the lift, turn, landing, dust, 碰 stamp and clack match.
+  Rejected: tiles per letter for alphabetic scripts (long words would fill the tray, and mahjong tiles carry
+  characters, not letters).
+- The 碰 stamp now keeps clear of text as well as tiles, so it can sit on any card.
+
 ## 16 Dec 2026, one tile flip for every language (thread "Make the tile flip consistent across languages")
 
 - **Ethan asked** for the flip to be the same whatever the day's language, keeping yesterday's Chinese flip and

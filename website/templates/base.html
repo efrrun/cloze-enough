@@ -86,24 +86,30 @@
         knock.connect(kg).connect(audio.destination); knock.start(t); knock.stop(t + 0.1);
       } catch (e) {}
     }
-    // The 碰 stamp lands somewhere new in the tray on every flip: a random spot that keeps it whole inside
-    // the tray and in the clear, off every tile (and the reading under the turned word), with a small random tilt.
+    // The 碰 stamp lands somewhere new on every flip: a random spot, whole inside the tray (or the card), clear of
+    // every tile and every line of text where there is room (else the spot that covers least), with a small tilt.
     function placeCall(card) {
-      var call = card.querySelector('.call'), tray = call && call.parentElement;
+      var call = card.querySelector('.call'), box = call && call.parentElement;
       if (!call) return;
-      var tr = tray.getBoundingClientRect(), cw = call.offsetWidth, ch = call.offsetHeight, pad = 4;
-      var keep = [].map.call(card.querySelectorAll('.tiles > *'), function (c) { return c.getBoundingClientRect(); });
-      var x, y, tries = 0;
-      do {
-        x = pad + cw / 2 + Math.random() * Math.max(0, tr.width - cw - 2 * pad);
-        y = pad + ch / 2 + Math.random() * Math.max(0, tr.height - ch - 2 * pad);
-        var hit = keep.some(function (r) {
-          return tr.left + x + cw / 2 > r.left - pad && tr.left + x - cw / 2 < r.right + pad &&
-                 tr.top + y + ch / 2 > r.top - pad && tr.top + y - ch / 2 < r.bottom + pad;
-        });
-      } while (hit && ++tries < 200);
-      call.style.setProperty('--call-x', x + 'px');
-      call.style.setProperty('--call-y', y + 'px');
+      var br = box.getBoundingClientRect(), cw = call.offsetWidth, ch = call.offsetHeight, pad = 4, keep = [];
+      [].forEach.call(box.querySelectorAll('.tile, .col, .word-tile, .punct'), function (e) { keep.push(e.getBoundingClientRect()); });
+      var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), node, range = document.createRange();
+      while ((node = walk.nextNode())) {
+        if (!node.data.trim() || call.contains(node)) continue;
+        range.selectNodeContents(node);
+        [].push.apply(keep, [].slice.call(range.getClientRects()));
+      }
+      var best = null;
+      for (var tries = 0; tries < 80; tries++) {
+        var x = pad + cw / 2 + Math.random() * Math.max(0, br.width - cw - 2 * pad);
+        var y = pad + ch / 2 + Math.random() * Math.max(0, br.height - ch - 2 * pad);
+        var l = br.left + x - cw / 2 - pad, r = l + cw + 2 * pad, t = br.top + y - ch / 2 - pad, b = t + ch + 2 * pad, cover = 0;
+        keep.forEach(function (k) { cover += Math.max(0, Math.min(r, k.right) - Math.max(l, k.left)) * Math.max(0, Math.min(b, k.bottom) - Math.max(t, k.top)); });
+        if (!best || cover < best.cover) best = { x: x, y: y, cover: cover };
+        if (!cover) break;
+      }
+      call.style.setProperty('--call-x', best.x + 'px');
+      call.style.setProperty('--call-y', best.y + 'px');
       call.style.setProperty('--call-r', Math.round(Math.random() * 24 - 12) + 'deg');
     }
     // Forms that leave the site (checkout) or send mail: one press only, and say what's happening.
@@ -126,7 +132,7 @@
       function toggle() {
         var on = card.classList.toggle('revealed');
         card.setAttribute('aria-pressed', on);
-        if (on && card.classList.contains('has-tiles')) pong(card, 0.33);  // the clack falls as the tile lands
+        if (on && card.querySelector('.turn')) pong(card, 0.33);  // the clack falls as the tile lands
       }
       card.addEventListener('click', toggle);
       card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });

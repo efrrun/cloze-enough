@@ -502,6 +502,19 @@ def test_tile_flip_is_the_same_for_every_language(client):
     assert "--stagger" not in css and ".col + .col" not in css
 
 
+def test_every_card_flips_the_same_way(client):
+    """Every deck page card, in every script, hides its word on a tile that turns over (no fading blank),
+    with a 碰 stamp; Japanese and Korean sentences are tiles like Chinese."""
+    client, main = client
+    for p in main.CATALOG.values():
+        if p.hidden or not p.hero_card:
+            continue
+        html = client.get(f"/decks/{p.slug}").text
+        assert 'class="blank"' not in html and 'class="tile turn"' in html and 'class="call"' in html, p.slug
+        if p.language in ("Japanese", "Korean"):
+            assert 'class="tiles"' in html, p.slug
+
+
 def test_deck_rows_share_the_same_meanings(client):
     """Every listed deck has its own word for each meaning in every set, and the home page reel shows them."""
     import json

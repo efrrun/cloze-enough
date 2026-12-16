@@ -37,7 +37,7 @@
     return e;
   }
   function status(msg) { statusEl.textContent = msg || ''; }
-  function isTiles(note) { return /^(zh|yue)/i.test(note.lang || ''); }
+  function isTiles(note) { return /^(zh|yue|ja|ko)/i.test(note.lang || ''); }
   function splitSentence(s) {
     var m = /^([\s\S]*?)<b>([\s\S]*?)<\/b>([\s\S]*)$/.exec(s || '');
     return m ? { before: m[1], word: m[2], after: m[3] } : { before: s || '', word: '', after: '' };
@@ -111,11 +111,23 @@
       into.appendChild(col);
     });
   }
+  // Other scripts: the missing word on one face-down tile as wide as the word (same as _flip.html).
+  function wordTile(word) {
+    var wrap = el('span', 'word-tile'), tile = el('span', 'tile turn'), flip = el('span', 'flip');
+    var sizer = el('span', 'sizer', word); sizer.setAttribute('aria-hidden', 'true');
+    var back = el('span', 'face back'); back.setAttribute('aria-hidden', 'true');
+    flip.appendChild(back); flip.appendChild(el('span', 'face front', word));
+    tile.appendChild(sizer); tile.appendChild(flip); wrap.appendChild(tile);
+    var dust = el('span', 'dust'); dust.setAttribute('aria-hidden', 'true');
+    for (var k = 0; k < 6; k++) dust.appendChild(el('i'));
+    wrap.appendChild(dust);
+    return wrap;
+  }
   function sentenceInTray(note, tray, blankIt) {
     var s = splitSentence(note.sentence);
+    var call = el('span', 'call', '碰'); call.lang = 'zh-HK'; call.setAttribute('aria-hidden', 'true');
+    tray.appendChild(call);
     if (isTiles(note)) {
-      var call = el('span', 'call', '碰'); call.lang = 'zh-HK'; call.setAttribute('aria-hidden', 'true');
-      tray.appendChild(call);
       var tiles = el('div', 'tiles'); tiles.lang = note.lang;
       tilesFor(s.before, tiles);
       if (blankIt) faceDown(s.word, note.reading, tiles); else tilesFor(s.word, tiles);
@@ -124,7 +136,7 @@
     } else {
       var sent = el('div', 'sent'); sent.lang = note.lang;
       sent.appendChild(document.createTextNode(s.before));
-      if (blankIt) { var b = el('span', 'blank'); b.appendChild(el('span', 't', s.word)); sent.appendChild(b); }
+      if (blankIt) sent.appendChild(wordTile(s.word));
       else sent.appendChild(el('strong', 'sent-word', s.word));
       sent.appendChild(document.createTextNode(s.after));
       tray.appendChild(sent);
@@ -165,7 +177,7 @@
 
   function render(item) {
     var ref = deck.card(item.id), note = ref.note, template = ref.template;
-    var card = el('div', 'study-card' + (isTiles(note) ? ' has-tiles' : ''));
+    var card = el('div', 'study-card has-tiles');
     card.dataset.template = template;
     var tray = el('div', 'tray');
     var hint;
@@ -221,7 +233,7 @@
     showBtn.hidden = true; rateBox.hidden = false;
     rateBox.querySelector('[data-rating="3"]').focus({ preventScroll: true });
     var note = card._note, tiles = card.classList.contains('has-tiles') && card.querySelector('.turn');
-    if (tiles && typeof pong === 'function') pong(null, reduce.matches ? 0 : 0.33);
+    if (tiles && typeof pong === 'function') pong(card, reduce.matches ? 0 : 0.33);
     // Like Anki's answer side: the word's recording, then the sentence's.
     var sounds = soundsOf(note);
     if (sounds.length) setTimeout(function () { play(sounds); }, tiles ? 450 : 0);
