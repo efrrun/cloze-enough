@@ -11,68 +11,6 @@
     {% include "_sample_card.html" %}
   </div>
 </section>
-<script>
-  // The deck reel. Without JS, or with reduced motion, every deck is listed in full.
-  // Otherwise four decks show (three on phones); every few seconds the list steps up by one deck
-  // and loops round. It holds still while a pointer is over it, something in it has focus,
-  // a finger has just touched it, or the tab is hidden. The button lists every deck instead.
-  (function () {
-    var reel = document.querySelector('[data-reel]');
-    if (!reel || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var win = reel.querySelector('.reel-window'), track = reel.querySelector('.reel-track'), toggle = reel.querySelector('.reel-toggle');
-    var racks = Array.prototype.slice.call(track.children), n = racks.length;
-    var phone = matchMedia('(max-width: 60rem)'), css = getComputedStyle(document.documentElement);
-    var hold = parseFloat(css.getPropertyValue('--reel-hold')) || 3200, glide = parseFloat(css.getPropertyValue('--dur-reel')) || 900;
-    var on = false, i = 0, h = 0, timer = 0, held = 0, hover = false, focus = false;
-    function rows() { return phone.matches ? 3 : 4; }
-    function measure() {
-      reel.style.removeProperty('--rack-h');
-      h = Math.ceil(Math.max.apply(null, racks.map(function (r) { return r.getBoundingClientRect().height; })));
-      reel.style.setProperty('--rack-h', h + 'px');
-      place(false);
-    }
-    function place(animate) {
-      track.classList.toggle('gliding', animate);
-      track.style.transform = 'translateY(' + (-i * h) + 'px)';
-    }
-    function still() { return hover || focus || held > Date.now() || document.hidden; }
-    function tick() {
-      timer = setTimeout(tick, hold + glide);
-      if (still()) return;
-      i += 1; place(true);
-      if (i === n) setTimeout(function () { i = 0; place(false); }, glide + 20);  // the copies match the first decks: jump back unseen
-    }
-    function start() {
-      if (n <= rows()) return;
-      on = true; i = 0;
-      racks.forEach(function (r) {  // a second set of decks below, so the loop never shows a gap
-        var c = r.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.inert = true; c.classList.add('reel-copy'); track.appendChild(c);
-      });
-      reel.classList.add('reeling'); measure();
-      toggle.textContent = 'Show all ' + n + ' decks'; toggle.setAttribute('aria-expanded', 'false');
-      timer = setTimeout(tick, hold);
-    }
-    function stop() {
-      on = false; clearTimeout(timer);
-      track.querySelectorAll('.reel-copy').forEach(function (c) { c.remove(); });
-      reel.classList.remove('reeling'); reel.style.removeProperty('--rack-h'); track.classList.remove('gliding'); track.style.transform = '';
-      toggle.textContent = 'Scroll through the decks'; toggle.setAttribute('aria-expanded', 'true');
-    }
-    reel.addEventListener('mouseenter', function () { hover = true; });
-    reel.addEventListener('mouseleave', function () { hover = false; });
-    win.addEventListener('focusin', function (e) {
-      focus = true;
-      var k = racks.indexOf(e.target.closest('.rack'));  // bring a deck reached by Tab fully into view
-      if (on && k >= 0 && (k < i || k >= i + rows())) { i = Math.min(k, n - rows()); place(true); }
-    });
-    win.addEventListener('focusout', function () { focus = false; });
-    win.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') held = Date.now() + 8000; });
-    toggle.addEventListener('click', function () { on ? stop() : start(); });
-    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (on) measure(); }, 150); });
-    phone.addEventListener('change', function () { if (on) { stop(); start(); } });
-    if (n > rows()) { toggle.hidden = false; start(); }
-  })();
-</script>
 {% endblock %}
 {% block content %}
 <section class="points" aria-label="How the decks are made">
@@ -94,9 +32,9 @@
 
 <section id="decks" class="decks" aria-labelledby="decks-title">
   <h2 class="section-title" id="decks-title">Decks</h2>
-  <p class="decks-key" id="decks-key">Every deck shows its own words for {% for m in meanings %}{% if loop.last %}and {% endif %}{{ m }}{% if not loop.last %}{% if loop.revindex > 2 %}, {% else %} {% endif %}{% endif %}{% endfor %}.</p>
+  <p class="decks-key" id="decks-key">Every deck shows its own words for the same meanings, so you can compare them.</p>
   <div class="reel" data-reel>
-    <p class="reel-legend" aria-hidden="true"><span></span><span class="reel-meanings">{% for m in meanings %}<span>{{ m }}</span>{% endfor %}</span><span></span></p>
+    <p class="reel-legend" aria-hidden="true"><span></span><span class="reel-meanings">{% for col in range(meanings[0] | length) %}<span class="swap" style="--col: {{ col }}">{% for set in meanings %}<span class="alt{% if loop.first %} on{% endif %}" data-set="{{ loop.index0 }}">{{ set[col] }}</span>{% endfor %}</span>{% endfor %}</span><span></span></p>
     <div class="reel-window">
       <div class="reel-track">
       {% for p in products %}
@@ -107,7 +45,7 @@
           <p>{{ p.tagline }}</p>
         </div>
         {% if p.sample_words %}
-        <ul class="rack-words" lang="{{ lang }}" aria-describedby="decks-key">{% for w in p.sample_words %}<li><span>{{ w }}</span><span class="gloss" lang="en">{{ meanings[loop.index0] }}</span></li>{% endfor %}</ul>
+        <ul class="rack-words" lang="{{ lang }}" aria-describedby="decks-key">{% for col in range(p.sample_words[0] | length) %}<li class="swap" style="--col: {{ col }}">{% for set in p.sample_words %}<span class="alt{% if loop.first %} on{% endif %}" data-set="{{ loop.index0 }}"><span>{{ set[col] }}</span><span class="gloss" lang="en">{{ meanings[loop.index0][col] }}</span></span>{% endfor %}</li>{% endfor %}</ul>
         {% else %}<span></span>{% endif %}
         <div class="rack-buy">
           <p class="rack-meta">{% if p.available %}<span class="price">{{ p.price_display }}</span>{% else %}<span class="soon">Coming soon</span>{% endif %}
@@ -122,9 +60,10 @@
   </div>
 </section>
 <script>
-  // The deck reel. Without JS, or with reduced motion, every deck is listed in full.
-  // Otherwise four decks show (three on phones); every few seconds the list steps up by one deck
-  // and loops round. It holds still while a pointer is over it, something in it has focus,
+  // The deck reel. Without JS, or with reduced motion, every deck is listed in full with the first
+  // set of words. Otherwise four decks show (three on phones); every few seconds the list steps up by
+  // one deck and loops round, and every third step the words change to the next set of meanings,
+  // column by column, while the list holds still. It holds still while a pointer is over it, something in it has focus,
   // a finger has just touched it, or the tab is hidden. The button lists every deck instead.
   (function () {
     var reel = document.querySelector('[data-reel]');
@@ -133,7 +72,16 @@
     var racks = Array.prototype.slice.call(track.children), n = racks.length;
     var phone = matchMedia('(max-width: 60rem)'), css = getComputedStyle(document.documentElement);
     var hold = parseFloat(css.getPropertyValue('--reel-hold')) || 3200, glide = parseFloat(css.getPropertyValue('--dur-reel')) || 900;
-    var on = false, i = 0, h = 0, timer = 0, held = 0, hover = false, focus = false;
+    var on = false, i = 0, h = 0, timer = 0, held = 0, hover = false, focus = false, steps = 0, set = 0;
+    var sets = reel.querySelectorAll('.reel-legend .swap:first-child .alt').length;
+    function swap() {  // fade the current words up and out, the next set's up and in
+      set = (set + 1) % sets;
+      reel.querySelectorAll('.alt').forEach(function (a) {
+        var now = +a.dataset.set === set;
+        a.classList.toggle('off', a.classList.contains('on') && !now);
+        a.classList.toggle('on', now);
+      });
+    }
     function rows() { return phone.matches ? 3 : 4; }
     function measure() {
       reel.style.removeProperty('--rack-h');
@@ -149,7 +97,8 @@
     function tick() {
       timer = setTimeout(tick, hold + glide);
       if (still()) return;
-      i += 1; place(true);
+      i += 1; place(true); steps += 1;
+      if (sets > 1 && steps % 3 === 0) setTimeout(function () { if (!still()) swap(); }, glide + 300);
       if (i === n) setTimeout(function () { i = 0; place(false); }, glide + 20);  // the copies match the first decks: jump back unseen
     }
     function start() {

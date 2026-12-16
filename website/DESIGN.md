@@ -72,8 +72,10 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   (`.reveal-slot`) that holds the hint before the flip and the answer after, so the card never changes height.
 - **Mini cards** (deck pages): ivory field cards in a two-column grid. Same `.reveal-slot`: a "Show the answer"
   cue, replaced by the answer.
-- **Deck rows** (home): name and tagline, then the deck's own words for the same five meanings (`SAMPLE_MEANINGS`
-  in `app/catalog.py`: eat, water, friend, tomorrow, good; each deck's `sample_words` in `catalog.json`), as text
+- **Deck rows** (home): name and tagline, then the deck's own words for the same five meanings, from four sets
+  (`SAMPLE_MEANINGS` in `app/catalog.py`: eat/water/friend/tomorrow/good, buy/money/today/work/car,
+  read/book/house/sleep/night, go/see/rain/father/hot; each deck's `sample_words` in `catalog.json` has one list
+  per set). All sets sit stacked in the same cells, so the columns never change width; only one set shows, as text
   in the deck's script, then price or "Coming soon" and one button ("View deck" or "Preview deck"). The rows share
   one column grid (`subgrid` on `.reel`), so a legend over the words column lines up with every deck. On phones
   the legend goes and each word carries its meaning underneath.
@@ -100,11 +102,12 @@ Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier
 | The answer | Hint fades out, answer fades in as the tile lands (other cards: right after the hint goes) | 120ms out, 200ms in |
 | Hover (mouse only) | Face-down tile rises 3px; buttons fill; link underlines fade in | 120-160ms |
 | Press | Buttons scale to 0.97 | 160ms ease-out |
-| The deck reel (home) | The deck list steps up one row, holds, loops; pauses on hover, focus, a touch (8s) or a hidden tab; a deck reached by Tab is brought into view | 900ms ease-in-out (`--dur-reel`), 3.2s hold (`--reel-hold`) |
+| The deck reel (home) | The deck list steps up one row, holds, loops; pauses on hover, focus, a touch (8s) or a hidden tab; a deck reached by Tab is brought into view | 900ms ease-in-out (`--dur-reel`), 2.56s hold (`--reel-hold`) |
+| Word sets (home) | Every third step, during the hold, the words and legend change to the next set: old words rise and fade out, new ones rise in, column by column | 360ms ease-out (`--dur-swap`), 60ms per column (`--swap-step`) |
 
 Rules: transform and opacity only; hover never moves the hovered element itself (a child moves); every hover
 style sits inside `@media (hover: hover) and (pointer: fine)`. **Reduced motion** keeps every state change but
-no movement: the deck reel never starts (every deck is listed), the tile crossfades face down to face up in place, the 碰 stamp fades, nothing is dealt, buttons don't
+no movement: the deck reel never starts (every deck is listed, first word set only), the tile crossfades face down to face up in place, the 碰 stamp fades, nothing is dealt, buttons don't
 shrink, smooth scrolling is off. Sound plays only when a tile turns face up.
 
 ## Checking
