@@ -1,5 +1,15 @@
 # Changelog (design)
 
+## 2026-12-16, revision page with a deck switcher
+
+- `static/apkg.js` (new): reads an .apkg in the browser (zip, Anki's SQLite collection, audio sliced from the file).
+- `templates/study.html`, `static/study.js`: `/study` lists every owned deck (`.deck-rail`) and switches in place;
+  the deck comes from the .apkg (Cache Storage, download progress); audio plays word then sentence; the empty
+  state for accounts with no decks; settings follow the open deck.
+- `templates/base.html`: "Study" in the nav for signed-in users (in place of "Lost your link?").
+- `static/style.css`: `.study-main`, `.study.has-rail`, `.deck-rail`, `.deck-switch*`, `.deck-list`, `.deck-link`,
+  `.deck-name`, `.deck-due`, `.study-progress`; 60rem, hover and reduced-motion lines; a Hallmark "answered" line.
+
 ## 2026-12-16, owner public view
 
 - `templates/base.html`: `.view-bar` (ink, sticky at the top) while an owner is in public view: Signed out,

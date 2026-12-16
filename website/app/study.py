@@ -1,10 +1,12 @@
 """Online study with FSRS (the Free Spaced Repetition Scheduler).
 
-Each deck's study files live in deck storage (KV on Workers, files/ locally)
-under study/<slug>/, written by scripts/make_study.py from a built .apkg:
-ids.json (card ids in study order; the only file the server parses), cards.json
-(note text, sent as-is to the browser) and audio-<tier>.bin. They are served
-only to users who own the deck, never from /static.
+The study page reads each deck straight from its .apkg, in the browser
+(static/apkg.js): card text, and audio sliced out of the deck file as it plays.
+The server only schedules. It needs one small file per deck, study/<slug>/ids.json
+in deck storage (KV on Workers, files/ locally), written by scripts/make_study.py
+from the same .apkg: the card ids in study order, plus the .apkg's version (a hash)
+and size, so browsers know when their cached copy is out of date. The .apkg
+itself is served only to users who own the deck, never from /static.
 
 Scheduling uses the `fsrs` package (py-fsrs, MIT) on the server. Each answer
 updates card_state and appends to review_log, so progress follows the user
@@ -25,9 +27,9 @@ DAY_ROLLOVER_HOURS = 4
 # When nothing else is due, learning cards due this soon are shown early.
 LEARN_AHEAD = timedelta(minutes=20)
 
-# Card ids per deck, kept for CARDS_TTL so an updated deck shows up within minutes.
+# Each deck's ids.json, kept for CARDS_TTL so an updated deck shows up within minutes.
 CARDS_TTL = timedelta(minutes=10)
-_cards_cache: dict[str, tuple[datetime, list[str]]] = {}
+_cards_cache: dict[str, tuple[datetime, dict]] = {}
 
 
 def _now() -> datetime:
@@ -47,15 +49,21 @@ def content_key(slug: str, name: str = "cards.json") -> str:
     return f"{STUDY_PREFIX}/{slug}/{name}"
 
 
-async def deck_cards(slug: str) -> list[str] | None:
-    """The deck's card ids in study order (by frequency), or None if not uploaded."""
+async def deck_meta(slug: str) -> dict | None:
+    """The deck's ids.json ({"ids", "version", "bytes", "source"}), or None if not uploaded."""
     cached = _cards_cache.get(slug)
     if cached is None or _now() - cached[0] > CARDS_TTL:
         raw = await storage.files.get(content_key(slug, "ids.json"))
         if raw is None:
             return None
-        cached = _cards_cache[slug] = (_now(), json.loads(raw)["ids"])
+        cached = _cards_cache[slug] = (_now(), json.loads(raw))
     return cached[1]
+
+
+async def deck_cards(slug: str) -> list[str] | None:
+    """The deck's card ids in study order (by frequency), or None if not uploaded."""
+    meta = await deck_meta(slug)
+    return meta["ids"] if meta else None
 
 
 def note_of(card_id: str) -> str:
@@ -156,6 +164,48 @@ async def queue(user_id: int, slug: str, tz_offset_minutes: int = 0, limit: int 
             "SELECT min(due) AS due FROM card_state WHERE user_id = ? AND deck_slug = ?", (user_id, slug))
         next_due = row["due"] if row else None
     return {"cards": out, "counts": counts, "next_due": next_due, "settings": prefs}
+
+
+async def overview(user_id: int, slugs: list[str], tz_offset_minutes: int = 0,
+                   now: datetime | None = None) -> dict[str, dict]:
+    """Today's counts for each of the user's decks, for the deck list on the study page.
+
+    Learning and review counts are exact. The new count is the daily limit left,
+    capped by the cards not yet seen; the queue can show a few fewer, because it
+    takes only one new card per word a day.
+    """
+    now = now or _now()
+    start = iso(day_start(now, tz_offset_minutes))
+    rows = await _store().all(
+        """SELECT deck_slug,
+                  SUM(CASE WHEN due <= ? AND state = ? THEN 1 ELSE 0 END) AS review,
+                  SUM(CASE WHEN due <= ? AND state != ? THEN 1 ELSE 0 END) AS learning,
+                  SUM(CASE WHEN introduced_at >= ? THEN 1 ELSE 0 END) AS today,
+                  COUNT(*) AS seen
+           FROM card_state WHERE user_id = ? GROUP BY deck_slug""",
+        (iso(now), int(State.Review), iso(now), int(State.Review), start, user_id))
+    by_deck = {r["deck_slug"]: r for r in rows}
+    prefs_rows = await _store().all(
+        "SELECT deck_slug, new_per_day, desired_retention FROM study_settings WHERE user_id = ?", (user_id,))
+    prefs = {r["deck_slug"]: {"new_per_day": r["new_per_day"], "desired_retention": r["desired_retention"]}
+             for r in prefs_rows}
+    out = {}
+    for slug in slugs:
+        meta = await deck_meta(slug)
+        p = prefs.get(slug, {"new_per_day": NEW_PER_DAY_DEFAULT, "desired_retention": RETENTION_DEFAULT})
+        if meta is None:
+            out[slug] = {"ready": False, "settings": p}
+            continue
+        r = by_deck.get(slug) or {"review": 0, "learning": 0, "today": 0, "seen": 0}
+        new = max(0, min(p["new_per_day"] - (r["today"] or 0), len(meta["ids"]) - (r["seen"] or 0)))
+        out[slug] = {
+            "ready": True,
+            "version": meta.get("version", ""),
+            "bytes": meta.get("bytes", 0),
+            "counts": {"new": new, "learning": r["learning"] or 0, "review": r["review"] or 0},
+            "settings": p,
+        }
+    return out
 
 
 def intervals(scheduler: Scheduler, row: dict | None, now: datetime) -> list[str]:

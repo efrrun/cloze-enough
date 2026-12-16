@@ -171,8 +171,16 @@ start Docker on login.
 ## Accounts and online study
 
 Buyers can sign in (Google), see their decks at `/account`, download them again at any time, and study them
-online at `/study/<deck>` with FSRS scheduling (`app/study.py`, the `fsrs` package). Progress is stored in D1
+online at `/study` with FSRS scheduling (`app/study.py`, the `fsrs` package). Progress is stored in D1
 (`migrations/0002_accounts_study.sql`).
+
+**The study page** (`/study`, or `/study/<deck>` to open one deck) lists every deck the user owns beside the
+card, with today's due and new counts, and switches between them without leaving the page. It reads each deck
+straight from its .apkg in the browser (`static/apkg.js`, no libraries: a small zip reader and a read-only
+SQLite reader for Anki's `collection.anki2`). The file downloads once per device and deck version from
+`/api/study/<deck>/deck.apkg` and is kept in the browser's Cache Storage; audio is sliced out of it as it plays
+(the word's recording, then the sentence's, as on the back of the Anki card). The server only schedules.
+`tests/test_apkg_js.py` runs the reader under Node on a made-up deck.
 
 **Switching on Google sign-in** (free, about 10 minutes):
 
@@ -194,7 +202,7 @@ If the site moves to its own domain, add the new origin and redirect URI to the 
 **Public view (owners).** On Your decks, owners can switch to "Signed out" or "Signed in with decks" to see
 the site as customers do; a bar at the top switches between them or exits.
 
-**Putting a deck online.** Each deck needs its study files in KV. The "Build decks" workflow does this by
+**Putting a deck online.** Each deck needs its .apkg and a small `study/<slug>/ids.json` in KV. The "Build decks" workflow does this by
 itself after every full build (for every deck with a catalog entry), using the Cloudflare secrets the deploy
 already has. To do it by hand with a built deck from Google Drive:
 
@@ -204,12 +212,14 @@ set CLOUDFLARE_ACCOUNT_ID=...
 python scripts/make_study.py "Cloze Enough - Cantonese - Spoken 2000.apkg" cantonese-spoken-2000 --upload
 ```
 
-This uploads the .apkg (what downloads serve) and `study/<slug>/ids.json`, `cards.json` and `audio-1..4.bin`.
-Run it again after every rebuild. Never commit `build/study`: it is paid content.
+This uploads the .apkg (what the study page and downloads serve), then `study/<slug>/ids.json` (card ids in
+study order, the .apkg's version hash and size). Run it again after every rebuild; browsers fetch the new
+version by themselves. Never commit `build/study`: it is paid content. (Before 16 Dec 2026 it also made
+`cards.json` and `audio-<n>.bin`; nothing reads those now, and old copies left in KV are harmless.)
 
 **Trying it locally.** `DEV_LOGIN=1 OWNER_EMAILS=you@example.com uvicorn app.main:app`, then sign in at
 `/signin` with that email (the local test form; it never exists on Workers). Owner emails see every deck. Put
-the study files in `files/study/<slug>/` (`make_study.py` writes them to `build/study/`).
+the .apkg in `files/` and its `ids.json` in `files/study/<slug>/` (`make_study.py` writes it to `build/study/`).
 
 ## Lost download links
 

@@ -5,6 +5,25 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 16 Dec 2026, revision page with a deck switcher (thread "Build the flashcard study page")
+
+- **Ethan asked** for a page just for flashcard revision, a simpler Anki, where buyers switch between the decks
+  they own, reading the .apkg directly and keeping all the audio.
+- **Built on the existing study screen** (FSRS on the server, tray, answer buttons) rather than a new one, so
+  progress already saved carries over. `/study` is the page; `/study/<deck>` opens it on one deck.
+- **A deck list beside the card, like Anki's**, not a dropdown: Anki users expect to see every deck with its due
+  and new counts at once. One line a deck so 16 fit on a laptop screen; on phones it folds under "Switch deck"
+  because the card has to be the first thing on a small screen. Hallmark app-screen rules: the open deck is
+  marked by fill and an ivory bar, not the accent (red stays on prices, Buy and the turned-over word).
+- **The .apkg is read in the browser**, not converted on the server: Workers' free plan allows 10ms of CPU a
+  request, too little to open an SQLite file, and the browser can keep the file for next time. No library: a
+  zip reader and a read-only SQLite reader are about 250 lines and checked byte for byte against Python's
+  sqlite3 on all 16 built decks (every card id, field and recording identical). sql.js would add about 700 KB
+  of WebAssembly for the same result.
+- **Audio like the back of the Anki card**: the word's recording, then the sentence's, on reveal; R replays both.
+- Rejected: preloading every deck in the list (up to 22 MB each); a second set of study files per deck (the old
+  `cards.json` and audio packs), now dropped so the .apkg is the one source.
+
 ## 16 Dec 2026, three sample cards on the felt (branch `felt-examples`)
 
 - **Ethan asked** for two more example cards on each deck page's felt, three in all, with < and > arrows beside

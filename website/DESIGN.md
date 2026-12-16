@@ -97,6 +97,13 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   (ivory outline) on the felt. Buy and resend buttons show a busy label and can't be pressed twice.
 - **Error page** (`templates/error.html`): felt page head, one sentence, "See the decks", a support line. Used for
   browser requests that end in 404, 400, 409 or 503.
+- **Revision page deck list** (`/study`, `.deck-rail`): with two or more decks, a ruled list on the felt left of
+  the tray (17rem), one line per deck: the language in Alegreya and today's "3 due, 20 new", "Done for today" or
+  "Not online yet". The open deck has a felt-deep fill and a 3px ivory bar on its left edge (no red). Clicking a
+  deck swaps the card in place and the URL follows (`/study/<deck>`, back button works). Under 60rem the list
+  folds under a full-width "Switch deck" outline button above the deck name; without JS it is always open. A
+  deck's first open shows "Getting your deck, 4.1 of 18.9 MB. Only the first time." over a 4px ivory progress
+  bar (`.study-progress`, scaleX). "That's everything for today" offers the next deck with cards waiting.
 - **Study screen** (`/study/<deck>`, `templates/study.html`, `static/study.js`): on the felt, the deck name and
   today's New, Learning and Review counts, one tray with the card (tiles for Chinese, the missing word face down on
   Cloze cards), then one row that holds either "Show answer" or the four answer buttons (`.rate`, ivory outlines,

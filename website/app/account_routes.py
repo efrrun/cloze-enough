@@ -91,25 +91,38 @@ async def study_queue(slug: str, tz: int = 0, user: dict = Depends(require_user)
     return result
 
 
-async def _study_file(slug: str, name: str, media_type: str, max_age: int) -> Response:
-    data = await storage.files.get(study.content_key(slug, name))
+@router.get("/api/study/decks")
+async def study_decks(tz: int = 0, user: dict = Depends(require_user)):
+    """The user's decks with today's counts, for the deck list on the study page."""
+    return {"decks": await _deck_list(user, tz)}
+
+
+async def _deck_list(user: dict, tz: int = 0) -> list[dict]:
+    slugs = [p.slug for p in CATALOG.values() if p.slug in await accounts.owned_slugs(user)]
+    info = await study.overview(user["id"], slugs, tz_offset_minutes=tz)
+    return [{"slug": s, "language": CATALOG[s].language, "product": CATALOG[s].product, **info[s]} for s in slugs]
+
+
+@router.get("/api/study/{slug}/deck.apkg")
+async def study_apkg(slug: str, request: Request, product=Depends(owned_deck)):
+    """The deck file itself, for the study page to read in the browser.
+
+    The page asks for ?v=<version> (from ids.json) and keeps the file in its own
+    cache, so each device downloads a deck once per version. A matching
+    If-None-Match gets 304 without reading the file from storage.
+    """
+    meta = await study.deck_meta(slug)
+    etag = f'"{meta["version"]}"' if meta and meta.get("version") else None
+    headers = {"Cache-Control": "private, max-age=31536000, immutable" if etag else "private, no-cache"}
+    if etag:
+        headers["ETag"] = etag
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=304, headers=headers)
+    data = await storage.files.get(product.file)
     if data is None:
         raise HTTPException(404)
     # private: browsers may cache it, shared caches may not (it's paid content).
-    return Response(data, media_type=media_type,
-                    headers={"Cache-Control": f"private, max-age={max_age}"})
-
-
-@router.get("/api/study/{slug}/cards")
-async def study_cards(slug: str, product=Depends(owned_deck)):
-    return await _study_file(slug, "cards.json", "application/json", 600)
-
-
-@router.get("/api/study/{slug}/audio/{tier}")
-async def study_audio(slug: str, tier: int, product=Depends(owned_deck)):
-    if not 1 <= tier <= 20:
-        raise HTTPException(404)
-    return await _study_file(slug, f"audio-{tier}.bin", "application/octet-stream", 86400)
+    return Response(data, media_type="application/octet-stream", headers=headers)
 
 
 @router.post("/api/study/{slug}/review", dependencies=[Depends(same_origin)])
@@ -235,17 +248,38 @@ async def owner_view(request: Request, view: str = Form(...), next: str = Form("
     return response
 
 
+@router.get("/study", response_class=HTMLResponse)
+async def study_home(request: Request):
+    """The revision page: the user's decks down the side, the chosen deck's cards in the tray."""
+    return await _study_page(request, None)
+
+
 @router.get("/study/{slug}", response_class=HTMLResponse)
 async def study_page(request: Request, slug: str):
-    user = await current_user(request)
-    if user is None:
-        return _signin_redirect(f"/study/{slug}")
     if slug not in CATALOG:
         raise HTTPException(404)
-    if not await accounts.owns(user, slug):
+    return await _study_page(request, slug)
+
+
+async def _study_page(request: Request, slug: str | None):
+    user = await current_user(request)
+    if user is None:
+        return _signin_redirect(f"/study/{slug}" if slug else "/study")
+    tz = request.cookies.get("ce_tz", "0")
+    decks = await _deck_list(user, int(tz) if tz.lstrip("-").isdigit() else 0)
+    if slug is not None and slug not in {d["slug"] for d in decks}:
         return RedirectResponse(f"/decks/{slug}", status_code=303)
+    if slug is None and decks:
+        # With no deck named, open the first one with cards waiting, else the first ready one.
+        def waiting(d):
+            return d["ready"] and any(d["counts"].values())
+        pick = next((d for d in decks if waiting(d)), None) or next((d for d in decks if d["ready"]), decks[0])
+        slug = pick["slug"]
+    current = next((d for d in decks if d["slug"] == slug), None)
     return _templates().TemplateResponse(request, "study.html", {
-        "product": CATALOG[slug],
-        "prefs": await study.settings(user["id"], slug),
-        "ready": await study.deck_cards(slug) is not None,
+        "product": CATALOG[slug] if slug else None,
+        "deck": current,
+        "decks": decks,
+        "prefs": current["settings"] if current else None,
+        "ready": bool(current and current["ready"]),
     })

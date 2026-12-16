@@ -1,4 +1,4 @@
-"""Turn a built deck into the files the online study page uses, and optionally upload them.
+"""Get a built deck ready for the online study page, and optionally upload it.
 
 Usage (from website/):
     python scripts/make_study.py "path/to/Cloze Enough - Tagalog - Core 2000.apkg" tagalog-core-2000
@@ -7,24 +7,25 @@ Usage (from website/):
                                                               # has a catalog entry (the deck build
                                                               # workflow runs this after each build)
 
-Writes build/study/<slug>/:
-    ids.json        card ids in study order (rank, then Recognise, Cloze, Write).
-                    The server reads only this file.
-    cards.json      every note's text plus where its audio sits in the packs.
-                    Sent as-is to signed-in owners; the server never parses it.
-    audio-<n>.bin   the word and sentence recordings for tier n (ranks 1-500,
-                    501-1000, ...), joined end to end. One download per tier.
+The study page reads the .apkg itself, in the browser (static/apkg.js): card text
+from its database, audio sliced out of the file as it plays. The server only
+schedules, so all it needs is one small file, build/study/<slug>/ids.json:
+    ids       card ids in study order (rank, then Recognise, Cloze, Write)
+    version   the first 16 hex digits of the .apkg's SHA-256; browsers keep their
+              copy of the deck until this changes
+    bytes     the .apkg's size, for the page's download progress
 
 A card id is "<note guid>/<template number>". Anki keeps note guids stable across
 rebuilds, so study progress survives a deck update.
 
---upload also puts the .apkg itself in KV under its file name (what /download
-and My decks serve). It needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in
-the environment (the same token the deploy uses). Never commit these outputs: the
-repo is public and they are paid content. build/ is git-ignored.
+--upload puts the .apkg in KV under its file name (what the study page, /download
+and Your decks serve), then study/<slug>/ids.json. It needs CLOUDFLARE_API_TOKEN
+and CLOUDFLARE_ACCOUNT_ID in the environment (the same token the deploy uses).
+Never commit these outputs: the repo is public and they are paid content.
+build/ is git-ignored.
 """
 import argparse
-import html
+import hashlib
 import json
 import os
 import re
@@ -37,18 +38,9 @@ import zipfile
 from pathlib import Path
 
 VOCAB_MODEL = "Cloze Enough: Vocab"
-TIER_SIZE = 500
 SOUND = re.compile(r"\[sound:([^\]]+)\]")
-KEEP_TAGS = re.compile(r"<(?!/?b>)[^>]*>")  # strip every tag except <b>
 KV_TITLE = "cloze-enough-decks"
 OUT = Path(__file__).resolve().parent.parent / "build" / "study"
-
-
-def text(s: str, keep_bold: bool = False) -> str:
-    s = (KEEP_TAGS if keep_bold else re.compile(r"<[^>]+>")).sub("", s or "")
-    # Plain text. The sentence keeps its <b>...</b> marks around the word; the study
-    # page splits on them and inserts every part as text, never as HTML.
-    return html.unescape(s).strip()
 
 
 def read_deck(apkg: Path):
@@ -81,59 +73,23 @@ def build(apkg: Path, slug: str) -> Path:
     notes, cards, audio = read_deck(apkg)
     ordered = sorted(notes.values(), key=lambda n: int(n["Rank"]))
     index = {n["guid"]: i for i, n in enumerate(ordered)}
-
-    packs: dict[int, bytearray] = {}
-    out_notes = []
-    for n in ordered:
-        rank = int(n["Rank"])
-        tier = (rank - 1) // TIER_SIZE + 1
-        pack = packs.setdefault(tier, bytearray())
-
-        def place(field):
-            names = SOUND.findall(n.get(field, ""))
-            if not names or names[0] not in audio:
-                return None
-            data = audio[names[0]]
-            where = [tier, len(pack), len(data)]
-            pack.extend(data)
-            return where
-
-        out_notes.append({
-            "rank": rank,
-            "word": text(n["Word"]),
-            "reading": text(n.get("Reading", "")),
-            "pos": text(n.get("POS", "")),
-            "meaning": text(n.get("Meaning", "")),
-            "sentence": text(n.get("Sentence", ""), keep_bold=True),
-            "english": text(n.get("SentenceEnglish", "")),
-            "credit": text(n.get("Credits", "")),
-            "lang": text(n.get("Lang", "")),
-            "script": text(n.get("WrapClass", "")),
-            "word_audio": place("WordAudio"),
-            "sentence_audio": place("SentenceAudio"),
-        })
-
     guid_of = {nid: n["guid"] for nid, n in notes.items()}
     card_rows = sorted(((index[guid_of[nid]], ord_) for nid, ord_ in cards))
     ids = [f"{ordered[i]['guid']}/{ord_}" for i, ord_ in card_rows]
 
+    data = apkg.read_bytes()
     out = OUT / slug
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("audio-*.bin"):
-        old.unlink()
-    (out / "ids.json").write_text(json.dumps({"source": apkg.name, "ids": ids}), encoding="utf-8")
-    (out / "cards.json").write_text(json.dumps({
+    for old in [*out.glob("audio-*.bin"), out / "cards.json"]:  # from before the page read the .apkg
+        old.unlink(missing_ok=True)
+    (out / "ids.json").write_text(json.dumps({
         "source": apkg.name,
-        "notes": out_notes,
-        # [card id, note index, template] with template 0 Recognise, 1 Cloze, 2 Write.
-        "cards": [[cid, i, o] for cid, (i, o) in zip(ids, card_rows)],
-        "tiers": sorted(packs),
-    }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    for tier, data in packs.items():
-        (out / f"audio-{tier}.bin").write_bytes(bytes(data))
-    size = sum(p.stat().st_size for p in out.iterdir())
-    print(f"Wrote {out}: {len(out_notes)} notes, {len(ids)} cards, "
-          f"{len(audio)} recordings, {size / 1e6:.1f} MB")
+        "version": hashlib.sha256(data).hexdigest()[:16],
+        "bytes": len(data),
+        "ids": ids,
+    }), encoding="utf-8")
+    print(f"Wrote {out}: {len(ordered)} notes, {len(ids)} cards, {len(audio)} recordings "
+          f"in a {len(data) / 1e6:.1f} MB deck")
     return out
 
 
@@ -168,17 +124,15 @@ KV_MAX = 25 * 1024 * 1024  # Workers KV's largest value
 
 
 def upload(ns: str, apkg: Path, slug: str, out: Path) -> None:
-    # The deck file first, then audio, then the card lists last, so the study
-    # page never sees card lists that point at audio that isn't there yet.
+    # The deck file first, then ids.json, so the study page never sees a version
+    # whose deck file isn't there yet.
     data = apkg.read_bytes()
     if len(data) > KV_MAX:
-        print(f"  skipped {apkg.name}: {len(data) / 1e6:.1f} MB is over KV's 25 MiB limit")
-    else:
-        kv_put(ns, apkg.name, data)
-    for f in sorted(out.glob("audio-*.bin")):
-        kv_put(ns, f"study/{slug}/{f.name}", f.read_bytes())
-    for name in ("cards.json", "ids.json"):
-        kv_put(ns, f"study/{slug}/{name}", (out / name).read_bytes())
+        print(f"  skipped {apkg.name}: {len(data) / 1e6:.1f} MB is over KV's 25 MiB limit, "
+              "so it can't be studied online")
+        return
+    kv_put(ns, apkg.name, data)
+    kv_put(ns, f"study/{slug}/ids.json", (out / "ids.json").read_bytes())
 
 
 def main():
@@ -186,7 +140,7 @@ def main():
     ap.add_argument("apkg", type=Path, nargs="?")
     ap.add_argument("slug", nargs="?")
     ap.add_argument("--all", type=Path, metavar="BUILD_DIR", help="every catalog deck found under BUILD_DIR")
-    ap.add_argument("--upload", action="store_true", help="upload the study files and the .apkg to KV")
+    ap.add_argument("--upload", action="store_true", help="upload the .apkg and ids.json to KV")
     args = ap.parse_args()
     catalog = json.loads((Path(__file__).resolve().parent.parent / "catalog.json").read_text(encoding="utf-8"))
     by_file = {p["file"]: p["slug"] for p in catalog["products"]}

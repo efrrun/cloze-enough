@@ -1,28 +1,35 @@
-// Online study: shows one card at a time in the felt tray, sends each answer to the
-// server (which schedules it with FSRS) and plays the deck's audio.
-// The deck's text (cards.json) and audio packs come from /api/study/<slug>/..., which
-// only answer for signed-in owners. Every piece of card text is inserted with
-// textContent, never as HTML.
+// The study page: the user's decks down the side, one card at a time in the felt tray.
+//
+// Each deck is read straight from its .apkg in the browser (static/apkg.js): the
+// file downloads once per device and version and is kept in Cache Storage, and
+// audio is sliced out of it as it plays. Answers go to the server, which schedules
+// them with FSRS, so progress follows the user between devices.
+// Every piece of card text is inserted with textContent, never as HTML.
 (function () {
   var root = document.querySelector('[data-study]');
-  if (!root || !root.querySelector('[data-state="loading"]')) return;
-  var slug = root.dataset.study, api = '/api/study/' + encodeURIComponent(slug);
+  if (!root || !root.querySelector('[data-state="loading"]') || !window.Apkg) return;
   var stage = root.querySelector('.study-stage'), actions = root.querySelector('.study-actions');
   var showBtn = root.querySelector('[data-show]'), rateBox = root.querySelector('.rate');
   var statusEl = root.querySelector('[data-status]'), answerEl = root.querySelector('[data-answer]');
+  var titleEl = root.querySelector('[data-title]'), rail = root.querySelector('[data-rail]');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var tz = new Date().getTimezoneOffset();
+  document.cookie = 'ce_tz=' + tz + '; path=/study; max-age=31536000; samesite=lax';
 
-  var deck = null;          // cards.json: notes, cards, tiers
-  var byId = {};            // card id -> [note index, template]
+  var decks = {};           // slug -> deck info from the server (counts, version, settings)
+  JSON.parse(document.getElementById('study-decks').textContent).forEach(function (d) { decks[d.slug] = d; });
+  var opened = {};          // slug -> Promise of the parsed .apkg
+  var slug = root.dataset.study;
+  var deck = null;          // the parsed .apkg of the deck on screen
   var queue = [];           // cards from the server, next first
-  var current = null, shownAt = 0, revealed = false;
-  var inFlight = {};        // card ids whose answers haven't reached the server yet
-  var outbox = [];          // answers waiting to be sent (kept across network errors)
-  var packs = {};           // tier -> Promise of ArrayBuffer
-  var player = new Audio();
+  var current = null, shownAt = 0, revealed = false, loadToken = 0;
+  var inFlight = {};        // "slug card" keys whose answers haven't reached the server yet
+  var outbox = [];          // answers waiting to be sent, each with its deck (kept across errors)
+  var player = new Audio(), playlist = [], lastSounds = [];
   var PUNCT = '，。？！、；：「」『』（）…—,.?!';
+  var CACHE = 'ce-decks-v1';
 
+  function api(s) { return '/api/study/' + encodeURIComponent(s || slug); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -34,6 +41,52 @@
   function splitSentence(s) {
     var m = /^([\s\S]*?)<b>([\s\S]*?)<\/b>([\s\S]*)$/.exec(s || '');
     return m ? { before: m[1], word: m[2], after: m[3] } : { before: s || '', word: '', after: '' };
+  }
+  function mb(n) { return (n / 1e6).toFixed(1); }
+
+  // ---- Getting the deck: Cache Storage first, else download it once with progress ----
+  function deckFile(s, onProgress) {
+    var info = decks[s], url = api(s) + '/deck.apkg?v=' + encodeURIComponent(info.version || '0');
+    var cache = null;
+    var open = (window.caches ? caches.open(CACHE).then(function (c) { cache = c; return c.match(url); }) : Promise.resolve(null))
+      .catch(function () { return null; });
+    return open.then(function (hit) {
+      if (hit) return hit.blob();
+      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+        if (r.status === 401) { location.href = '/signin?next=' + encodeURIComponent(location.pathname); throw new Error('signed out'); }
+        if (!r.ok) throw new Error(r.status);
+        var total = +r.headers.get('Content-Length') || info.bytes || 0;
+        if (!r.body || !r.body.getReader) return r.blob();
+        var reader = r.body.getReader(), parts = [], got = 0;
+        function pump() {
+          return reader.read().then(function (step) {
+            if (step.done) return new Blob(parts, { type: 'application/octet-stream' });
+            parts.push(step.value); got += step.value.length;
+            onProgress(got, total);
+            return pump();
+          });
+        }
+        return pump();
+      }).then(function (blob) {
+        if (cache) {
+          // Keep this version and drop older ones of the same deck.
+          cache.put(url, new Response(blob, { headers: { 'Content-Type': 'application/octet-stream' } }))
+            .then(function () { return cache.keys(); })
+            .then(function (keys) {
+              keys.forEach(function (k) { if (k.url.indexOf(api(s) + '/deck.apkg') >= 0 && k.url.slice(-url.length) !== url) cache.delete(k); });
+            }).catch(function () {});
+        }
+        return blob;
+      });
+    });
+  }
+
+  function openDeck(s, onProgress) {
+    if (!opened[s]) {
+      opened[s] = deckFile(s, onProgress).then(Apkg.openApkg);
+      opened[s].catch(function () { delete opened[s]; });
+    }
+    return opened[s];
   }
 
   // ---- Building the card ----
@@ -54,7 +107,7 @@
       var dust = el('span', 'dust'); dust.setAttribute('aria-hidden', 'true');
       for (var k = 0; k < 6; k++) dust.appendChild(el('i'));
       col.appendChild(dust);
-      col.appendChild(el('span', 'jp', perTile ? rd[i] : ' '));
+      col.appendChild(el('span', 'jp', perTile ? rd[i] : ' '));
       into.appendChild(col);
     });
   }
@@ -77,6 +130,7 @@
       tray.appendChild(sent);
     }
   }
+  function soundsOf(note) { return [note.word_audio, note.sentence_audio].filter(Boolean); }
   function answerBlock(note, template) {
     var box = el('div', 'study-answer');
     var head = el('p', 'answer');
@@ -88,29 +142,29 @@
     if (note.pos) meta.appendChild(el('span', 'pos', note.pos + ' '));
     meta.appendChild(document.createTextNode(note.meaning));
     box.appendChild(meta);
-    if (template !== 1 && note.sentence) {
+    if (note.sentence) {
       var s = splitSentence(note.sentence), sent = el('p', 'study-sentence');
       sent.lang = note.lang;
       sent.appendChild(document.createTextNode(s.before)); sent.appendChild(el('strong', null, s.word));
       sent.appendChild(document.createTextNode(s.after));
       box.appendChild(sent);
-      if (note.english) box.appendChild(el('p', 'study-english', note.english));
+      if (note.english && template !== 1) box.appendChild(el('p', 'study-english', note.english));
     }
     var tools = el('p', 'study-tools');
-    if (note.word_audio) tools.appendChild(playButton('Play the word', note.word_audio));
-    if (note.sentence_audio) tools.appendChild(playButton('Play the sentence', note.sentence_audio));
+    if (note.word_audio) tools.appendChild(playButton('Play the word', [note.word_audio]));
+    if (note.sentence_audio) tools.appendChild(playButton('Play the sentence', [note.sentence_audio]));
     if (tools.childNodes.length) box.appendChild(tools);
     if (note.credit) box.appendChild(el('p', 'card-credit', 'Word ' + note.rank + '. Sentence: ' + note.credit + ', CC BY 2.0 FR'));
     return box;
   }
-  function playButton(label, where) {
+  function playButton(label, sounds) {
     var b = el('button', 'play', label); b.type = 'button';
-    b.addEventListener('click', function () { play(where); });
+    b.addEventListener('click', function () { play(sounds); });
     return b;
   }
 
   function render(item) {
-    var ref = byId[item.id], note = deck.notes[ref[0]], template = ref[1];
+    var ref = deck.card(item.id), note = ref.note, template = ref.template;
     var card = el('div', 'study-card' + (isTiles(note) ? ' has-tiles' : ''));
     card.dataset.template = template;
     var tray = el('div', 'tray');
@@ -140,11 +194,16 @@
   }
 
   // ---- Flow ----
+  function key(s, id) { return s + ' ' + id; }
   function next() {
-    while (queue.length && inFlight[queue[0].id]) queue.shift();
+    while (queue.length && inFlight[key(slug, queue[0].id)]) queue.shift();
     current = queue.shift() || null;
     revealed = false;
-    if (!current) { if (Object.keys(inFlight).length) return setTimeout(next, 300); return load(); }
+    if (!current) {
+      var waiting = Object.keys(inFlight).some(function (k) { return k.indexOf(slug + ' ') === 0; });
+      if (waiting) return setTimeout(next, 300);
+      return load();
+    }
     render(current);
     for (var i = 1; i <= 4; i++) root.querySelector('[data-when="' + i + '"]').textContent = current.intervals[i - 1];
     actions.hidden = false; showBtn.hidden = false; rateBox.hidden = true;
@@ -163,17 +222,20 @@
     rateBox.querySelector('[data-rating="3"]').focus({ preventScroll: true });
     var note = card._note, tiles = card.classList.contains('has-tiles') && card.querySelector('.turn');
     if (tiles && typeof pong === 'function') setTimeout(pong, reduce.matches ? 0 : 330);
-    var sound = note.word_audio || note.sentence_audio;
-    if (sound) setTimeout(function () { play(sound); }, tiles ? 450 : 0);
+    // Like Anki's answer side: the word's recording, then the sentence's.
+    var sounds = soundsOf(note);
+    if (sounds.length) setTimeout(function () { play(sounds); }, tiles ? 450 : 0);
   }
 
   function rate(rating) {
     if (!current || !revealed) return;
-    var answer = { card_id: current.id, rating: rating, duration_ms: Date.now() - shownAt };
-    inFlight[current.id] = true;
+    var answer = { slug: slug, card_id: current.id, rating: rating, duration_ms: Date.now() - shownAt };
+    inFlight[key(slug, current.id)] = true;
     outbox.push(answer);
-    var count = root.querySelector('[data-count="' + current.kind + '"]');
-    if (count && +count.textContent > 0 && !(current.kind === 'learning' && rating === 1)) count.textContent = +count.textContent - 1;
+    var counts = (decks[slug].counts = decks[slug].counts || { new: 0, learning: 0, review: 0 });
+    if (counts[current.kind] > 0 && !(current.kind === 'learning' && rating === 1)) counts[current.kind]--;
+    showCounts();
+    stopAudio();
     flush();
     next();
   }
@@ -183,14 +245,15 @@
     if (flushing || !outbox.length) return;
     flushing = true;
     var answer = outbox[0];
-    fetch(api + '/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answer), credentials: 'same-origin' })
+    var body = { card_id: answer.card_id, rating: answer.rating, duration_ms: answer.duration_ms };
+    fetch(api(answer.slug) + '/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) {
         if (r.status === 401) { location.href = '/signin?next=' + encodeURIComponent(location.pathname); throw 0; }
         if (r.status === 400) return;  // a card the deck no longer has: drop the answer
         if (!r.ok) throw new Error(r.status);
       })
       .then(function () {
-        outbox.shift(); delete inFlight[answer.card_id]; retryIn = 1000; status('');
+        outbox.shift(); delete inFlight[key(answer.slug, answer.card_id)]; retryIn = 1000; status('');
         flushing = false; flush();
       }, function () {
         flushing = false;
@@ -203,12 +266,15 @@
   var refilling = null;
   function refill() {
     if (refilling) return refilling;
-    refilling = fetch(api + '/queue?tz=' + tz, { credentials: 'same-origin' })
+    var s = slug, token = loadToken;
+    refilling = fetch(api(s) + '/queue?tz=' + tz, { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
+        decks[s].counts = data.counts;
+        if (s === slug) showCounts();
+        if (token !== loadToken) return data;  // the user switched decks meanwhile
         var have = {}; queue.forEach(function (c) { have[c.id] = 1; }); if (current) have[current.id] = 1;
-        data.cards.forEach(function (c) { if (!have[c.id] && !inFlight[c.id] && byId[c.id]) queue.push(c); });
-        ['new', 'learning', 'review'].forEach(function (k) { root.querySelector('[data-count="' + k + '"]').textContent = data.counts[k]; });
+        data.cards.forEach(function (c) { if (!have[c.id] && !inFlight[key(s, c.id)] && deck.card(c.id)) queue.push(c); });
         return data;
       })
       .finally(function () { refilling = null; });
@@ -216,13 +282,32 @@
   }
 
   function load() {
-    var first = deck ? Promise.resolve() : fetch(api + '/cards', { credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { deck = d; d.cards.forEach(function (c) { byId[c[0]] = [c[1], c[2]]; }); });
-    first.then(refill).then(function (data) {
-      if (queue.length) return next();
-      done(data.next_due);
-    }).catch(function () { failed(); });
+    var token = loadToken, s = slug;
+    return openDeck(s, function (got, total) {
+      if (token !== loadToken) return;
+      var p = stage.querySelector('[data-progress]');
+      if (!p) {
+        var box = el('div', 'study-state');
+        box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
+        p = el('p', 'num'); p.dataset.progress = '';
+        box.appendChild(p);
+        var bar = el('div', 'study-progress'); bar.setAttribute('aria-hidden', 'true');
+        bar.appendChild(el('span'));
+        box.appendChild(bar);
+        stage.replaceChildren(box);
+      }
+      p.textContent = total ? 'Getting your deck, ' + mb(got) + ' of ' + mb(total) + ' MB. Only the first time.' : 'Getting your deck…';
+      var fill = stage.querySelector('.study-progress span');
+      if (fill && total) fill.style.transform = 'scaleX(' + Math.min(1, got / total) + ')';
+    }).then(function (d) {
+      if (token !== loadToken) return;
+      deck = d;
+      return refill().then(function (data) {
+        if (token !== loadToken) return;
+        if (queue.length) return next();
+        done(data.next_due);
+      });
+    }).catch(function () { if (token === loadToken) failed(); });
   }
 
   function done(nextDue) {
@@ -235,8 +320,15 @@
       if (when - Date.now() < 86400000) msg = 'The next card is due at ' + when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
     }
     box.appendChild(el('p', null, msg));
-    var more = el('a', 'btn-ghost', 'Back to your decks'); more.href = '/account';
-    box.appendChild(more);
+    var other = Object.keys(decks).filter(function (k) { return k !== slug && decks[k].ready && waitingCount(decks[k]); })[0];
+    if (other) {
+      var go = el('a', 'btn-ghost', 'Study ' + decks[other].language + ' next'); go.href = '/study/' + other;
+      go.dataset.deck = other;
+      box.appendChild(go);
+    } else {
+      var more = el('a', 'btn-ghost', 'Back to your decks'); more.href = '/account';
+      box.appendChild(more);
+    }
     stage.replaceChildren(box);
   }
 
@@ -246,25 +338,100 @@
     box.appendChild(el('p', 'study-state-head', "The cards didn't load."));
     box.appendChild(el('p', null, 'Check your connection and try again.'));
     var again = el('button', 'btn-ghost', 'Try again'); again.type = 'button';
-    again.addEventListener('click', function () { stage.replaceChildren(el('p', 'study-loading', 'Dealing your cards…')); load(); });
+    again.addEventListener('click', function () { loading(); load(); });
     box.appendChild(again);
     stage.replaceChildren(box);
   }
 
-  // ---- Audio: one pack per tier, fetched once, sliced per recording ----
-  var lastSound = null;
-  function play(where) {
-    lastSound = where;
-    var tier = where[0];
-    packs[tier] = packs[tier] || fetch(api + '/audio/' + tier, { credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-    packs[tier].then(function (buf) {
-      var blob = new Blob([buf.slice(where[1], where[1] + where[2])], { type: 'audio/mpeg' });
+  function loading() {
+    var box = el('div', 'study-state');
+    box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
+    box.appendChild(el('p', null, 'Dealing your cards…'));
+    stage.replaceChildren(box);
+  }
+
+  // ---- Audio: sliced from the .apkg, played one after another ----
+  function stopAudio() { playlist = []; player.pause(); }
+  function play(sounds) {
+    if (!deck || !sounds.length) return;
+    lastSounds = sounds.slice();
+    playlist = sounds.slice();
+    player.pause();
+    playNext();
+  }
+  function playNext() {
+    var name = playlist.shift();
+    if (!name) return;
+    var want = playlist;
+    deck.mediaBlob(name).then(function (blob) {
+      if (want !== playlist) return;  // something else started playing
       if (player.src) URL.revokeObjectURL(player.src);
       player.src = URL.createObjectURL(blob);
       return player.play();
-    }).catch(function () { delete packs[tier]; });
+    }).catch(function () { if (want === playlist) playNext(); });
   }
+  player.addEventListener('ended', playNext);
+
+  // ---- The deck list ----
+  function waitingCount(d) { return d.counts ? d.counts.new + d.counts.learning + d.counts.review : 0; }
+  function dueText(d) {
+    if (!d.ready) return 'Not online yet';
+    var c = d.counts || { new: 0, learning: 0, review: 0 }, due = c.review + c.learning, parts = [];
+    if (due) parts.push(due + ' due');
+    if (c.new) parts.push(c.new + ' new');
+    return parts.length ? parts.join(', ') : 'Done for today';
+  }
+  function showCounts() {
+    var c = decks[slug].counts || { new: 0, learning: 0, review: 0 };
+    ['new', 'learning', 'review'].forEach(function (k) { root.querySelector('[data-count="' + k + '"]').textContent = c[k]; });
+    if (rail) rail.querySelectorAll('[data-deck]').forEach(function (a) {
+      a.querySelector('[data-due]').textContent = dueText(decks[a.dataset.deck]);
+    });
+  }
+
+  function switchTo(s, push) {
+    if (s === slug || !decks[s]) return;
+    var d = decks[s];
+    if (!d.ready) { location.href = '/study/' + s; return; }  // the page explains it
+    slug = s; root.dataset.study = s; root.dataset.language = d.language;
+    loadToken++; queue = []; current = null; revealed = false; deck = null;
+    stopAudio(); status('');
+    titleEl.textContent = d.language + ': ' + d.product;
+    document.title = 'Study ' + d.language + document.title.slice(document.title.indexOf(' |'));
+    if (push) history.pushState({ slug: s }, '', '/study/' + s);
+    if (rail) {
+      rail.querySelectorAll('[data-deck]').forEach(function (a) {
+        if (a.dataset.deck === s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      setRail(false);
+    }
+    var dl = document.querySelector('[data-download]'); if (dl) dl.href = '/account/download/' + s;
+    fillSettings(d);
+    showCounts();
+    actions.hidden = true; answerEl.replaceChildren();
+    loading();
+    load();
+  }
+
+  function setRail(open) {
+    if (!rail) return;
+    rail.classList.toggle('open', open);
+    rail.querySelector('[data-switch]').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (rail) {
+    rail.querySelector('[data-switch]').addEventListener('click', function () { setRail(!rail.classList.contains('open')); });
+  }
+  root.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-deck]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    switchTo(a.dataset.deck, true);
+  });
+  window.addEventListener('popstate', function () {
+    var m = /^\/study\/([^/]+)/.exec(location.pathname);
+    if (m && decks[m[1]]) switchTo(m[1], false);
+  });
+  history.replaceState({ slug: slug }, '', location.pathname.indexOf('/study/') === 0 ? location.pathname : '/study/' + slug);
 
   // ---- Controls ----
   showBtn.addEventListener('click', reveal);
@@ -275,27 +442,50 @@
   stage.addEventListener('click', function (e) { if (!revealed && e.target.closest('.study-card')) reveal(); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === 'Escape' && rail && rail.classList.contains('open')) { setRail(false); rail.querySelector('[data-switch]').focus(); return; }
     if (e.key === ' ' || e.key === 'Enter') {
-      if (e.target.closest && e.target.closest('a, .rate-btn, .play, .study-more button')) return;  // let real buttons work
+      if (e.target.closest && e.target.closest('a, .rate-btn, .play, .study-more button, .deck-rail button')) return;  // let real buttons work
       e.preventDefault(); revealed ? rate(3) : reveal();
     } else if (/^[1-4]$/.test(e.key) && revealed) { e.preventDefault(); rate(+e.key); }
-    else if ((e.key === 'r' || e.key === 'R') && revealed && lastSound) play(lastSound);
+    else if ((e.key === 'r' || e.key === 'R') && revealed && lastSounds.length) play(lastSounds);
   });
 
-  // ---- Settings ----
+  // ---- Settings (for the deck on screen) ----
   var form = document.querySelector('[data-settings]');
+  function fillSettings(d) {
+    if (!form || !d.settings) return;
+    form.querySelector('[data-settings-deck]').textContent = d.language;
+    form.new_per_day.value = d.settings.new_per_day;
+    var best = null;
+    Array.from(form.desired_retention.options).forEach(function (o) {
+      if (best === null || Math.abs(+o.value - d.settings.desired_retention) < Math.abs(+best.value - d.settings.desired_retention)) best = o;
+    });
+    if (best) form.desired_retention.value = best.value;
+    form.querySelector('[data-settings-status]').textContent = '';
+  }
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var out = form.querySelector('[data-settings-status]');
+    var out = form.querySelector('[data-settings-status]'), s = slug;
     var body = { new_per_day: +form.new_per_day.value, desired_retention: +form.desired_retention.value };
-    fetch(api + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
+    fetch(api(s) + '/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (s) {
-        form.new_per_day.value = s.new_per_day;
+      .then(function (saved) {
+        decks[s].settings = saved;
+        if (s !== slug) return;
+        form.new_per_day.value = saved.new_per_day;
         out.textContent = 'Saved. New cards start from the next one.';
         queue = []; refill();
       }, function () { out.textContent = "Couldn't save. Try again."; });
   });
+
+  // Counts on the page came from the server's clock; refresh them in the user's own day.
+  fetch('/api/study/decks?tz=' + tz, { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data) return;
+      data.decks.forEach(function (d) { if (decks[d.slug]) { d.counts = d.slug === slug && decks[d.slug].counts ? decks[d.slug].counts : d.counts; decks[d.slug] = d; } });
+      showCounts();
+    }).catch(function () {});
 
   load();
 })();
