@@ -67,7 +67,7 @@
    "lang": "sv"
   },
   {
-   "rank": 1714,
+   "rank": 1713,
    "word": "titt",
    "reading": "",
    "pos": "noun",
@@ -90,6 +90,19 @@
    "after": ".",
    "translation": "I think it's over.",
    "credit": "Tatoeba #3713698 (herrsilen) / #2549155 (CK)",
+   "lang": "sv"
+  },
+  {
+   "rank": 1403,
+   "word": "undantag",
+   "reading": "",
+   "pos": "noun",
+   "meaning": "an exception; a granny flat",
+   "before": "Det här kan vara ett ",
+   "blank": "undantag",
+   "after": ".",
+   "translation": "This may be an exception.",
+   "credit": "Tatoeba #4451344 (richke) / #3426393 (CK)",
    "lang": "sv"
   }
  ]

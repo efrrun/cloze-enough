@@ -2,7 +2,7 @@
  "source": "Cloze Enough - Ukrainian - Core 2000.apkg",
  "cards": [
   {
-   "rank": 502,
+   "rank": 501,
    "word": "одяг",
    "reading": "[ˈɔdʲɐɦ]",
    "pos": "noun",
@@ -28,7 +28,7 @@
    "lang": "uk"
   },
   {
-   "rank": 1126,
+   "rank": 1125,
    "word": "перелік",
    "reading": "[peˈrɛlʲik]",
    "pos": "noun",
@@ -41,7 +41,7 @@
    "lang": "uk"
   },
   {
-   "rank": 811,
+   "rank": 810,
    "word": "щоранку",
    "reading": "[ʃt͡ʃɔˈrankʊ]",
    "pos": "adverb",
@@ -51,6 +51,19 @@
    "after": " йде пішки на вокзал.",
    "translation": "Amy walks to the station every morning.",
    "credit": "Tatoeba #586637 (aandrusiak) / #65377 (CN)",
+   "lang": "uk"
+  },
+  {
+   "rank": 111,
+   "word": "часто",
+   "reading": "[ˈt͡ʃastɔ]",
+   "pos": "adverb",
+   "meaning": "frequently, often",
+   "before": "Я ",
+   "blank": "часто",
+   "after": " не сплю всю ніч.",
+   "translation": "I often stay up all night.",
+   "credit": "Tatoeba #6924385 (deniko) / #252208 (CK)",
    "lang": "uk"
   },
   {
@@ -67,7 +80,7 @@
    "lang": "uk"
   },
   {
-   "rank": 1441,
+   "rank": 1440,
    "word": "ворота",
    "reading": "[wɔˈrɔtɐ]",
    "pos": "noun",
@@ -80,7 +93,7 @@
    "lang": "uk"
   },
   {
-   "rank": 1712,
+   "rank": 1711,
    "word": "щовечора",
    "reading": "[ʃt͡ʃɔˈʋɛt͡ʃɔrɐ]",
    "pos": "adverb",

@@ -15,7 +15,20 @@
    "lang": "zh-HK"
   },
   {
-   "rank": 1107,
+   "rank": 816,
+   "word": "愛",
+   "reading": "oi3",
+   "pos": "",
+   "meaning": "to love; to be fond of",
+   "before": "佢永遠都會咁",
+   "blank": "愛",
+   "after": "佢。",
+   "translation": "He will always love her.",
+   "credit": "Tatoeba #5355335 (nickyeow) / #1392349 (CM)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 1103,
    "word": "朝早",
    "reading": "ziu1 zou2",
    "pos": "",
@@ -41,7 +54,20 @@
    "lang": "zh-HK"
   },
   {
-   "rank": 1719,
+   "rank": 1413,
+   "word": "興奮",
+   "reading": "hing1 fan5",
+   "pos": "",
+   "meaning": "excited; excitement",
+   "before": "我",
+   "blank": "興奮",
+   "after": "到講唔到嘢。",
+   "translation": "I held my breath in excitement.",
+   "credit": "Tatoeba #395197 (nickyeow) / #256944 (CM)",
+   "lang": "zh-HK"
+  },
+  {
+   "rank": 1717,
    "word": "衝動",
    "reading": "cung1 dung6",
    "pos": "",
@@ -51,19 +77,6 @@
    "after": "想買嘢。",
    "translation": "I have an urge to buy something.",
    "credit": "Tatoeba #750823 (kaenif) / #750813 (CM)",
-   "lang": "zh-HK"
-  },
-  {
-   "rank": 1400,
-   "word": "最尾",
-   "reading": "zeoi3 mei1",
-   "pos": "",
-   "meaning": "last, last position",
-   "before": "",
-   "blank": "最尾",
-   "after": "走嘅人係邊個？",
-   "translation": "Who was the last one here?",
-   "credit": "Tatoeba #12027502 (thesilhouette) / #11957750 (sundown)",
    "lang": "zh-HK"
   },
   {
@@ -90,19 +103,6 @@
    "after": "好靚。",
    "translation": "I'm not in a good mood either.",
    "credit": "Tatoeba #6485007 (nickyeow) / #4748503 (marllboro06)",
-   "lang": "zh-HK"
-  },
-  {
-   "rank": 803,
-   "word": "嗰樣",
-   "reading": "go2 joeng6",
-   "pos": "",
-   "meaning": "that type; that kind",
-   "before": "",
-   "blank": "嗰樣",
-   "after": "嘢唔會好貴嘅。",
-   "translation": "That won't cost much.",
-   "credit": "Tatoeba #12056896 (thesilhouette) / #12056702 (sundown)",
    "lang": "zh-HK"
   }
  ]

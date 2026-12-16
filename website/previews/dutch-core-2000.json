@@ -2,6 +2,19 @@
  "source": "Cloze Enough - Dutch - Core 2000.apkg",
  "cards": [
   {
+   "rank": 253,
+   "word": "zwemmen",
+   "reading": "/ˈzʋɛ.mə(n)/",
+   "pos": "verb",
+   "meaning": "to swim",
+   "before": "Hij was te oud om te ",
+   "blank": "zwemmen",
+   "after": ".",
+   "translation": "He was too old to swim.",
+   "credit": "Tatoeba #5241929 (PaulP) / #428888 (dominiko)",
+   "lang": "nl"
+  },
+  {
    "rank": 1114,
    "word": "rusten",
    "reading": "/ˈrʏstə(n)/",

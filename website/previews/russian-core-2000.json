@@ -2,6 +2,19 @@
  "source": "Cloze Enough - Russian - Core 2000.apkg",
  "cards": [
   {
+   "rank": 282,
+   "word": "муж",
+   "reading": "[muʂ]",
+   "pos": "noun",
+   "meaning": "husband",
+   "before": "Он - идеальный ",
+   "blank": "муж",
+   "after": " для меня.",
+   "translation": "He is an ideal husband for me.",
+   "credit": "Tatoeba #6553360 (fjay69) / #297524 (CK)",
+   "lang": "ru"
+  },
+  {
    "rank": 1113,
    "word": "театр",
    "reading": "[tʲɪˈat(ə)r]",
