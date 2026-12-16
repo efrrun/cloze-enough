@@ -8,7 +8,7 @@
   <meta name="description" content="{% block description %}Frequency-ordered Anki vocabulary decks where every word comes in a real sentence. Built from open data, reviewed by native speakers.{% endblock %}">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#003a2a">
-  {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel", "/admin")) or (product is defined and product.hidden) %}<meta name="robots" content="noindex">{% endif %}
+  {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel", "/admin", "/signin", "/account", "/study")) or (product is defined and product.hidden) %}<meta name="robots" content="noindex">{% endif %}
   <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
   <meta property="og:site_name" content="{{ site_name }}">
   <meta property="og:type" content="website">
@@ -30,7 +30,7 @@
   <div class="felt">
     <header class="site-header wrap">
       <a class="logo" href="/" aria-label="{{ site_name }} home">Cloze <span class="logo-gap">Enough</span></a>
-      <nav aria-label="Main"><a href="/#decks">Decks</a><a href="/about">About</a><a href="/resend">Lost your link?</a><a href="mailto:{{ support_email }}">Contact</a></nav>
+      <nav aria-label="Main"><a href="/#decks">Decks</a><a href="/about">About</a><a href="/resend">Lost your link?</a><a href="mailto:{{ support_email }}">Contact</a>{% if request.state.user %}<a href="/account">Your decks</a>{% else %}<a href="/signin">Sign in</a>{% endif %}</nav>
     </header>
     {% block band %}{% endblock %}
   </div>

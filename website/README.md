@@ -168,6 +168,27 @@ start Docker on login.
    so you're emailed if the site goes down.
 9. Back up `data/shop.db` regularly (it holds your orders and download tokens).
 
+## Accounts and online study
+
+Buyers can sign in (Google), see their decks at `/account`, download them again at any time, and study them
+online at `/study/<deck>` with FSRS scheduling (`app/study.py`, the `fsrs` package). Progress is stored in D1
+(`migrations/0002_accounts_study.sql`).
+
+**Putting a deck online.** Each deck needs its study files in KV. With a built deck from Google Drive:
+
+```
+set CLOUDFLARE_API_TOKEN=...      (the same token as the GitHub secret)
+set CLOUDFLARE_ACCOUNT_ID=...
+python scripts/make_study.py "Cloze Enough - Cantonese - Spoken 2000.apkg" cantonese-spoken-2000 --upload
+```
+
+This uploads the .apkg (what downloads serve) and `study/<slug>/ids.json`, `cards.json` and `audio-1..4.bin`.
+Run it again after every rebuild. Never commit `build/study`: it is paid content.
+
+**Trying it locally.** `DEV_LOGIN=1 OWNER_EMAILS=you@example.com uvicorn app.main:app`, then sign in at
+`/signin` with that email (the local test form; it never exists on Workers). Owner emails see every deck. Put
+the study files in `files/study/<slug>/` (`make_study.py` writes them to `build/study/`).
+
 ## Lost download links
 
 Buyers can get fresh links at `/resend` by entering their checkout email. It needs Resend set

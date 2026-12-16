@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign in | {{ site_name }}{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Sign in</h1>
+</div>
+{% endblock %}
+{% block content %}
+<section class="notice signin">
+  <p>Sign in to study your decks online and download them again whenever you like.
+     Decks you bought before signing in appear once you sign in with the same email address.</p>
+  {% if google %}
+  <a class="btn-quiet btn-wide" href="/auth/google?next={{ next | urlencode }}">Continue with Google</a>
+  {% else %}
+  <p class="fine">Sign-in isn't switched on yet. Your download links still work, and <a href="/resend">you can get a new one here</a>.</p>
+  {% endif %}
+  {% if dev %}
+  <form class="resend-form" action="/auth/dev" method="get">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="dev-email">Local test sign-in (only on your own machine)</label>
+    <input id="dev-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+    <button class="btn-quiet" type="submit">Sign in</button>
+  </form>
+  {% endif %}
+  <p class="fine">We keep your email address, your name and your study history, and nothing else.
+     See the <a href="/privacy">privacy policy</a>.</p>
+</section>
+{% endblock %}

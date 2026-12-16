@@ -1,8 +1,10 @@
 """Online study with FSRS (the Free Spaced Repetition Scheduler).
 
-Card text for each deck lives in deck storage (KV on Workers, files/ locally) at
-study/<slug>/cards.json, written by scripts/make_study.py from a built .apkg.
-It is served only to users who own the deck, never from /static.
+Each deck's study files live in deck storage (KV on Workers, files/ locally)
+under study/<slug>/, written by scripts/make_study.py from a built .apkg:
+ids.json (card ids in study order; the only file the server parses), cards.json
+(note text, sent as-is to the browser) and audio-<tier>.bin. They are served
+only to users who own the deck, never from /static.
 
 Scheduling uses the `fsrs` package (py-fsrs, MIT) on the server. Each answer
 updates card_state and appends to review_log, so progress follows the user
@@ -23,7 +25,9 @@ DAY_ROLLOVER_HOURS = 4
 # When nothing else is due, learning cards due this soon are shown early.
 LEARN_AHEAD = timedelta(minutes=20)
 
-_cards_cache: dict[str, list[dict]] = {}
+# Card ids per deck, kept for CARDS_TTL so an updated deck shows up within minutes.
+CARDS_TTL = timedelta(minutes=10)
+_cards_cache: dict[str, tuple[datetime, list[str]]] = {}
 
 
 def _now() -> datetime:
@@ -43,14 +47,20 @@ def content_key(slug: str, name: str = "cards.json") -> str:
     return f"{STUDY_PREFIX}/{slug}/{name}"
 
 
-async def deck_cards(slug: str) -> list[dict] | None:
-    """The deck's cards in study order (by frequency), or None if not uploaded."""
-    if slug not in _cards_cache:
-        raw = await storage.files.get(content_key(slug))
+async def deck_cards(slug: str) -> list[str] | None:
+    """The deck's card ids in study order (by frequency), or None if not uploaded."""
+    cached = _cards_cache.get(slug)
+    if cached is None or _now() - cached[0] > CARDS_TTL:
+        raw = await storage.files.get(content_key(slug, "ids.json"))
         if raw is None:
             return None
-        _cards_cache[slug] = json.loads(raw)["cards"]
-    return _cards_cache[slug]
+        cached = _cards_cache[slug] = (_now(), json.loads(raw)["ids"])
+    return cached[1]
+
+
+def note_of(card_id: str) -> str:
+    """Card ids are "<note guid>/<template>"; siblings share the note part."""
+    return card_id.rsplit("/", 1)[0]
 
 
 def clear_cache() -> None:
@@ -99,24 +109,31 @@ async def queue(user_id: int, slug: str, tz_offset_minutes: int = 0, limit: int 
     cards = await deck_cards(slug)
     if cards is None:
         return {"cards": [], "counts": {"new": 0, "learning": 0, "review": 0}, "missing": True}
-    by_id = {c["id"]: c for c in cards}
     prefs = await settings(user_id, slug)
 
     due_rows = await _store().all(
-        """SELECT card_id, state, due FROM card_state
+        """SELECT * FROM card_state
            WHERE user_id = ? AND deck_slug = ? AND due <= ? ORDER BY due""",
         (user_id, slug, iso(now + LEARN_AHEAD)))
     due_now = [r for r in due_rows if r["due"] <= iso(now)]
     ahead = [r for r in due_rows if r["due"] > iso(now) and r["state"] != State.Review]
 
     start = iso(day_start(now, tz_offset_minutes))
-    introduced = await _store().one(
-        "SELECT count(*) AS n FROM card_state WHERE user_id = ? AND deck_slug = ? AND introduced_at >= ?",
-        (user_id, slug, start))
-    new_left = max(0, prefs["new_per_day"] - int(introduced["n"]))
-    seen = {r["card_id"] for r in await _store().all(
-        "SELECT card_id FROM card_state WHERE user_id = ? AND deck_slug = ?", (user_id, slug))}
-    new_ids = [c["id"] for c in cards if c["id"] not in seen][:new_left]
+    seen_rows = await _store().all(
+        "SELECT card_id, introduced_at FROM card_state WHERE user_id = ? AND deck_slug = ?", (user_id, slug))
+    seen = {r["card_id"] for r in seen_rows}
+    today = [r["card_id"] for r in seen_rows if r["introduced_at"] >= start]
+    new_left = max(0, prefs["new_per_day"] - len(today))
+    # Like Anki's sibling burying: one new card per word a day, so the Cloze card
+    # doesn't follow straight after the Recognise card that gave its answer away.
+    busy_notes = {note_of(cid) for cid in today}
+    new_ids = []
+    for cid in cards:
+        if len(new_ids) >= new_left:
+            break
+        if cid not in seen and note_of(cid) not in busy_notes:
+            new_ids.append(cid)
+            busy_notes.add(note_of(cid))
 
     picked = [(r["card_id"], "review" if r["state"] == State.Review else "learning") for r in due_now]
     picked += [(cid, "new") for cid in new_ids]
@@ -128,13 +145,42 @@ async def queue(user_id: int, slug: str, tz_offset_minutes: int = 0, limit: int 
         "learning": sum(1 for r in due_now if r["state"] != State.Review),
         "review": sum(1 for r in due_now if r["state"] == State.Review),
     }
-    out = [dict(by_id[cid], kind=kind) for cid, kind in picked[:limit] if cid in by_id]
+    known = set(cards)
+    rows = {r["card_id"]: r for r in due_rows}
+    preview = Scheduler(desired_retention=prefs["desired_retention"], enable_fuzzing=False)
+    out = [{"id": cid, "kind": kind, "intervals": intervals(preview, rows.get(cid), now)}
+           for cid, kind in picked[:limit] if cid in known]
     next_due = None
     if not out:
         row = await _store().one(
             "SELECT min(due) AS due FROM card_state WHERE user_id = ? AND deck_slug = ?", (user_id, slug))
         next_due = row["due"] if row else None
     return {"cards": out, "counts": counts, "next_due": next_due, "settings": prefs}
+
+
+def intervals(scheduler: Scheduler, row: dict | None, now: datetime) -> list[str]:
+    """What Again, Hard, Good and Easy would do to this card, as short labels
+    ("1m", "10m", "3d", "2mo") for the answer buttons."""
+    out = []
+    for rating in Rating:
+        card, _ = scheduler.review_card(_to_fsrs(row), rating, review_datetime=now)
+        out.append(short_interval(card.due - now))
+    return out
+
+
+def short_interval(delta: timedelta) -> str:
+    minutes = max(1, round(delta.total_seconds() / 60))
+    if minutes < 60:
+        return f"{minutes}m"
+    hours = round(minutes / 60)
+    if hours < 24:
+        return f"{hours}h"
+    days = round(minutes / 1440)
+    if days < 30:
+        return f"{days}d"
+    if days < 365:
+        return f"{round(days / 30)}mo"
+    return f"{days / 365:.1f}y".replace(".0y", "y")
 
 
 def _to_fsrs(row: dict | None) -> Card:
@@ -157,7 +203,7 @@ async def review(user_id: int, slug: str, card_id: str, rating: int,
     that isn't in the deck or a rating outside 1 to 4."""
     now = now or _now()
     cards = await deck_cards(slug)
-    if cards is None or not any(c["id"] == card_id for c in cards):
+    if cards is None or card_id not in cards:
         raise ValueError("unknown card")
     if rating not in (1, 2, 3, 4):
         raise ValueError("rating must be 1 to 4")

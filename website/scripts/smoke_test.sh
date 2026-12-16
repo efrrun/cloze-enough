@@ -39,4 +39,8 @@ check 404 GET /decks/not-a-deck
 check 200 GET /api/me '"signed_in":false'
 check 401 GET /api/study/cantonese-spoken-2000/queue
 check 404 GET /auth/dev?email=a@example.com
+check 200 GET /signin 'Sign in'
+check 303 GET /account
+check 303 GET /study/cantonese-spoken-2000
+check 200 GET /static/study.js 'data-study'
 exit $fail

@@ -20,9 +20,10 @@ def study_client(client, tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DEV_LOGIN", True)
     study_dir = tmp_path / "files" / "study" / "test-deck"
     study_dir.mkdir(parents=True)
-    cards = [{"id": f"c{i}", "word": f"w{i}", "before": "a ", "after": " b", "meaning": "m"}
-             for i in range(30)]
-    (study_dir / "cards.json").write_text(json.dumps({"cards": cards}))
+    ids = [f"c{i}/0" for i in range(30)] + ["c0/1", "c1/1"]
+    (study_dir / "ids.json").write_text(json.dumps({"ids": ids}))
+    (study_dir / "cards.json").write_text(json.dumps({"notes": [{"word": "w0"}], "cards": []}))
+    (study_dir / "audio-1.bin").write_bytes(b"ID3fake")
     study.clear_cache()
     return c, main
 
@@ -67,32 +68,33 @@ def test_queue_gives_new_cards_up_to_daily_limit(study_client):
     sign_in(c)
     q = c.get("/api/study/test-deck/queue").json()
     assert q["counts"]["new"] == 20
-    assert [card["id"] for card in q["cards"]][:3] == ["c0", "c1", "c2"]
-    assert q["cards"][0]["kind"] == "new" and q["cards"][0]["word"] == "w0"
+    assert [card["id"] for card in q["cards"]][:3] == ["c0/0", "c1/0", "c2/0"]
+    assert q["cards"][0]["id"] == "c0/0" and q["cards"][0]["kind"] == "new"
+    assert q["cards"][0]["intervals"] == ["1m", "6m", "10m", "8d"]
 
 
 def test_review_schedules_with_fsrs_and_logs(study_client):
     c, _ = study_client
     give_order()
     sign_in(c)
-    r = c.post("/api/study/test-deck/review", json={"card_id": "c0", "rating": 3, "duration_ms": 4000},
+    r = c.post("/api/study/test-deck/review", json={"card_id": "c0/0", "rating": 3, "duration_ms": 4000},
                headers=ORIGIN)
     assert r.status_code == 200, r.text
     due = datetime.fromisoformat(r.json()["due"])
     assert timedelta(minutes=5) < due - datetime.now(timezone.utc) < timedelta(minutes=15)
     q = c.get("/api/study/test-deck/queue").json()
     assert q["counts"]["new"] == 19
-    assert "c0" not in [card["id"] for card in q["cards"]]
+    assert "c0/0" not in [card["id"] for card in q["cards"]]
     csv = c.get("/account/history.csv").text
     assert csv.splitlines()[0].startswith("deck_slug,card_id,rating")
-    assert "test-deck,c0,3" in csv
+    assert "test-deck,c0/0,3" in csv
 
 
 def test_easy_card_moves_out_by_days(study_client):
     c, _ = study_client
     give_order()
     sign_in(c)
-    r = c.post("/api/study/test-deck/review", json={"card_id": "c1", "rating": 4}, headers=ORIGIN)
+    r = c.post("/api/study/test-deck/review", json={"card_id": "c1/0", "rating": 4}, headers=ORIGIN)
     due = datetime.fromisoformat(r.json()["due"])
     assert due - datetime.now(timezone.utc) > timedelta(days=1)
 
@@ -103,10 +105,10 @@ def test_due_cards_come_back(study_client):
     give_order()
     user = run(accounts.sign_in("dev", "u", "buyer@example.com", True, "U"))
     then = datetime.now(timezone.utc) - timedelta(days=30)
-    run(study.review(user["id"], "test-deck", "c5", 3, now=then))
-    run(study.review(user["id"], "test-deck", "c5", 3, now=then + timedelta(minutes=10)))
+    run(study.review(user["id"], "test-deck", "c5/0", 3, now=then))
+    run(study.review(user["id"], "test-deck", "c5/0", 3, now=then + timedelta(minutes=10)))
     q = run(study.queue(user["id"], "test-deck"))
-    assert q["cards"][0]["id"] == "c5" and q["cards"][0]["kind"] == "review"
+    assert q["cards"][0]["id"] == "c5/0" and q["cards"][0]["kind"] == "review"
     assert q["counts"]["review"] == 1
 
 
@@ -116,9 +118,9 @@ def test_review_rejects_bad_input_and_cross_site(study_client):
     sign_in(c)
     url = "/api/study/test-deck/review"
     assert c.post(url, json={"card_id": "nope", "rating": 3}, headers=ORIGIN).status_code == 400
-    assert c.post(url, json={"card_id": "c0", "rating": 7}, headers=ORIGIN).status_code == 400
-    assert c.post(url, json={"card_id": "c0", "rating": 3}).status_code == 403
-    assert c.post(url, json={"card_id": "c0", "rating": 3},
+    assert c.post(url, json={"card_id": "c0/0", "rating": 7}, headers=ORIGIN).status_code == 400
+    assert c.post(url, json={"card_id": "c0/0", "rating": 3}).status_code == 403
+    assert c.post(url, json={"card_id": "c0/0", "rating": 3},
                   headers={"origin": "https://evil.example"}).status_code == 403
 
 
@@ -169,7 +171,7 @@ def test_delete_user_removes_study_data_keeps_orders(study_client):
     from app import accounts, db, study
     give_order()
     user = run(accounts.sign_in("dev", "u", "buyer@example.com", True, "U"))
-    run(study.review(user["id"], "test-deck", "c0", 3))
+    run(study.review(user["id"], "test-deck", "c0/0", 3))
     run(accounts.delete_user(user["id"]))
     with db.connect() as conn:
         assert conn.execute("SELECT count(*) FROM review_log").fetchone()[0] == 0
@@ -185,3 +187,78 @@ def test_day_start_rolls_over_at_4am_local():
     assert day_start(now, 480) == datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
     now = datetime(2026, 12, 16, 13, 0, tzinfo=timezone.utc)
     assert day_start(now, 480) == datetime(2026, 12, 16, 12, 0, tzinfo=timezone.utc)
+
+
+def test_one_new_card_per_word_a_day(study_client):
+    c, _ = study_client
+    from app import accounts, study
+    give_order()
+    user = run(accounts.sign_in("dev", "u", "buyer@example.com", True, "U"))
+    for i in range(29):
+        run(study.review(user["id"], "test-deck", f"c{i}/0", 4))
+    run(study.save_settings(user["id"], "test-deck", 50, 0.9))
+    q = run(study.queue(user["id"], "test-deck"))
+    # c0/1 and c1/1 are siblings of cards introduced today, so only c29/0 is new.
+    assert [card["id"] for card in q["cards"]] == ["c29/0"]
+
+
+def test_cards_and_audio_only_for_owners(study_client):
+    c, _ = study_client
+    assert c.get("/api/study/test-deck/cards").status_code == 401
+    sign_in(c, "other@example.com")
+    assert c.get("/api/study/test-deck/cards").status_code == 404
+    c.post("/auth/logout", headers=ORIGIN)
+    give_order()
+    sign_in(c)
+    r = c.get("/api/study/test-deck/cards")
+    assert r.status_code == 200 and r.json()["notes"][0]["word"] == "w0"
+    assert r.headers["cache-control"].startswith("private")
+    r = c.get("/api/study/test-deck/audio/1")
+    assert r.content == b"ID3fake" and "private" in r.headers["cache-control"]
+    assert c.get("/api/study/test-deck/audio/2").status_code == 404
+
+
+def test_short_interval_labels():
+    from app.study import short_interval
+    assert [short_interval(timedelta(seconds=s)) for s in (20, 600, 7200, 86400 * 3, 86400 * 75, 86400 * 400)] == \
+        ["1m", "10m", "2h", "3d", "2mo", "1.1y"]
+
+
+def test_pages_need_sign_in_and_ownership(study_client):
+    c, _ = study_client
+    r = c.get("/study/test-deck", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/signin?next=/study/test-deck"
+    assert c.get("/account", follow_redirects=False).headers["location"] == "/signin?next=/account"
+    assert "Sign in" in c.get("/signin").text
+    sign_in(c, "other@example.com")
+    assert c.get("/study/test-deck", follow_redirects=False).headers["location"] == "/decks/test-deck"
+    assert "No decks on this account yet" in c.get("/account").text
+    assert c.get("/account/download/test-deck").status_code == 404
+
+
+def test_owner_pages_and_permanent_downloads(study_client):
+    c, _ = study_client
+    give_order()
+    sign_in(c)
+    page = c.get("/account").text
+    assert "Study online" in page and "/account/download/test-deck" in page and "Your decks" in page
+    assert 'data-study="test-deck"' in c.get("/study/test-deck").text
+    for _ in range(5):  # no download cap for account holders
+        r = c.get("/account/download/test-deck")
+        assert r.status_code == 200 and r.content == b"fake apkg"
+
+
+def test_signin_next_only_allows_same_site_paths(study_client):
+    from app.account_routes import safe_next
+    assert safe_next("/study/x") == "/study/x"
+    for bad in ("https://evil.example", "//evil.example", "/\\evil.example", None, ""):
+        assert safe_next(bad) == "/account"
+
+
+def test_delete_account_needs_confirmation(study_client):
+    c, _ = study_client
+    sign_in(c)
+    assert c.post("/account/delete", data={"confirm": "nope"}, headers=ORIGIN).status_code == 400
+    r = c.post("/account/delete", data={"confirm": "Delete"}, headers=ORIGIN, follow_redirects=False)
+    assert r.status_code == 303
+    assert not c.get("/api/me").json()["signed_in"]
