@@ -2,6 +2,19 @@
  "source": "Cloze Enough - Korean - Core 2000.apkg",
  "cards": [
   {
+   "rank": 1418,
+   "word": "사탕",
+   "reading": "[sʰa̠tʰa̠ŋ]",
+   "pos": "noun",
+   "meaning": "candy (piece of candy)",
+   "before": "네가 제일 좋아하는 ",
+   "blank": "사탕",
+   "after": " 종류는 뭐야?",
+   "translation": "What kind of candy is your favorite?",
+   "credit": "Tatoeba #11107554 (intertime) / #7046356 (CK)",
+   "lang": "ko"
+  },
+  {
    "rank": 286,
    "word": "몸",
    "reading": "[mo̞m]",

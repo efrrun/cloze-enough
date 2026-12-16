@@ -93,16 +93,16 @@
    "lang": "pt"
   },
   {
-   "rank": 109,
-   "word": "senhor",
-   "reading": "/sẽˈɲoʁ/",
-   "pos": "noun",
-   "meaning": "sir, mister; feudal lord",
-   "before": "Aqui está a sua conta, ",
-   "blank": "senhor",
-   "after": ".",
-   "translation": "Here's your bill, sir.",
-   "credit": "Tatoeba #14035514 (carlosalberto) / #2258661 (_undertoad)",
+   "rank": 46,
+   "word": "quando",
+   "reading": "/ˈkwɐ̃.du/",
+   "pos": "adverb",
+   "meaning": "when; when (during which)",
+   "before": "Eu não sei ",
+   "blank": "quando",
+   "after": " ele vai vir.",
+   "translation": "I don't know when he'll come.",
+   "credit": "Tatoeba #3654767 (Luciosp) / #3562510 (CK)",
    "lang": "pt"
   }
  ]

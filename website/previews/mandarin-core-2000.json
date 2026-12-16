@@ -2,7 +2,7 @@
  "source": "Cloze Enough - Mandarin - Core 2000.apkg",
  "cards": [
   {
-   "rank": 501,
+   "rank": 502,
    "word": "鱼",
    "reading": "yú",
    "pos": "",
@@ -77,6 +77,19 @@
    "after": "。",
    "translation": "He handed the letter to the secretary.",
    "credit": "Tatoeba #338968 (nickyeow) / #299233 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1721,
+   "word": "不在乎",
+   "reading": "bù zài hu",
+   "pos": "",
+   "meaning": "not to care",
+   "before": "我",
+   "blank": "不在乎",
+   "after": "他做什么。",
+   "translation": "I don't care what he does.",
+   "credit": "Tatoeba #846264 (Martha) / #283422 (CK)",
    "lang": "zh-CN"
   },
   {
