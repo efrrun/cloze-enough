@@ -2,7 +2,7 @@
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
 import brand
-from common import OUT, apply_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
+from common import OUT, apply_overrides, load_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
     "tgl": {"code": "tgl", "name": "Tagalog", "title": brand.deck_title("Tagalog", "Core 2000"),
@@ -39,7 +39,8 @@ ELISION_RES = {k: re.compile(r"^(" + "|".join(sorted((re.escape(x) for x in d), 
                for k, d in ELISIONS.items()}
 SKIP_POS = {"name", "character", "symbol", "prefix", "suffix", "infix", "circumfix", "affix", "punct",
             "proverb", "phrase", "romanization", "abbrev", "letter", "num_symbol", "contraction"}
-SKIP_TAGS = {"obsolete", "archaic", "rare", "dated", "misspelling", "nonstandard", "Internet", "slang", "vulgar"}
+SKIP_TAGS = {"obsolete", "archaic", "rare", "dated", "misspelling", "nonstandard", "Internet", "slang", "vulgar",
+             "humorous", "derogatory", "offensive", "pejorative", "dialectal", "euphemistic"}
 POS_NAMES = {"noun": "noun", "verb": "verb", "adj": "adjective", "adv": "adverb", "pron": "pronoun",
              "prep": "preposition", "conj": "conjunction", "intj": "interjection", "particle": "particle",
              "num": "number", "det": "determiner", "classifier": "classifier", "postp": "postposition"}
@@ -116,6 +117,27 @@ def tokens(text, multi, vocab, maxn=4, elision=False):
     return out
 
 
+def proper_nouns(all_sents, elision=False, min_mid=5, share=0.6):
+    """Tokens that are nearly always capitalised in the middle of a sentence: names (Tatoeba's Sami, Ziri, Skura,
+    Juan), places (China, San Diego, Boston). Counting them would teach Spanish china 'porcelain' from 'China'."""
+    mid, cap = collections.Counter(), collections.Counter()
+    for text, _ in all_sents.values():
+        for m in WORD_RE.finditer(text):
+            before = text[:m.start()].rstrip(" \"'“”«»„‘’()¿¡-–—")
+            if not before or before[-1] in ".!?:…":
+                continue                      # sentence-initial: capital letter says nothing
+            raw = m.group()
+            if elision:                       # l'Italie, dell'Italia: look at the word after the clitic
+                em = ELISION_RES[elision].match(norm(raw))
+                if em:
+                    raw = raw[len(raw) - len(em.group(2)):]
+            t = norm(raw)
+            mid[t] += 1
+            if raw[:1].isupper():
+                cap[t] += 1
+    return {t for t, n in mid.items() if n >= min_mid and cap[t] >= share * n}
+
+
 def load_form_overrides(code):
     """overrides/<code>_forms.tsv: token<TAB>base word, for tokens the automatic choice gets wrong.
     Base word '-' drops the token; the token itself as base word keeps it as its own word."""
@@ -162,6 +184,18 @@ def build(code):
     raw = collections.Counter()
     for text, _ in all_sents.values():
         raw.update(tokens(text, multi, vocab, elision=el))
+    # names and places are not vocabulary (German capitalises every noun, Vietnamese splits names into syllables)
+    if not multi and not cfg.get("keep_case"):
+        keep = set(load_overrides(code)) | {t for t, b in load_form_overrides(code).items() if b != "-"}
+        names = proper_nouns(all_sents, el) - keep
+        for t in names:
+            raw.pop(t, None)
+            lemmas.pop(t, None)
+            form2lemma.pop(t, None)
+        print(f"{code}: {len(names)} capitalised tokens treated as names (list in out/{code}/names.txt)")
+        os.makedirs(os.path.join(OUT, code), exist_ok=True)
+        with open(os.path.join(OUT, code, "names.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(sorted(names)) + "\n")
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
         # and n-final words take -g: taong = taon + g ("ilang taong gulang"), which can also be tao + ng

@@ -26,6 +26,11 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 
 - Meanings: the dictionary sense that best matches how the word is translated in real sentences; hand-written
   meanings in `overrides/<code>.tsv` (tagged `meaning_edited`); "X form of Y" glosses map to the base word.
+  A second sense is shown only if the translations support it, and Wiktionary senses tagged slang, vulgar, humorous,
+  derogatory, dialectal and the like are skipped (no "pregnant woman" for Polish ciężarówka 'truck').
+- Names: in `lang_wikt.py` languages (not German or Vietnamese), tokens capitalised in at least 60% of their
+  mid-sentence uses are treated as names and never counted (Tatoeba's Sami, Ziri, Skura; China, San Diego). Each
+  build lists them in `out/<code>/names.txt`; keep a word by adding it to `overrides/<code>.tsv` or `<code>_forms.tsv`.
 - Example sentences: prefer ones whose English uses the card's meaning, then easy, short sentences, then ones with a
   recording. Skipped: profanity (`common.RUDE_EN`, `common.RUDE`), words inside a longer dictionary word, sentence IDs
   in `overrides/bad_sentences.tsv`.
