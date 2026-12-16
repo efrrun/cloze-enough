@@ -49,8 +49,15 @@ def connect():
         conn.close()
 
 
+MIGRATIONS_DIR = config.BASE_DIR / "migrations"
+
+
 def init_db() -> None:
-    """Use local SQLite and the files folder, creating the table if needed."""
+    """Use local SQLite and the files folder, creating the tables if needed.
+
+    Applies migrations/0002 onwards (the files D1 gets) once each, recorded in
+    local_migrations. 0001 is SCHEMA above.
+    """
     store = storage.SQLiteStore(config.DB_PATH)
     store.executescript(SCHEMA)
     with connect() as conn:
@@ -58,6 +65,13 @@ def init_db() -> None:
         columns = {r["name"] for r in conn.execute("PRAGMA table_info(orders)")}
         if "last_resend_at" not in columns:
             conn.execute("ALTER TABLE orders ADD COLUMN last_resend_at TEXT")
+        conn.execute("CREATE TABLE IF NOT EXISTS local_migrations (name TEXT PRIMARY KEY)")
+        done = {r["name"] for r in conn.execute("SELECT name FROM local_migrations")}
+    for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        if path.name.startswith("0001") or path.name in done:
+            continue
+        store.executescript(path.read_text(encoding="utf-8")
+                            + f"\nINSERT INTO local_migrations VALUES ('{path.name}');")
     storage.store = store
     storage.files = storage.DirFiles(config.FILES_DIR)
 

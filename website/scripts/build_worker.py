@@ -36,6 +36,7 @@ dependencies = [
     "python-multipart",
     "stripe",
     "httpx",
+    "fsrs",
 ]
 
 [dependency-groups]

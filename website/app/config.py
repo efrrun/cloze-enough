@@ -52,6 +52,14 @@ def load(env) -> None:
     # shorter than 12 characters, the page is switched off and returns 404.
     g["ADMIN_PASSWORD"] = get("ADMIN_PASSWORD")
 
+    # Accounts. Sign-in sessions last this many days.
+    g["SESSION_DAYS"] = int(get("SESSION_DAYS", "60"))
+    # Comma-separated emails that may study and download every deck, on sale or
+    # not (Ethan, for checking decks). Only Google-verified addresses count.
+    g["OWNER_EMAILS"] = {e.strip().lower() for e in get("OWNER_EMAILS").split(",") if e.strip()}
+    # Local runs only: /auth/dev?email=... signs in without Google. Ignored on Workers.
+    g["DEV_LOGIN"] = get("DEV_LOGIN") == "1"
+
     g["DOWNLOAD_LINK_DAYS"] = int(get("DOWNLOAD_LINK_DAYS", "30"))
     g["MAX_DOWNLOADS"] = int(get("MAX_DOWNLOADS", "10"))
 
