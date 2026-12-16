@@ -24,7 +24,10 @@ call() {  # call <query> [file]: POST to the web app, retrying, and require the 
     # -L follows Apps Script's redirect (as a GET, which is what it expects)
     out=$(curl -sS -L --max-time 600 -H 'Content-Type: text/plain' --data-binary "@$body" \
           "$DRIVE_UPLOAD_URL?key=$(enc "$DRIVE_UPLOAD_KEY")&$q" 2>&1) && [ "$out" = "ok" ] && return 0
-    echo "upload attempt $attempt failed: ${out:0:200}"; sleep $((attempt * 10))
+    # Google answers with an HTML page when the web app is missing, not public or failed: show its title
+    title=$(printf '%s' "$out" | grep -o '<title>[^<]*</title>' | head -1 || true)
+    err=$(printf '%s' "$out" | sed -n 's/.*<div[^>]*>\(Exception[^<]*\|Script function[^<]*\|[^<]*[Ee]rror[^<]*\)<.*/\1/p' | head -1 || true)
+    echo "upload attempt $attempt failed: ${title:-${out:0:200}} ${err}"; sleep $((attempt * 10))
   done
   return 1
 }
