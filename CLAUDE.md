@@ -7,6 +7,7 @@
 - Licences: only CC0, public domain, CC BY, CC BY-SA. Skip NC, ND and unlicensed material (see `free_licence` in `decks/scripts/fetch_data.py`). Every new source gets a row in the tracker's Data sources tab and a line in the deck credits.
 - No scraping of Google Translate or other services whose terms forbid reuse.
 - After each change, add a dated line to the tracker's Update log tab and update the language's Status.
+- The tracker's Summary tab (Ethan's quick view) links each deck and review sample from Languages columns AK and AL. After a final build lands in Drive, put the new `out/<code>/` file links there, since each publish changes the file IDs.
 - A deck is never marked Ready until a native speaker has reviewed `native_review_sample.csv`.
 - Never commit downloaded data or built decks to main (see .gitignore). The workflow publishes each build to Ethan's Google Drive, folder "Cloze Enough/Deck builds" (`out/<code>/`, `out_noaudio/<code>/`), which Claude reads with the Google Drive connector.
 - This repo is public (since 15 Dec 2026, for free Actions minutes). Never commit or upload paid content (built `.apkg` decks, full word lists, audio) or secrets to it, including branches, PRs, releases and Actions artifacts. Builds go to Google Drive (`decks/scripts/publish_build.sh` posts to the Apps Script web app in `decks/scripts/drive_upload.gs`, secrets `DRIVE_UPLOAD_URL` and `DRIVE_UPLOAD_KEY`), never to a branch here. The old `builds` branch was deleted; its last contents are backed up in the project files under `decks/builds-backup/`.
