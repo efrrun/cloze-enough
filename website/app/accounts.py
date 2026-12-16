@@ -57,6 +57,21 @@ async def sign_in(provider: str, sub: str, email: str | None, email_verified: bo
     return user
 
 
+async def attach_order(order_id: int, user_ref: str | None, email: str | None) -> None:
+    """Put a new order in an account: the one that started checkout (Stripe's
+    client_reference_id), else an account whose verified email matches."""
+    user = None
+    if user_ref and str(user_ref).isdigit():
+        user = await _store().one("SELECT id FROM users WHERE id = ?", (int(user_ref),))
+    if user is None and email:
+        user = await _store().one(
+            "SELECT id FROM users WHERE email_verified = 1 AND lower(email) = lower(?) ORDER BY id LIMIT 1",
+            (email.strip(),))
+    if user is not None:
+        await _store().run("UPDATE orders SET user_id = ? WHERE id = ? AND user_id IS NULL",
+                           (user["id"], order_id))
+
+
 async def create_session(user_id: int) -> str:
     """Start a session; returns the raw token for the cookie."""
     token = secrets.token_urlsafe(32)

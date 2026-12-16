@@ -19,7 +19,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from markupsafe import Markup, escape
 
-from . import account_routes, catalog, config, db, emailer, net, storage
+from . import account_routes, accounts, catalog, config, db, emailer, google_auth, net, storage
 from .catalog import CATALOG, by_price_id
 
 logging.basicConfig(level=logging.INFO)
@@ -37,6 +37,7 @@ except ImportError:
 app = FastAPI(title="Cloze Enough", docs_url=None, redoc_url=None, openapi_url=None)
 templates = Jinja2Templates(env=jinja2.Environment(loader=_loader, autoescape=True))
 app.include_router(account_routes.router)
+app.include_router(google_auth.router)
 
 
 def configure() -> None:
@@ -54,7 +55,7 @@ def configure() -> None:
         link_days=config.DOWNLOAD_LINK_DAYS,
         max_downloads=config.MAX_DOWNLOADS,
         can_email=bool(config.RESEND_API_KEY),
-        policies_updated="15 December 2026",
+        policies_updated="16 December 2026",
     )
 
 
@@ -207,7 +208,7 @@ async def healthz():
 # ---------- Checkout ----------
 
 @app.post("/checkout")
-async def create_checkout_session(slug: str = Form(...), consent: str = Form("")):
+async def create_checkout_session(request: Request, slug: str = Form(...), consent: str = Form("")):
     product = CATALOG.get(slug)
     if product is None:
         raise HTTPException(404)
@@ -219,7 +220,11 @@ async def create_checkout_session(slug: str = Form(...), consent: str = Form("")
         raise HTTPException(400, "Please tick the box to confirm immediate delivery.")
     if not config.STRIPE_SECRET_KEY:
         raise HTTPException(503, "Checkout isn't switched on yet.")
+    # Signed in: the order goes straight into this account (see fulfill_checkout).
+    user = getattr(request.state, "user", None)
+    extra = {"client_reference_id": str(user["id"])} if user else {}
     session = await stripe.checkout.Session.create_async(
+        **extra,
         ui_mode="hosted_page",
         mode="payment",
         line_items=[{"price": product.stripe_price_id, "quantity": 1}],
@@ -262,6 +267,8 @@ async def fulfill_checkout(session_id: str):
     )
     if created:
         log.info("New order %s for %s (%s)", order["id"], slug, email)
+    if order["user_id"] is None:
+        await accounts.attach_order(order["id"], getattr(session, "client_reference_id", None), email)
     if email and not order["email_sent"]:
         url = f"{config.SITE_URL}/download/{order['download_token']}"
         if await emailer.send_download_email(email, CATALOG[slug].name, url):

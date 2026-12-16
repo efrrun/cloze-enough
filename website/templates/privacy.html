@@ -8,7 +8,7 @@
 {% endblock %}
 {% block content %}
 <article class="prose">
-  <p>{{ site_name }} collects as little as possible. There are no accounts, no advertising and no tracking or analytics cookies.</p>
+  <p>{{ site_name }} collects as little as possible. Accounts are optional, and there is no advertising and no tracking or analytics cookies.</p>
 
   <h2>What we keep when you buy a deck</h2>
   <ul>
@@ -17,6 +17,21 @@
   </ul>
   <p>We use these only to deliver your deck, send you a new link when you ask for one, give refunds and
      answer your emails. We don't send marketing emails and we never sell or share your details.</p>
+
+  <h2>What we keep if you sign in</h2>
+  <p>Signing in is optional. You need it only to study online or to download your decks again from
+     <a href="/account">Your decks</a>. When you sign in with Google, Google tells us your name, your email address,
+     whether Google has verified it, and an ID number for your Google account. We never see your Google password.
+     We keep:</p>
+  <ul>
+    <li>your name, email address and Google account ID, and when you signed up and last signed in</li>
+    <li>a sign-in cookie on your device (stored only as a scrambled hash on our side), which lasts up to 60 days
+        or until you sign out. It is the only cookie we set, and it's needed for signing in to work.</li>
+    <li>your study progress: for each card you've studied, when you answered, which button you pressed, how long
+        you took and when the card is due next, plus your settings for each deck</li>
+  </ul>
+  <p>If you've bought decks with the same email address, they are added to your account when you sign in.
+     We use your study history only to schedule your cards and to show it back to you.</p>
 
   <h2>What we never see</h2>
   <p>You pay on a checkout page run by Stripe. Your card or bank details go straight to Stripe and Link,
@@ -28,18 +43,22 @@
   <ul>
     <li><strong>Stripe and Link:</strong> payments, receipts, tax and payment support</li>
     {% if can_email %}<li><strong>Resend:</strong> sending your download link by email</li>{% endif %}
-    <li><strong>Cloudflare:</strong> delivering the website securely. Like any web host, it processes your
+    <li><strong>Google:</strong> signing you in, if you choose to</li>
+    <li><strong>Cloudflare:</strong> delivering the website securely and storing accounts and study progress. Like any web host, it processes your
         IP address and basic request details to serve pages and block attacks.</li>
   </ul>
   <p>These providers may process data outside your country, including in the United States.</p>
 
   <h2>How long we keep it</h2>
   <p>We keep order records for as long as we need them to deliver updates and meet tax and accounting
-     record-keeping rules, which in Canada is generally six years. Server logs are kept for a few weeks
-     at most.</p>
+     record-keeping rules, which in Canada is generally six years. Accounts and study progress are kept until you
+     delete them. Server logs are kept for a few weeks at most.</p>
 
   <h2>Your choices</h2>
-  <p>You can ask us to show you, correct or delete the information we hold about you by emailing
+  <p>On <a href="/account">Your decks</a> you can download your whole study history as a spreadsheet and delete your
+     account. Deleting it removes your account, your sign-ins and all study progress at once; your orders stay as sales
+     records.</p>
+  <p>You can also ask us to show you, correct or delete the information we hold about you by emailing
      <a href="mailto:{{ support_email }}">{{ support_email }}</a>. If we delete your order record, we
      can no longer send you a new download link. We'll answer within 30 days. If you're unhappy with our
      answer, you can complain to the privacy regulator where you live. In British Columbia that is the

@@ -122,8 +122,11 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID || vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          OWNER_EMAILS: ${{ secrets.OWNER_EMAILS }}  # a secret, not a var: Actions logs are public
         run: |
-          for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET RESEND_API_KEY ADMIN_PASSWORD; do
+          for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET RESEND_API_KEY ADMIN_PASSWORD GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET OWNER_EMAILS; do
             if [ -n "${!name}" ]; then
               printf '%s' "${!name}" | uv run pywrangler secret put "$name" > /dev/null
               echo "Set $name"
