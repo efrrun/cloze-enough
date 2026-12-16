@@ -1,5 +1,15 @@
 # Changelog (design)
 
+## 2026-12-16, word sets
+
+- `app/catalog.py`: `SAMPLE_MEANINGS` is four sets of five; `sample_words` is one list per set.
+- `catalog.json`: four sets of words per deck (lists on one line each).
+- `templates/index.html`: legend and word cells hold every set stacked (`.swap`, `.alt`, `data-set`); script
+  changes set every third step; intro line reworded; dead copy of the script in the hero block removed.
+- `static/style.css`: `.swap`/`.alt`/`.on`/`.off` fade-and-rise with a per-column delay (`--col`); tokens
+  `--dur-swap`, `--swap-step`; `--reel-hold` 2560ms; reduced-motion line.
+- `tests/test_shop.py`: every listed deck has a word for every meaning in every set.
+
 ## 2026-12-16, deck reel
 
 - `catalog.json`: `sample_words` for every deck (eat, water, friend, tomorrow, good, in that order).

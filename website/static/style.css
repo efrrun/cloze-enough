@@ -3,7 +3,7 @@
  * axes: light+felt/roman-serif/chromatic-red · posture: committed, the felt band is a declared surface · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H and R, ivory tray on jade felt on ivory paper is three surfaces; kept the tray the only raised thing on the felt and set everything else on it flat */
 /* Hallmark · ivory paper, Alegreya and the 中-tile red are by request: Ethan asked for an ivory ground with the mahjong green, blue and red as accents, and picked this mix of G1 and G3 by name */
-/* Hallmark · answered · the Decks section is a reel (16 Dec 2026): rows share a subgrid so one legend names the five meanings every deck shows; four rows in a masked window step up one at a time and loop; still on hover, focus, touch and a hidden tab; "Show all" lists every deck; no JS or reduced motion lists them all */
+/* Hallmark · answered · the Decks section is a reel (16 Dec 2026): rows share a subgrid so one legend names the five meanings every deck shows; four rows in a masked window step up one at a time and loop; still on hover, focus, touch and a hidden tab; "Show all" lists every deck; no JS or reduced motion lists them all; every third step the words change to the next of four meaning sets, a fade-and-rise one column after another, while the list holds still */
 /* Hallmark · waive 37 · noto serif daily only renders the Japanese and Korean tiles, cut to today's sentences · the daily puzzle tiles need Japanese and Korean glyphs that Noto Serif HK lacks, so it is the same outlier role for those scripts */
 /* Hallmark · waive 39b · div.sample-card is the whole tile tray as one tap target · tapping anywhere on the tray turns the face-down tile over */
 /* Hallmark · waive 49b · the rack titles are deck names like "Vietnamese: Core 2000" · a deck name cannot shorten and wraps to two lines at most */
@@ -23,7 +23,7 @@
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms; --dur-reel: 900ms; --reel-hold: 3200ms;
+  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms; --dur-reel: 900ms; --reel-hold: 2560ms; --dur-swap: 360ms; --swap-step: 60ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -252,8 +252,16 @@ main { padding-bottom: var(--space-3xl); }
 .rack h3 a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .rack-name p { color: var(--color-ink-2); margin-top: var(--space-2xs); }
 .rack-words { list-style: none; padding: 0; font: 600 var(--text-lg)/1.2 var(--font-display); color: var(--color-blue); }
-.rack-words li { white-space: nowrap; }
+.rack-words li, .reel-meanings .swap { white-space: nowrap; }
 .rack-words:lang(zh-HK), .rack-words:lang(zh-CN), .rack-words:lang(zh), .rack-words:lang(yue) { font-family: var(--font-outlier); }
+/* Word sets: every set sits in the same cell, so the columns are as wide as the longest word of any set and
+   nothing shifts when they change; only the current set shows. Changing set fades the words up and out and the
+   next ones up and in, one column after another. */
+.swap { display: grid; }
+.swap > .alt { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(0.35em);
+  transition: opacity var(--dur-swap) var(--ease-out) calc(var(--col) * var(--swap-step)), transform var(--dur-swap) var(--ease-out) calc(var(--col) * var(--swap-step)), visibility 0s linear calc(var(--dur-swap) + var(--col) * var(--swap-step)); }
+.swap > .alt.on { opacity: 1; visibility: visible; transform: none; transition-delay: calc(var(--col) * var(--swap-step) + var(--dur-swap) / 2); }
+.swap > .alt.off { transform: translateY(-0.35em); }
 .rack-words .gloss { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .reel-window { position: relative; }
 .reeling .reel-window { overflow: clip; block-size: calc(var(--rack-h) * var(--reel-rows)); --reel-rows: 4;
@@ -406,5 +414,6 @@ main { padding-bottom: var(--space-3xl); }
   .btn:active, .btn-ghost:active { transform: none; }
   .sample-card:not(.revealed):hover .turn .back { transform: none; }
   .reel-track.gliding { transition: none; }  /* the script also never starts the reel */
+  .swap > .alt { transition: none; transform: none; }  /* nor changes the word sets */
 }
 @keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

@@ -5,6 +5,26 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 16 Dec 2026, reel faster, word sets that change (branch `word-sets`)
+
+Ethan asked for a 20% shorter pause between steps, and for a tasteful way to change the example words; he
+expected a sideways conveyor belt to be tiring to watch, and asked for options.
+
+- **Hold 3.2s to 2.56s** (20% less); the glide stays 900ms.
+- **Four sets of five meanings, changed in place.** A sideways belt was rejected: two directions of motion at
+  once (rows rising, words sliding) is busy, and words that never stop can't be read. Flipping each word like a
+  tile was rejected too: 20 to 30 flips at once is noisy, and tiles belong to the felt. Instead, every third step
+  and only while the list holds still, the legend and all words fade up and out and the next set fades up and in,
+  one column at a time (60ms apart), so the change reads as one wave from left to right. Only one thing moves at a
+  time. The sets stack in the same grid cells, so column widths are fixed by the longest word in any set and
+  nothing jumps.
+- Sets: eat/water/friend/tomorrow/good; buy/money/today/work/car; read/book/house/sleep/night;
+  go/see/rain/father/hot. Each word checked in the six decks' word lists. "New" and "small" were dropped
+  (Tagalog `bago` is listed as "before", Cantonese has no plain "small"), "year" too (Korean lists only 해).
+- The intro line no longer lists the meanings, since they change: "Every deck shows its own words for the same
+  meanings, so you can compare them."
+- Fixed: PR 29 put a dead copy of the reel script in the hero block as well (a replace that hit two places).
+
 ## 16 Dec 2026, deck reel and shared sample meanings (branch `deck-reel`)
 
 Ethan passed on a suggestion: the example words on the home page's deck rows should mean the same thing in every

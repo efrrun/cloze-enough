@@ -11,11 +11,7 @@
       "price_display": "",
       "card_count": 2000,
       "script_note": "Traditional characters with Hong Kong glyph forms, Jyutping, and an extra card for writing each word.",
-      "features": [
-        "Jyutping on every word",
-        "Spoken, not written, Cantonese",
-        "Write card for characters"
-      ],
+      "features": ["Jyutping on every word", "Spoken, not written, Cantonese", "Write card for characters"],
       "sample_sentence": {
         "before": "我哋今晚去",
         "word": "食",
@@ -24,11 +20,10 @@
       },
       "screenshots": [],
       "sample_words": [
-        "食",
-        "水",
-        "朋友",
-        "聽日",
-        "好"
+        ["食", "水", "朋友", "聽日", "好"],
+        ["買", "錢", "今日", "工作", "車"],
+        ["讀", "書", "屋", "瞓", "夜晚"],
+        ["去", "見", "落雨", "老竇", "熱"]
       ]
     },
     {
@@ -41,11 +36,7 @@
       "stripe_price_id": "",
       "price_display": "",
       "card_count": 2000,
-      "features": [
-        "Frequency ordered",
-        "Example sentence on every card",
-        "Audio where available"
-      ],
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
       "sample_sentence": {
         "before": "Gusto kong ",
         "word": "kumain",
@@ -54,11 +45,10 @@
       },
       "screenshots": [],
       "sample_words": [
-        "kumain",
-        "tubig",
-        "kaibigan",
-        "bukas",
-        "mabuti"
+        ["kumain", "tubig", "kaibigan", "bukas", "mabuti"],
+        ["bumili", "pera", "ngayon", "trabaho", "kotse"],
+        ["magbasa", "libro", "bahay", "matulog", "gabi"],
+        ["pumunta", "makita", "ulan", "tatay", "mainit"]
       ]
     },
     {
@@ -71,11 +61,7 @@
       "stripe_price_id": "",
       "price_display": "",
       "card_count": 2000,
-      "features": [
-        "Frequency ordered",
-        "Multi-syllable words",
-        "Audio where available"
-      ],
+      "features": ["Frequency ordered", "Multi-syllable words", "Audio where available"],
       "sample_sentence": {
         "before": "Tôi muốn ",
         "word": "ăn",
@@ -84,11 +70,10 @@
       },
       "screenshots": [],
       "sample_words": [
-        "ăn",
-        "nước",
-        "bạn",
-        "ngày mai",
-        "tốt"
+        ["ăn", "nước", "bạn", "ngày mai", "tốt"],
+        ["mua", "tiền", "hôm nay", "việc", "ô tô"],
+        ["đọc", "sách", "nhà", "ngủ", "đêm"],
+        ["đi", "thấy", "mưa", "bố", "nóng"]
       ]
     },
     {
@@ -102,11 +87,7 @@
       "price_display": "",
       "card_count": 2000,
       "script_note": "Simplified characters with pinyin, and an extra card for writing each word.",
-      "features": [
-        "Pinyin on every word",
-        "Simplified characters",
-        "Write card for characters"
-      ],
+      "features": ["Pinyin on every word", "Simplified characters", "Write card for characters"],
       "sample_sentence": {
         "before": "你给你",
         "word": "父母",
@@ -115,11 +96,10 @@
       },
       "screenshots": [],
       "sample_words": [
-        "吃",
-        "水",
-        "朋友",
-        "明天",
-        "好"
+        ["吃", "水", "朋友", "明天", "好"],
+        ["买", "钱", "今天", "工作", "车"],
+        ["读", "书", "房子", "睡觉", "晚上"],
+        ["去", "看", "雨", "父亲", "热"]
       ]
     },
     {
@@ -133,11 +113,7 @@
       "price_display": "",
       "card_count": 2000,
       "script_note": "Kanji with kana readings shown on the back, and an extra card for writing each word.",
-      "features": [
-        "Kana reading on every word",
-        "Frequency ordered",
-        "Write card for kanji"
-      ],
+      "features": ["Kana reading on every word", "Frequency ordered", "Write card for kanji"],
       "sample_sentence": {
         "before": "１",
         "word": "時間",
@@ -146,11 +122,10 @@
       },
       "screenshots": [],
       "sample_words": [
-        "食べる",
-        "水",
-        "友達",
-        "明日",
-        "いい"
+        ["食べる", "水", "友達", "明日", "いい"],
+        ["買う", "お金", "今日", "仕事", "車"],
+        ["読む", "本", "家", "寝る", "夜"],
+        ["行く", "見る", "雨", "父", "暑い"]
       ]
     },
     {
@@ -164,11 +139,7 @@
       "price_display": "",
       "card_count": 2000,
       "script_note": "Hangul in a Korean typeface, set larger for easy reading.",
-      "features": [
-        "Frequency ordered",
-        "Example sentence on every card",
-        "Audio where available"
-      ],
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
       "sample_sentence": {
         "before": "이 국 너무 ",
         "word": "짜요",
@@ -177,11 +148,10 @@
       },
       "screenshots": [],
       "sample_words": [
-        "먹다",
-        "물",
-        "친구",
-        "내일",
-        "좋다"
+        ["먹다", "물", "친구", "내일", "좋다"],
+        ["사다", "돈", "오늘", "일", "자동차"],
+        ["읽다", "책", "집", "자다", "밤"],
+        ["가다", "보다", "비", "아버지", "덥다"]
       ]
     }
   ]
