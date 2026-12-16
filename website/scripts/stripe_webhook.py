@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.stripe.com/v1"
+MARK = "secret_on_worker"  # metadata on endpoints whose signing secret the deploy stored on the Worker
 EVENTS = [
     "checkout.session.completed",
     "checkout.session.async_payment_succeeded",
@@ -53,6 +54,11 @@ def webhook_url(site_url: str) -> str:
 def ensure(site_url: str, secret_file: str, recreate: bool) -> None:
     url = webhook_url(site_url)
     existing = endpoints_for(url)
+    # Only an endpoint this script made has its secret on the Worker. One made by hand (or in the
+    # other Stripe mode, before a switch from a test key to a live key) can't be verified by the
+    # Worker, so replace it.
+    if any(e.get("metadata", {}).get(MARK) != "1" for e in existing):
+        recreate = True
     if existing and not recreate:
         for e in existing:
             missing = sorted(set(EVENTS) - set(e["enabled_events"]))
@@ -64,10 +70,11 @@ def ensure(site_url: str, secret_file: str, recreate: bool) -> None:
         return
     for e in existing:
         call("DELETE", f"/webhook_endpoints/{e['id']}")
-        print(f"Deleted webhook endpoint {e['id']} (its secret was lost)")
+        print(f"Deleted webhook endpoint {e['id']} (the Worker doesn't hold its secret)")
     created = call("POST", "/webhook_endpoints", [
         ("url", url),
         ("description", "Cloze Enough shop: deliver decks after payment"),
+        (f"metadata[{MARK}]", "1"),
         *[("enabled_events[]", ev) for ev in EVENTS],
     ])
     fd = os.open(secret_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
