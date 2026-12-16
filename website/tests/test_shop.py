@@ -523,4 +523,4 @@ def test_home_reel_has_tug_arrows(client):
     c, _ = client
     page = c.get("/").text
     assert 'data-tug="-1"' in page and 'data-tug="1"' in page
-    assert 'aria-label="Pull the decks down"' in page and 'aria-label="Pull the decks up"' in page
+    assert 'data-tug="1" aria-label="Next deck"' in page and 'data-tug="-1" aria-label="Previous deck"' in page

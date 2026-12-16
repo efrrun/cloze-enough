@@ -22,6 +22,13 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 - Hallmark sloplint (render, Cantonese deck page): no new findings. Gate 58 (words a screen) and 39b (the tray as
   one tap target, waived) are as before.
 
+## 16 Dec 2026, tug arrows follow scrolling direction (branch `tug-natural`)
+
+- Ethan: flip the arrows to match natural scrolling. The down arrow now shows the next deck (the list moves up,
+  as when scrolling down a page), the up arrow the previous one. Up comes first, labels "Previous deck" and
+  "Next deck". Hover and press nudges follow the arrow's own direction (`.tug-up`, `.tug-down`).
+- The wait before auto-stepping resumes after a tug is 4s (was 6s).
+
 ## 16 Dec 2026, arrows that tug the reel (branch `reel-tug`)
 
 Ethan asked for up and down arrows by the carousel that "yank" or "tug" the decks with some physics before they

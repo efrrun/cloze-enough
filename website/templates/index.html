@@ -59,8 +59,8 @@
     <div class="reel-controls">
       <button type="button" class="reel-toggle" aria-expanded="false" hidden>Show all {{ products | length }} decks</button>
       <span class="reel-tug">
-        <button type="button" class="tug" data-tug="-1" aria-label="Pull the decks down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button>
-        <button type="button" class="tug" data-tug="1" aria-label="Pull the decks up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>
+        <button type="button" class="tug tug-up" data-tug="-1" aria-label="Previous deck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>
+        <button type="button" class="tug tug-down" data-tug="1" aria-label="Next deck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button>
       </span>
     </div>
   </div>
@@ -71,7 +71,7 @@
   // one deck and loops round, and every third step the words change to the next set of meanings,
   // column by column, while the list holds still. It holds still while a pointer is over it, something in it has focus,
   // a finger has just touched it, or the tab is hidden. The button lists every deck instead.
-  // The two arrows tug the list a deck up or down on a spring: it shoots past the slot, bounces and
+  // The two arrows tug the list a deck on a spring, pointing the way you'd scroll (down shows the next deck): it shoots past the slot, bounces and
   // settles, and the rows stretch apart and bunch up as it moves, like cars on a rope.
   (function () {
     var reel = document.querySelector('[data-reel]');
@@ -129,7 +129,7 @@
       ti += dir; v += dir * KICK;
       if (ti < 0) { ti += n; y += n * h; }       // the copy below matches: jump there unseen, then pull
       if (ti > n) { ti -= n; y -= n * h; }
-      held = Date.now() + 6000;                   // let the reader look before it moves on by itself
+      held = Date.now() + 4000;                   // let the reader look before it moves on by itself
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     }
     reel.querySelectorAll('[data-tug]').forEach(function (b) {
