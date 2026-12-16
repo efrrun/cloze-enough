@@ -12,7 +12,8 @@
   <a class="btn btn-lg" href="{{ download_url }}">Download the deck</a>
   <p class="fine">The file is <span class="file-name">{{ product.file }}</span>. This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
     {% if order.email_sent %}We've also emailed it to {{ order.email }}.{% endif %}
-    Lost it later? <a href="/resend">Get a new link</a>.</p>
+    {% if request.state.user %}It's also in <a href="/account">Your decks</a>, where you can study it online and download it again any time.
+    {% else %}Lost it later? <a href="/resend">Get a new link</a>, or <a href="/signin?next=/account">sign in</a> with this email address to keep it in Your decks.{% endif %}</p>
   <h2>Installing the deck</h2>
   <ol>
     <li>Open Anki on your computer.</li>

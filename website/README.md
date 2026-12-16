@@ -174,10 +174,27 @@ Buyers can sign in (Google), see their decks at `/account`, download them again 
 online at `/study/<deck>` with FSRS scheduling (`app/study.py`, the `fsrs` package). Progress is stored in D1
 (`migrations/0002_accounts_study.sql`).
 
+**Switching on Google sign-in** (free, about 10 minutes):
+
+1. Go to [Google Cloud console](https://console.cloud.google.com/) and create a project called Cloze Enough.
+2. Open **Google Auth Platform**. Under Branding, set the app name "Cloze Enough" and the support email. Under
+   Audience, choose External, then **Publish app** (basic sign-in needs no Google review; while it says
+   "Testing", only listed test users can sign in).
+3. Under Clients, create a client of type **Web application** with
+   - Authorized JavaScript origin: `https://cloze-enough.clozeenough.workers.dev`
+   - Authorized redirect URI: `https://cloze-enough.clozeenough.workers.dev/auth/google/callback`
+4. In GitHub (repo Settings, Secrets and variables, Actions), add the secrets `GOOGLE_CLIENT_ID`,
+   `GOOGLE_CLIENT_SECRET`, and `OWNER_EMAILS` (your own Google address; owners can study and download every deck,
+   including ones not on sale). Keep `OWNER_EMAILS` a secret, not a variable: Actions logs are public.
+5. Re-run the latest "Website on Cloudflare" workflow (or merge anything into `main`). `/signin` then shows
+   "Continue with Google".
+
+If the site moves to its own domain, add the new origin and redirect URI to the client and set `SITE_URL`.
+
 **Putting a deck online.** Each deck needs its study files in KV. With a built deck from Google Drive:
 
 ```
-set CLOUDFLARE_API_TOKEN=...      (the same token as the GitHub secret)
+set CLOUDFLARE_API_TOKEN=...      (a Cloudflare API token with "Workers KV Storage: Edit")
 set CLOUDFLARE_ACCOUNT_ID=...
 python scripts/make_study.py "Cloze Enough - Cantonese - Spoken 2000.apkg" cantonese-spoken-2000 --upload
 ```
