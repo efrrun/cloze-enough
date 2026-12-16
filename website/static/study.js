@@ -221,7 +221,7 @@
     showBtn.hidden = true; rateBox.hidden = false;
     rateBox.querySelector('[data-rating="3"]').focus({ preventScroll: true });
     var note = card._note, tiles = card.classList.contains('has-tiles') && card.querySelector('.turn');
-    if (tiles && typeof pong === 'function') setTimeout(pong, reduce.matches ? 0 : 330);
+    if (tiles && typeof pong === 'function') pong(null, reduce.matches ? 0 : 0.33);
     // Like Anki's answer side: the word's recording, then the sentence's.
     var sounds = soundsOf(note);
     if (sounds.length) setTimeout(function () { play(sounds); }, tiles ? 450 : 0);

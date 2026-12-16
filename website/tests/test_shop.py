@@ -482,6 +482,16 @@ def test_home_page_shows_a_different_sentence_each_day(client):
     assert "Today's puzzle" in html and f'class="face front">{today["blank"][0]}<' in html
 
 
+def test_tile_flip_is_the_same_for_every_language(client):
+    """The daily card is always tiles; the 碰 is only seen (no speech), and a word's tiles turn together."""
+    from pathlib import Path
+    client, main = client
+    html = client.get("/").text
+    assert "has-tiles" in html and "speechSynthesis" not in html and "pong(card, 0.33)" in html
+    css = (Path(__file__).parent.parent / "static" / "style.css").read_text(encoding="utf-8")
+    assert "--stagger" not in css and ".col + .col" not in css
+
+
 def test_deck_rows_share_the_same_meanings(client):
     """Every listed deck has its own word for each meaning in every set, and the home page reel shows them."""
     import json

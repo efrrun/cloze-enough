@@ -1,5 +1,13 @@
 # Changelog (design)
 
+## 2026-12-16, one tile flip for every language
+
+- `templates/base.html`: `pong(card, delay)` called from the tap, one fixed-seed clack, no spoken 碰;
+  `placeCall()` puts the 碰 stamp at a random clear spot in the tray with a random tilt.
+- `static/style.css`: the tiles of a word turn and land together (`--stagger` and the `.col + .col` delays removed);
+  `.call` placed by `--call-x`, `--call-y`, `--call-r`. `static/study.js`: calls `pong(null, 0.33)`.
+- `tests/test_shop.py`: `test_tile_flip_is_the_same_for_every_language` (tiles on the home page, no speech, no stagger).
+
 ## 2026-12-16, revision page with a deck switcher
 
 - `static/apkg.js` (new): reads an .apkg in the browser (zip, Anki's SQLite collection, audio sliced from the file).

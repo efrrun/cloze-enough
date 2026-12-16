@@ -5,6 +5,21 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 16 Dec 2026, one tile flip for every language (thread "Make the tile flip consistent across languages")
+
+- **Ethan asked** for the flip to be the same whatever the day's language, keeping yesterday's Chinese flip and
+  sound, with the 碰 purely visual and landing in a random spot on the tray each time.
+- **All tiles of the word turn together.** Korean and two-character Chinese and Japanese words used to turn one
+  tile after another (90ms apart), so Korean days looked different from one-character days. Now every word turns
+  like yesterday's single Chinese tile, and lands once.
+- **碰 is only seen.** The device voice saying 碰 is gone: it depended on which voices the device had (and some
+  browsers load the voice list late), so it came and went. The stamp now lands at a random clear spot in the
+  tray, off every tile, with a random tilt of up to 12 degrees.
+- **One clack, the same every time.** The noise burst is made once from a fixed seed instead of fresh random
+  noise per flip, and the sound starts from the tap itself (timed on the audio clock to land at 330ms), so
+  browsers no longer mute the first flip.
+- The daily sentences stay Cantonese, Japanese and Korean only, so the home page always has tiles (a test checks).
+
 ## 16 Dec 2026, revision page with a deck switcher (thread "Build the flashcard study page")
 
 - **Ethan asked** for a page just for flashcard revision, a simpler Anki, where buyers switch between the decks

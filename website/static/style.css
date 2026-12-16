@@ -26,7 +26,7 @@
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms; --dur-reel: 900ms; --reel-hold: 2560ms; --dur-swap: 360ms; --swap-step: 60ms;
+  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --dur-reel: 900ms; --reel-hold: 2560ms; --dur-swap: 360ms; --swap-step: 60ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -159,12 +159,9 @@ main:focus { outline: none; }
 .turn .back { transition: background-color var(--dur-micro) ease, transform var(--dur-press) var(--ease-out); }
 .revealed .flip { transform: rotateY(180deg); }
 .revealed .turn { animation: tile-lift var(--dur-flip) var(--ease-in-out); }
-.col + .col .flip { transition-delay: var(--stagger); }
 /* The face is also hidden while it faces away, swapped at the half-way point when the tile is edge on */
 .turn .face { transition: visibility 0s linear calc(var(--dur-flip) / 2); }
-.col + .col .turn .face { transition-delay: calc(var(--dur-flip) / 2 + var(--stagger)); }
 .revealed .turn .front { visibility: visible; }
-.revealed .col + .col .turn { animation-delay: var(--stagger); }
 /* Dealing: on load the tiles drop into the tray one after another, left to right, once */
 .tiles > * { animation: deal var(--dur-deal) var(--ease-out) backwards; }
 .tiles > :nth-child(2) { animation-delay: calc(1 * var(--deal-step)); }
@@ -191,15 +188,16 @@ main:focus { outline: none; }
 .dust i:nth-child(1) { --dx: -20px; --dy: 6px; } .dust i:nth-child(2) { --dx: -10px; --dy: 14px; } .dust i:nth-child(3) { --dx: -28px; --dy: -2px; }
 .dust i:nth-child(4) { --dx: 20px; --dy: 6px; } .dust i:nth-child(5) { --dx: 10px; --dy: 14px; } .dust i:nth-child(6) { --dx: 28px; --dy: -2px; }
 .revealed .dust i { animation: dust var(--dur-dust) var(--ease-out) var(--land) forwards; }
-.revealed .col + .col .dust i { animation-delay: calc(var(--land) + var(--stagger)); }
 @keyframes dust { 0% { opacity: 1; transform: translate(var(--x0), 0) scale(1); } 100% { opacity: 0; transform: translate(calc(var(--x0) + var(--dx)), var(--dy)) scale(0.3); } }
 /* The call: 碰 stamped in the corner of the tray as the tile lands, then gone */
 .tray { position: relative; }
-.call { position: absolute; inset-block-start: var(--space-sm); inset-inline-end: var(--space-md); font: 700 1.75rem/1 var(--font-outlier);
-  color: var(--color-accent-text); opacity: 0; pointer-events: none; }
+/* Where it lands changes with every flip: the script sets --call-x, --call-y (its centre, in the tray) and --call-r
+   (its tilt) on each reveal, somewhere clear of the turned-over word. With scripts off it sits in the top corner. */
+.call { position: absolute; inset-block-start: var(--call-y, calc(var(--space-sm) + 0.875rem)); inset-inline-start: var(--call-x, calc(100% - var(--space-md) - 0.875rem));
+  translate: -50% -50%; font: 700 1.75rem/1 var(--font-outlier); color: var(--color-accent-text); opacity: 0; pointer-events: none; }
 .revealed .call { animation: call var(--dur-call) var(--ease-out) var(--land) both; }
-@keyframes call { 0% { opacity: 0; transform: scale(0.6) rotate(-10deg); } 20% { opacity: 1; transform: scale(1.15) rotate(-4deg); }
-  35% { transform: scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(-4deg); } }
+@keyframes call { 0% { opacity: 0; transform: scale(0.6) rotate(calc(var(--call-r, -4deg) - 6deg)); } 20% { opacity: 1; transform: scale(1.15) rotate(var(--call-r, -4deg)); }
+  35% { transform: scale(1) rotate(var(--call-r, -4deg)); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(var(--call-r, -4deg)); } }
 .jp { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-accent-text); }
 .tray .sent { font: 600 clamp(1.75rem, 2vw + 1rem, 2.5rem)/1.3 var(--font-display); color: var(--color-tile-ink); }
 .tray .sent:lang(zh-HK), .tray .sent:lang(zh) { font-family: var(--font-outlier); }
@@ -604,11 +602,11 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 @media (prefers-reduced-motion: reduce) {
   .tiles > * { animation: none; }
   .flip, .revealed .flip { transform: none; transition: none; }
-  .turn .face, .col + .col .turn .face { transition: opacity var(--dur-reveal) ease; }
+  .turn .face { transition: opacity var(--dur-reveal) ease; }
   .turn .front { transform: none; visibility: visible; opacity: 0; }
   .revealed .turn .front { opacity: 1; }
   .js .revealed .turn .back { opacity: 0; }
-  .revealed .turn, .revealed .col + .col .turn { animation: none; }
+  .revealed .turn { animation: none; }
   .revealed .dust i { animation: none; }
   .revealed .call { animation: call-fade var(--dur-call) ease var(--land) both; }
   .has-tiles { --reveal-at: var(--dur-micro); }
