@@ -36,4 +36,7 @@ check 200 POST /resend 'download link'
 check 410 GET /download/not-a-real-token "isn't available"
 check 404 GET /admin
 check 404 GET /decks/not-a-deck
+check 200 GET /api/me '"signed_in":false'
+check 401 GET /api/study/cantonese-spoken-2000/queue
+check 404 GET /auth/dev?email=a@example.com
 exit $fail

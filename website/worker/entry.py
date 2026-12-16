@@ -7,6 +7,7 @@ app runs here as locally; only storage differs: orders in D1, deck files in KV.
 # Imported at the top so they're captured in the Worker's startup snapshot,
 # keeping per-request CPU time low.
 import fastapi  # noqa: F401
+import fsrs  # noqa: F401
 import jinja2  # noqa: F401
 import stripe  # noqa: F401
 from workers import WorkerEntrypoint
@@ -19,7 +20,7 @@ from app import main as shop
 SETTINGS = [
     "SITE_URL", "SITE_NAME", "SUPPORT_EMAIL", "EMAIL_FROM",
     "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY", "ADMIN_PASSWORD",
-    "TEST_PRICE_ID",
+    "TEST_PRICE_ID", "OWNER_EMAILS", "SESSION_DAYS",
     "BUSINESS_LOCATION", "DOWNLOAD_LINK_DAYS", "MAX_DOWNLOADS",
 ]
 

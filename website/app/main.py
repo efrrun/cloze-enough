@@ -19,7 +19,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from markupsafe import Markup, escape
 
-from . import catalog, config, db, emailer, net, storage
+from . import account_routes, catalog, config, db, emailer, net, storage
 from .catalog import CATALOG, by_price_id
 
 logging.basicConfig(level=logging.INFO)
@@ -36,6 +36,7 @@ except ImportError:
 
 app = FastAPI(title="Cloze Enough", docs_url=None, redoc_url=None, openapi_url=None)
 templates = Jinja2Templates(env=jinja2.Environment(loader=_loader, autoescape=True))
+app.include_router(account_routes.router)
 
 
 def configure() -> None:
@@ -108,7 +109,7 @@ async def security_headers(request: Request, call_next):
     # Success and download URLs act as bearer tokens; don't leak them via Referer.
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.url.path.startswith(("/success", "/download")):
+    if request.url.path.startswith(("/success", "/download", "/account", "/api", "/auth", "/study")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

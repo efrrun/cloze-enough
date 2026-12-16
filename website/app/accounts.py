@@ -1,0 +1,121 @@
+"""User accounts and sign-in sessions.
+
+A user signs in through a provider (Google; 'dev' in local runs only) and gets a
+random session token in an HttpOnly cookie. Only the token's SHA-256 hash is
+stored, so the sessions table can't be used to sign in if it ever leaks.
+
+Orders attach to an account in two ways: checkout made while signed in carries
+the user id (Stripe's client_reference_id), and signing in with a verified email
+claims earlier guest orders placed with that address.
+"""
+import hashlib
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from . import config, storage
+from .catalog import CATALOG
+
+COOKIE = "ce_session"
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _store():
+    return storage.store
+
+
+async def sign_in(provider: str, sub: str, email: str | None, email_verified: bool,
+                  name: str | None) -> dict:
+    """Find or create the user for this provider identity and refresh their details.
+
+    Returns the user row. Claims guest orders with the same email, but only when
+    the provider says the address is verified.
+    """
+    now = _now().isoformat()
+    email = (email or "").strip() or None
+    await _store().run(
+        """INSERT INTO users (provider, provider_sub, email, email_verified, name, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (provider, provider_sub) DO UPDATE SET
+             email = excluded.email, email_verified = excluded.email_verified,
+             name = excluded.name, last_login_at = excluded.last_login_at""",
+        (provider, sub, email, int(bool(email_verified)), name, now, now),
+    )
+    user = await _store().one(
+        "SELECT * FROM users WHERE provider = ? AND provider_sub = ?", (provider, sub))
+    if email and email_verified:
+        await _store().run(
+            "UPDATE orders SET user_id = ? WHERE user_id IS NULL AND lower(email) = lower(?)",
+            (user["id"], email),
+        )
+    return user
+
+
+async def create_session(user_id: int) -> str:
+    """Start a session; returns the raw token for the cookie."""
+    token = secrets.token_urlsafe(32)
+    now = _now()
+    await _store().run(
+        "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+        (_hash(token), user_id, now.isoformat(),
+         (now + timedelta(days=config.SESSION_DAYS)).isoformat()),
+    )
+    return token
+
+
+async def user_for_token(token: str | None) -> dict | None:
+    if not token or len(token) > 100:
+        return None
+    row = await _store().one(
+        """SELECT users.*, sessions.expires_at AS session_expires FROM sessions
+           JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ?""",
+        (_hash(token),),
+    )
+    if row is None or datetime.fromisoformat(row["session_expires"]) < _now():
+        return None
+    return row
+
+
+async def end_session(token: str | None) -> None:
+    if token:
+        await _store().run("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
+
+
+def is_owner_account(user: dict) -> bool:
+    """Accounts listed in OWNER_EMAILS (Ethan) can study and download every deck,
+    including ones not on sale yet. Only verified addresses count."""
+    email = (user.get("email") or "").lower()
+    return bool(email) and bool(user.get("email_verified")) and email in config.OWNER_EMAILS
+
+
+async def owned_slugs(user: dict) -> set[str]:
+    """Slugs of every deck this user may study and download."""
+    if is_owner_account(user):
+        return {p.slug for p in CATALOG.values()}
+    rows = await _store().all(
+        "SELECT DISTINCT product_slug FROM orders WHERE user_id = ?", (user["id"],))
+    return {r["product_slug"] for r in rows}
+
+
+async def owns(user: dict | None, slug: str) -> bool:
+    return user is not None and slug in await owned_slugs(user)
+
+
+async def delete_user(user_id: int) -> None:
+    """Delete an account and all its study data. Orders are kept (they are sales
+    records) but detached from the account."""
+    for sql in (
+        "DELETE FROM review_log WHERE user_id = ?",
+        "DELETE FROM card_state WHERE user_id = ?",
+        "DELETE FROM study_settings WHERE user_id = ?",
+        "DELETE FROM sessions WHERE user_id = ?",
+        "UPDATE orders SET user_id = NULL WHERE user_id = ?",
+        "DELETE FROM users WHERE id = ?",
+    ):
+        await _store().run(sql, (user_id,))
