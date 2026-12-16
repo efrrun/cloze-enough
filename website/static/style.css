@@ -3,7 +3,7 @@
  * axes: light+felt/roman-serif/chromatic-red · posture: committed, the felt band is a declared surface · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H and R, ivory tray on jade felt on ivory paper is three surfaces; kept the tray the only raised thing on the felt and set everything else on it flat */
 /* Hallmark · ivory paper, Alegreya and the 中-tile red are by request: Ethan asked for an ivory ground with the mahjong green, blue and red as accents, and picked this mix of G1 and G3 by name */
-/* Hallmark · answered · the Decks section is a reel (16 Dec 2026): rows share a subgrid so one legend names the five meanings every deck shows; four rows in a masked window step up one at a time and loop; still on hover, focus, touch and a hidden tab; "Show all" lists every deck; no JS or reduced motion lists them all; every third step the words change to the next of four meaning sets, a fade-and-rise one column after another, while the list holds still */
+/* Hallmark · answered · the Decks section is a reel (16 Dec 2026): rows share a subgrid so one legend names the five meanings every deck shows; four rows in a masked window step up one at a time and loop; still on hover, focus, touch and a hidden tab; "Show all" lists every deck; no JS or reduced motion lists them all; every third step the words change to the next of four meaning sets, a fade-and-rise one column after another, while the list holds still; two round arrow buttons under the reel tug it a deck up or down on an under-damped spring (overshoot, bounce, settle) and the rows stretch apart and bunch up as it moves */
 /* Hallmark · waive 37 · noto serif daily only renders the Japanese and Korean tiles, cut to today's sentences · the daily puzzle tiles need Japanese and Korean glyphs that Noto Serif HK lacks, so it is the same outlier role for those scripts */
 /* Hallmark · answered · deck pages carry three sample cards on the felt (16 Dec 2026): stacked in one cell so the band keeps one height, round outline arrows either side of the tray, out in the column gap and gutter so the tray keeps eight tiles a row, every tray in the deck as tall as the tallest (above it on phones, around "Card 1 of 3"), looping; the entering card slides in from its side and its tiles are dealt again; arrow keys and a swipe step too; no JS lists all three; reduced motion crossfades in place */
 /* Hallmark · waive 39b · div.sample-card is the whole tile tray as one tap target · tapping anywhere on the tray turns the face-down tile over */
@@ -287,17 +287,30 @@ main { padding-bottom: var(--space-3xl); }
    nothing shifts when they change; only the current set shows. Changing set fades the words up and out and the
    next ones up and in, one column after another. */
 .swap { display: grid; }
-.swap > .alt { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(0.35em);
+.swap > .alt { grid-area: 1 / 1; transition: opacity var(--dur-swap) var(--ease-out) calc(var(--col) * var(--swap-step) + var(--dur-swap) / 2), transform var(--dur-swap) var(--ease-out) calc(var(--col) * var(--swap-step) + var(--dur-swap) / 2), visibility 0s linear calc(var(--col) * var(--swap-step) + var(--dur-swap) / 2); }
+.js .swap > .alt:not(.on) { opacity: 0; visibility: hidden; transform: translateY(0.35em);
   transition: opacity var(--dur-swap) var(--ease-out) calc(var(--col) * var(--swap-step)), transform var(--dur-swap) var(--ease-out) calc(var(--col) * var(--swap-step)), visibility 0s linear calc(var(--dur-swap) + var(--col) * var(--swap-step)); }
-.swap > .alt.on { opacity: 1; visibility: visible; transform: none; transition-delay: calc(var(--col) * var(--swap-step) + var(--dur-swap) / 2); }
-.swap > .alt.off { transform: translateY(-0.35em); }
+.js .swap > .alt.off:not(.on) { transform: translateY(-0.35em); }
+html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off: the first set only, nothing stacked */
 .rack-words .gloss { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .reel-window { position: relative; }
 .reeling .reel-window { overflow: clip; block-size: calc(var(--rack-h) * var(--reel-rows)); --reel-rows: 4;
   mask-image: linear-gradient(transparent, var(--color-ink) var(--space-lg), var(--color-ink) calc(100% - var(--space-lg)), transparent); }
 .reeling .rack { block-size: var(--rack-h); }
 .reel-track.gliding { transition: transform var(--dur-reel) var(--ease-in-out); }
-.reel-toggle { grid-column: 1 / -1; justify-self: start; margin-top: var(--space-lg); font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-green); background: none; border: 0; padding: var(--space-sm) 0; min-block-size: 44px;
+.reel-controls { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); }
+.reel-tug { display: none; gap: var(--space-xs); }
+.reeling .reel-tug { display: flex; }
+.tug { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border-radius: var(--radius-pill); border: 1px solid var(--color-ink-2);
+  background: var(--color-paper); color: var(--color-green); cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
+.tug svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--dur-press) var(--ease-out); }
+.tug:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.tug:active { transform: scale(0.92); background: var(--color-paper-2); }
+.tug[data-tug="-1"]:active svg { transform: translateY(3px); }
+.tug[data-tug="1"]:active svg { transform: translateY(-3px); }
+.reel-toggle { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-green); background: none; border: 0; padding: var(--space-sm) 0; min-block-size: 44px;
   cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-micro) ease; }
 .reel-toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .rack-buy { display: flex; align-items: center; gap: var(--space-lg); justify-content: flex-end; }
@@ -392,7 +405,7 @@ main { padding-bottom: var(--space-3xl); }
   .reel-window, .reel-track { display: block; }
   .reeling .reel-window { --reel-rows: 3; }
   .rack-name p { display: none; }
-  .rack-words { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); font-size: 1.125rem; }
+  .rack-words { display: flex; flex-wrap: wrap; gap: var(--space-sm); font-size: 1.125rem; }
   .rack-name, .rack-buy, .rack-words { padding-inline: 0; grid-column: auto; }
   .rack { padding-block: var(--space-md); align-content: center; }
   .rack-words .gloss { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; display: block; font: 400 var(--text-xs)/1.3 var(--font-body); color: var(--color-muted); margin-top: var(--space-3xs); }
@@ -432,6 +445,9 @@ main { padding-bottom: var(--space-3xl); }
   .site-footer a:hover { color: var(--color-ink); }
   .site-header nav a:hover, .rack h3 a:hover { text-decoration-color: currentColor; }
   .reel-toggle:hover { text-decoration-color: currentColor; }
+  .tug:hover { background: var(--color-paper-2); border-color: var(--color-green); }
+  .tug[data-tug="-1"]:hover svg { transform: translateY(2px); }
+  .tug[data-tug="1"]:hover svg { transform: translateY(-2px); }
   .deck-arrow:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink-2); }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
 }
@@ -452,7 +468,8 @@ main { padding-bottom: var(--space-3xl); }
   .btn:active, .btn-ghost:active { transform: none; }
   .sample-card:not(.revealed):hover .turn .back { transform: none; }
   .reel-track.gliding { transition: none; }  /* the script also never starts the reel */
-  .swap > .alt { transition: none; transform: none; }  /* nor changes the word sets */
+  .swap > .alt, .js .swap > .alt:not(.on) { transition: none; transform: none; }  /* nor changes the word sets */
+  .tug:active, .tug:active svg { transform: none; }  /* the arrows only show with the reel, which never starts */
   .js .deck-slides > .slide, .js .deck-slides > .slide.on, .js .deck-slides > .slide.leaving { transform: none; }  /* sample cards crossfade in place */
   .slide.redeal .tiles > * { animation: none; }
   .deck-arrow:active { transform: none; }

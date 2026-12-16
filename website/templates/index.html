@@ -56,7 +56,13 @@
       {% endfor %}
       </div>
     </div>
-    <button type="button" class="reel-toggle" aria-expanded="false" hidden>Show all {{ products | length }} decks</button>
+    <div class="reel-controls">
+      <button type="button" class="reel-toggle" aria-expanded="false" hidden>Show all {{ products | length }} decks</button>
+      <span class="reel-tug">
+        <button type="button" class="tug" data-tug="-1" aria-label="Pull the decks down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button>
+        <button type="button" class="tug" data-tug="1" aria-label="Pull the decks up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>
+      </span>
+    </div>
   </div>
 </section>
 <script>
@@ -65,6 +71,8 @@
   // one deck and loops round, and every third step the words change to the next set of meanings,
   // column by column, while the list holds still. It holds still while a pointer is over it, something in it has focus,
   // a finger has just touched it, or the tab is hidden. The button lists every deck instead.
+  // The two arrows tug the list a deck up or down on a spring: it shoots past the slot, bounces and
+  // settles, and the rows stretch apart and bunch up as it moves, like cars on a rope.
   (function () {
     var reel = document.querySelector('[data-reel]');
     if (!reel || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -93,7 +101,40 @@
       track.classList.toggle('gliding', animate);
       track.style.transform = 'translateY(' + (-i * h) + 'px)';
     }
-    function still() { return hover || focus || held > Date.now() || document.hidden; }
+    function still() { return hover || focus || held > Date.now() || document.hidden || raf; }
+    // The tug: a damped spring (stiff, under-damped so it overshoots and bounces), driven frame by frame.
+    var y = 0, v = 0, ti = 0, raf = 0, last = 0, K = 420, C = 15, KICK = 900;
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+      for (var s = 0; s < 4; s++) { var a = K * (ti * h - y) - C * v; v += a * dt / 4; y += v * dt / 4; }
+      track.style.transform = 'translateY(' + (-y) + 'px)';
+      var top = y / h, rows_ = track.children;
+      for (var k = 0; k < rows_.length; k++) {  // rows further from the middle trail more: the stretch
+        var off = Math.max(-16, Math.min(16, v * 0.0045 * (k - top - (rows() - 1) / 2)));
+        rows_[k].style.transform = off ? 'translateY(' + off.toFixed(1) + 'px)' : '';
+      }
+      if (Math.abs(ti * h - y) < 0.5 && Math.abs(v) < 8) {
+        raf = 0; v = 0; i = ti % n; ti = i; y = i * h;
+        for (var j = 0; j < rows_.length; j++) rows_[j].style.transform = '';
+        place(false); return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function tug(dir) {
+      if (!on || !h) return;
+      if (!raf) {  // start from where the list is now, even mid-glide
+        var m = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+        y = -m.m42; ti = i; v = 0; track.classList.remove('gliding');
+      }
+      ti += dir; v += dir * KICK;
+      if (ti < 0) { ti += n; y += n * h; }       // the copy below matches: jump there unseen, then pull
+      if (ti > n) { ti -= n; y -= n * h; }
+      held = Date.now() + 6000;                   // let the reader look before it moves on by itself
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }
+    reel.querySelectorAll('[data-tug]').forEach(function (b) {
+      b.addEventListener('click', function () { tug(+b.dataset.tug); });
+    });
     function tick() {
       timer = setTimeout(tick, hold + glide);
       if (still()) return;
@@ -112,7 +153,8 @@
       timer = setTimeout(tick, hold);
     }
     function stop() {
-      on = false; clearTimeout(timer);
+      on = false; clearTimeout(timer); cancelAnimationFrame(raf); raf = 0;
+      racks.forEach(function (r) { r.style.transform = ''; });
       track.querySelectorAll('.reel-copy').forEach(function (c) { c.remove(); });
       reel.classList.remove('reeling'); reel.style.removeProperty('--rack-h'); track.classList.remove('gliding'); track.style.transform = '';
       toggle.textContent = 'Scroll through the decks'; toggle.setAttribute('aria-expanded', 'true');
@@ -122,7 +164,7 @@
     win.addEventListener('focusin', function (e) {
       focus = true;
       var k = racks.indexOf(e.target.closest('.rack'));  // bring a deck reached by Tab fully into view
-      if (on && k >= 0 && (k < i || k >= i + rows())) { i = Math.min(k, n - rows()); place(true); }
+      if (on && !raf && k >= 0 && (k < i || k >= i + rows())) { i = Math.min(k, n - rows()); place(true); }
     });
     win.addEventListener('focusout', function () { focus = false; });
     win.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') held = Date.now() + 8000; });
