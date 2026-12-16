@@ -10,6 +10,11 @@
   `.deck-arrow`, `.deck-count`; 60rem, 40rem, hover and reduced-motion lines; a Hallmark "answered" line.
 - `tests/test_shop.py`: three cards on the felt, the rest under "More cards".
 
+## 2026-12-16, tug arrows follow scrolling
+
+- `templates/index.html`: up arrow (previous deck) first, down arrow (next deck) second; 4s wait after a tug.
+- `static/style.css`: nudges keyed on `.tug-up`/`.tug-down`. `tests/test_shop.py`: new labels.
+
 ## 2026-12-16, tug arrows
 
 - `templates/index.html`: `.reel-controls` row with the toggle and `.reel-tug` (two `.tug` buttons, inline SVG

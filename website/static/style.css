@@ -308,8 +308,8 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
   transition: transform var(--dur-press) var(--ease-out); }
 .tug:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .tug:active { transform: scale(0.92); background: var(--color-paper-2); }
-.tug[data-tug="-1"]:active svg { transform: translateY(3px); }
-.tug[data-tug="1"]:active svg { transform: translateY(-3px); }
+.tug-down:active svg { transform: translateY(3px); }
+.tug-up:active svg { transform: translateY(-3px); }
 .reel-toggle { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-green); background: none; border: 0; padding: var(--space-sm) 0; min-block-size: 44px;
   cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-micro) ease; }
 .reel-toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
@@ -446,8 +446,8 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
   .site-header nav a:hover, .rack h3 a:hover { text-decoration-color: currentColor; }
   .reel-toggle:hover { text-decoration-color: currentColor; }
   .tug:hover { background: var(--color-paper-2); border-color: var(--color-green); }
-  .tug[data-tug="-1"]:hover svg { transform: translateY(2px); }
-  .tug[data-tug="1"]:hover svg { transform: translateY(-2px); }
+  .tug-down:hover svg { transform: translateY(2px); }
+  .tug-up:hover svg { transform: translateY(-2px); }
   .deck-arrow:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink-2); }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
 }
