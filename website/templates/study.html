@@ -1,55 +1,90 @@
 {% extends "base.html" %}
-{% block title %}Study {{ product.language }} | {{ site_name }}{% endblock %}
+{% block title %}{% if product %}Study {{ product.language }}{% else %}Study{% endif %} | {{ site_name }}{% endblock %}
 {% block band %}
-<div class="study wrap" data-study="{{ product.slug }}" data-language="{{ product.language }}">
-  <div class="study-bar">
-    <h1 class="study-title">{{ product.language }}: {{ product.product }}</h1>
-    <p class="study-counts num" aria-label="Cards left today">
-      <span>New <b data-count="new">0</b></span>
-      <span>Learning <b data-count="learning">0</b></span>
-      <span>Review <b data-count="review">0</b></span>
-    </p>
-  </div>
-
-  <div class="study-stage" aria-live="polite">
-    {% if not ready %}
-    <div class="study-state">
-      <p class="study-state-head">This deck's online cards aren't ready yet.</p>
-      <p>You can still <a href="/account/download/{{ product.slug }}">download it for Anki</a>.</p>
-    </div>
-    {% else %}
-    <div class="study-state" data-state="loading">
-      <div class="tray tray-skeleton" aria-hidden="true"></div>
-      <p>Dealing your cards…</p>
-    </div>
-    <noscript><div class="study-state"><p class="study-state-head">Studying online needs JavaScript.</p>
-      <p>Switch it on, or <a href="/account/download/{{ product.slug }}">download the deck for Anki</a>.</p></div></noscript>
-    {% endif %}
-  </div>
-
-  <div class="study-actions" hidden>
-    <button class="btn-ghost study-show" type="button" data-show>Show answer <kbd>Space</kbd></button>
-    <div class="rate" role="group" aria-label="How well did you know it?" hidden>
-      <button type="button" class="rate-btn" data-rating="1">Again <span class="rate-when" data-when="1"></span></button>
-      <button type="button" class="rate-btn" data-rating="2">Hard <span class="rate-when" data-when="2"></span></button>
-      <button type="button" class="rate-btn" data-rating="3">Good <span class="rate-when" data-when="3"></span></button>
-      <button type="button" class="rate-btn" data-rating="4">Easy <span class="rate-when" data-when="4"></span></button>
-    </div>
-  </div>
-  <div class="study-reveal" data-answer aria-live="polite"></div>
-  <p class="study-status" data-status role="status"></p>
+{% if not decks %}
+<div class="page-head wrap">
+  <h1>Study</h1>
 </div>
+{% else %}
+<div class="study wrap{% if decks | length > 1 %} has-rail{% endif %}" data-study="{{ product.slug }}" data-language="{{ product.language }}">
+  {% if decks | length > 1 %}
+  <nav class="deck-rail" aria-label="Your decks" data-rail>
+    <button class="deck-switch" type="button" aria-expanded="false" aria-controls="deck-list" data-switch>
+      <span>Switch deck</span> <span class="deck-switch-count num">{{ decks | length }} decks</span>
+    </button>
+    <ul class="deck-list" id="deck-list" role="list">
+      {% for d in decks %}
+      <li><a class="deck-link" href="/study/{{ d.slug }}" data-deck="{{ d.slug }}"{% if d.slug == product.slug %} aria-current="page"{% endif %}>
+        <span class="deck-name">{{ d.language }}</span>
+        <span class="deck-due num" data-due>{% if not d.ready %}Not online yet{% elif d.counts.review + d.counts.learning + d.counts.new == 0 %}Done for today{% else %}{% if d.counts.review + d.counts.learning %}{{ d.counts.review + d.counts.learning }} due{% endif %}{% if (d.counts.review + d.counts.learning) and d.counts.new %}, {% endif %}{% if d.counts.new %}{{ d.counts.new }} new{% endif %}{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  <div class="study-main">
+    <div class="study-bar">
+      <h1 class="study-title" data-title>{{ product.language }}: {{ product.product }}</h1>
+      <p class="study-counts num" aria-label="Cards left today">
+        <span>New <b data-count="new">{{ deck.counts.new if deck.ready else 0 }}</b></span>
+        <span>Learning <b data-count="learning">{{ deck.counts.learning if deck.ready else 0 }}</b></span>
+        <span>Review <b data-count="review">{{ deck.counts.review if deck.ready else 0 }}</b></span>
+      </p>
+    </div>
+
+    <div class="study-stage" aria-live="polite">
+      {% if not ready %}
+      <div class="study-state">
+        <p class="study-state-head">This deck's online cards aren't ready yet.</p>
+        <p>You can still <a href="/account/download/{{ product.slug }}">download it for Anki</a>.</p>
+      </div>
+      {% else %}
+      <div class="study-state" data-state="loading">
+        <div class="tray tray-skeleton" aria-hidden="true"></div>
+        <p>Dealing your cards…</p>
+      </div>
+      <noscript><div class="study-state"><p class="study-state-head">Studying online needs JavaScript.</p>
+        <p>Switch it on, or <a href="/account/download/{{ product.slug }}">download the deck for Anki</a>.</p></div></noscript>
+      {% endif %}
+    </div>
+
+    <div class="study-actions" hidden>
+      <button class="btn-ghost study-show" type="button" data-show>Show answer <kbd>Space</kbd></button>
+      <div class="rate" role="group" aria-label="How well did you know it?" hidden>
+        <button type="button" class="rate-btn" data-rating="1">Again <span class="rate-when" data-when="1"></span></button>
+        <button type="button" class="rate-btn" data-rating="2">Hard <span class="rate-when" data-when="2"></span></button>
+        <button type="button" class="rate-btn" data-rating="3">Good <span class="rate-when" data-when="3"></span></button>
+        <button type="button" class="rate-btn" data-rating="4">Easy <span class="rate-when" data-when="4"></span></button>
+      </div>
+    </div>
+    <div class="study-reveal" data-answer aria-live="polite"></div>
+    <p class="study-status" data-status role="status"></p>
+  </div>
+  <script type="application/json" id="study-decks">{{ decks | tojson }}</script>
+</div>
+{% endif %}
 {% endblock %}
 {% block content %}
+{% if not decks %}
+<section class="library">
+  <div class="library-empty">
+    <p>Decks you buy show up here to study, with your progress saved to your account.
+       If you bought one with a different email address, <a href="/resend">get a new download link</a> or <a href="mailto:{{ support_email }}">write to us</a> and we'll move it over.</p>
+    <a class="btn-quiet" href="/#decks">See the decks</a>
+  </div>
+</section>
+{% else %}
 <section class="study-more">
   <div class="study-help">
     <h2>Keys</h2>
     <p><kbd>Space</kbd> shows the answer, then counts as Good. <kbd>1</kbd> to <kbd>4</kbd> answer Again, Hard, Good or Easy. <kbd>R</kbd> plays the audio again.</p>
     <p>Cards come back on a schedule worked out by <a href="https://github.com/open-spaced-repetition/fsrs4anki">FSRS</a>, the same scheduler Anki uses.
        Your progress here is saved to your account; it is separate from Anki on your computer.</p>
+    <p>The page reads the same .apkg file you'd import into Anki. Each deck downloads once per device, then opens straight away.</p>
   </div>
   <form class="study-settings" data-settings>
-    <h2>Settings for this deck</h2>
+    <h2>Settings for <span data-settings-deck>{{ product.language }}</span></h2>
     <label for="new-per-day">New cards a day</label>
     <input id="new-per-day" name="new_per_day" type="number" min="0" max="200" step="1" inputmode="numeric" value="{{ prefs.new_per_day }}">
     <label for="retention">How much to remember</label>
@@ -60,7 +95,9 @@
     <button class="btn-quiet" type="submit">Save settings</button>
     <p class="fine" data-settings-status role="status"></p>
   </form>
-  <p class="study-links"><a href="/account">All your decks</a> <a href="/account/download/{{ product.slug }}">Download for Anki</a></p>
+  <p class="study-links"><a href="/account">All your decks</a> <a href="/account/download/{{ product.slug }}" data-download>Download for Anki</a></p>
 </section>
+<script src="/static/apkg.js" defer></script>
 <script src="/static/study.js" defer></script>
+{% endif %}
 {% endblock %}

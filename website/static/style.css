@@ -16,6 +16,7 @@
 /* Hallmark · reworded the hero lede "Anki decks of the most common words in a language. Every card blanks…" to "Anki decks of the most common words, each in a real sentence." · 58 caps the hero at a head and one sentence */
 /* Hallmark · dropped the dark colour scheme · the felt band is the site's dark surface now, and Ethan asked for an ivory ground */
 /* Hallmark · answered · study and account screens (16 Dec 2026), shape: app screen: /study/<deck> keeps the felt as the work surface, one tray holding the card (tiles for Chinese with the answer face down, typeset otherwise), four ivory-outline answer buttons Again, Hard, Good, Easy with their FSRS intervals, the answer set under the buttons so they never move; states: loading, not uploaded, no script, done for today, failed with retry, answer not saved and retrying. /account lists owned decks as ruled rows with Study online and Download for Anki; red stays off both screens except the turned-over tile */
+/* Hallmark · answered · revision page (16 Dec 2026), shape: app screen: /study is one page for every deck the user owns; with two or more, a deck list sits beside the tray on the felt, like Anki's deck list (deck name, then "3 due, 20 new" or "Done for today"), the open deck marked by a felt-deep fill and an ivory bar, never red; under 60rem it folds into a "Switch deck" button over the card; switching swaps the card in place and the URL follows; the deck is read from its .apkg in the browser, so a first open shows a download line and a thin ivory progress bar; states: loading, downloading, not online yet, no decks, done for today (offers the next deck with cards waiting), failed with retry */
 /* fonts.css is linked from base.html, with the two Latin files preloaded, so fonts start loading with the CSS */
 
 /* Tokens */
@@ -398,7 +399,22 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 
 /* Study online (/study/<deck>): the felt holds the session. One tray, the card on it, the answer under the
    buttons so the buttons never move when it appears. Answer buttons are ivory outlines on the felt, never red. */
-.study { padding-block: var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-lg); max-inline-size: 880px; }
+.study { padding-block: var(--space-xl) var(--space-2xl); display: grid; max-inline-size: 880px; }
+.study-main { display: grid; gap: var(--space-lg); min-width: 0; align-content: start; }
+/* Revision page with two or more decks: the deck list beside the tray, like Anki's deck list */
+.study.has-rail { max-inline-size: var(--container); grid-template-columns: minmax(0, 17rem) minmax(0, 880px); column-gap: var(--space-2xl); align-items: start; }
+.deck-rail { position: sticky; top: var(--space-lg); min-width: 0; }
+.deck-switch { display: none; }
+.deck-list { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-felt-line); }
+.deck-list li { border-bottom: var(--rule-hair) solid var(--color-felt-line); }
+.deck-link { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); min-block-size: 44px; padding: var(--space-xs) var(--space-md); color: var(--color-felt-ink); text-decoration: none;
+  transition: background-color var(--dur-micro) ease; }
+.deck-link[aria-current="page"] { background: var(--color-felt-deep); box-shadow: inset 3px 0 0 var(--color-felt-ink); }
+.deck-link:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: -3px; }
+.deck-name { font: 700 var(--text-lg)/1.5 var(--font-display); overflow-wrap: break-word; min-width: 0; }
+.deck-due { font-size: var(--text-sm); color: var(--color-felt-ink-2); text-align: end; flex-shrink: 0; }
+.study-progress { inline-size: min(100%, 20rem); block-size: 4px; border-radius: var(--radius-pill); background: var(--color-felt-line); overflow: hidden; }
+.study-progress span { display: block; block-size: 100%; background: var(--color-felt-ink); transform: scaleX(0); transform-origin: left center; transition: transform var(--dur-micro) linear; }
 .study-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-xs) var(--space-lg); }
 .study-title { font-size: var(--text-2xl); line-height: 1.1; font-weight: 700; overflow-wrap: break-word; min-width: 0; }
 .study-counts { display: flex; gap: var(--space-lg); font-size: var(--text-sm); color: var(--color-felt-ink-2); }
@@ -500,6 +516,16 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 .signin .btn-quiet { margin-block: var(--space-sm); }
 
 @media (max-width: 60rem) {
+  .study.has-rail { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
+  .deck-rail { position: static; }
+  .deck-switch { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); inline-size: 100%; min-block-size: 44px;
+    padding: var(--space-xs) var(--space-md); border-radius: var(--radius-card); background: transparent; color: var(--color-felt-ink);
+    border: 1px solid var(--color-felt-ink-2); font: 700 var(--text-md)/1.2 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro) ease; }
+  .deck-switch:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
+  .deck-switch-count { font-weight: 400; font-size: var(--text-sm); color: var(--color-felt-ink-2); }
+  .deck-rail.open .deck-switch { background: var(--color-felt-deep); }
+  .js .deck-list { display: none; }
+  .js .deck-rail.open .deck-list { display: block; margin-top: var(--space-xs); }
   .study-more, .account-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero, .product-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-2xl); }
   .felt-deck { margin-inline: 0; }
@@ -567,6 +593,7 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .deck-arrow:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink-2); }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
   .view-btn:not([aria-pressed="true"]):hover { background: var(--color-ink-2); border-color: var(--color-paper); }
+  .deck-link:hover, .deck-switch:hover { background: var(--color-felt-deep); }
   .rate-btn:hover, .play:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink); }
   .study-card:not(.revealed):hover .turn .back { transform: translateY(-3px); background: var(--color-tile-back-hover); }
   .study-settings input:hover, .study-settings select:hover, .delete-form input:hover { border-color: var(--color-ink-2); }
@@ -596,6 +623,7 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .rate-btn:active, .btn-quiet:active, .view-btn:active { transform: none; }
   .study-answer { animation-name: answer-fade; }  /* the answer fades in, without rising */
   .study-card:not(.revealed):hover .turn .back { transform: none; }
+  .study-progress span { transition: none; }  /* the download bar jumps to each new length */
 }
 @keyframes answer-fade { from { opacity: 0; } }
 @keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

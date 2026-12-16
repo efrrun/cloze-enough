@@ -21,9 +21,7 @@ def study_client(client, tmp_path, monkeypatch):
     study_dir = tmp_path / "files" / "study" / "test-deck"
     study_dir.mkdir(parents=True)
     ids = [f"c{i}/0" for i in range(30)] + ["c0/1", "c1/1"]
-    (study_dir / "ids.json").write_text(json.dumps({"ids": ids}))
-    (study_dir / "cards.json").write_text(json.dumps({"notes": [{"word": "w0"}], "cards": []}))
-    (study_dir / "audio-1.bin").write_bytes(b"ID3fake")
+    (study_dir / "ids.json").write_text(json.dumps({"ids": ids, "version": "abc123", "bytes": 9}))
     study.clear_cache()
     return c, main
 
@@ -202,20 +200,56 @@ def test_one_new_card_per_word_a_day(study_client):
     assert [card["id"] for card in q["cards"]] == ["c29/0"]
 
 
-def test_cards_and_audio_only_for_owners(study_client):
+def test_deck_file_only_for_owners_and_cached_by_version(study_client):
     c, _ = study_client
-    assert c.get("/api/study/test-deck/cards").status_code == 401
+    url = "/api/study/test-deck/deck.apkg?v=abc123"
+    assert c.get(url).status_code == 401
     sign_in(c, "other@example.com")
-    assert c.get("/api/study/test-deck/cards").status_code == 404
+    assert c.get(url).status_code == 404
     c.post("/auth/logout", headers=ORIGIN)
     give_order()
     sign_in(c)
-    r = c.get("/api/study/test-deck/cards")
-    assert r.status_code == 200 and r.json()["notes"][0]["word"] == "w0"
-    assert r.headers["cache-control"].startswith("private")
-    r = c.get("/api/study/test-deck/audio/1")
-    assert r.content == b"ID3fake" and "private" in r.headers["cache-control"]
-    assert c.get("/api/study/test-deck/audio/2").status_code == 404
+    r = c.get(url)
+    assert r.status_code == 200 and r.content == b"fake apkg"
+    assert r.headers["cache-control"].startswith("private") and r.headers["etag"] == '"abc123"'
+    r = c.get(url, headers={"if-none-match": '"abc123"'})
+    assert r.status_code == 304 and r.content == b""
+    # The old per-deck card text and audio packs are gone: the page reads the .apkg.
+    assert c.get("/api/study/test-deck/cards").status_code == 404
+
+
+def test_deck_list_counts_and_settings(study_client):
+    c, _ = study_client
+    assert c.get("/api/study/decks").status_code == 401
+    give_order()
+    sign_in(c)
+    decks = c.get("/api/study/decks").json()["decks"]
+    assert [d["slug"] for d in decks] == ["test-deck"]
+    d = decks[0]
+    assert d["ready"] and d["version"] == "abc123" and d["bytes"] == 9
+    assert d["counts"] == {"new": 20, "learning": 0, "review": 0}
+    c.post("/api/study/test-deck/review", json={"card_id": "c0/0", "rating": 1}, headers=ORIGIN)
+    c.post("/api/study/test-deck/settings", json={"new_per_day": 5, "desired_retention": 0.85}, headers=ORIGIN)
+    d = c.get("/api/study/decks").json()["decks"][0]
+    # c0/0 is learning (due in a minute, so not yet due); 1 of 5 new cards used today.
+    assert d["counts"] == {"new": 4, "learning": 0, "review": 0}
+    assert d["settings"] == {"new_per_day": 5, "desired_retention": 0.85}
+
+
+def test_study_page_lists_owned_decks(study_client):
+    c, _ = study_client
+    r = c.get("/study", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/signin?next=/study"
+    sign_in(c, "other@example.com")
+    page = c.get("/study").text
+    assert "Decks you buy show up here" in page and 'href="/study"' in page
+    c.post("/auth/logout", headers=ORIGIN)
+    give_order()
+    sign_in(c)
+    page = c.get("/study").text
+    assert 'data-study="test-deck"' in page and "/static/apkg.js" in page
+    assert "deck-rail" not in page  # one deck: no list to switch between
+    assert c.get("/study/nope").status_code == 404
 
 
 def test_short_interval_labels():
