@@ -15,6 +15,10 @@ def esc(s):
 
 
 # ------------------------------------------------------------------ Tatoeba
+# a no-break space between two words ("zamknął\xa0drzwi") breaks blanking the word; French "Quoi\xa0?" keeps its own
+NBSP_IN_WORDS = re.compile(r"(?<=\w)[\u00a0\u202f](?=\w)")
+
+
 def load_tatoeba(lang):
     """Return list of dicts: id, text, user, en, en_id, en_user (one English translation each)."""
     d = os.path.join(DATA, "tatoeba")
@@ -24,7 +28,7 @@ def load_tatoeba(lang):
         for line in f:
             p = line.rstrip("\n").split("\t")
             if len(p) >= 3:
-                sents[p[0]] = (p[1], p[2])
+                sents[p[0]] = (NBSP_IN_WORDS.sub(" ", p[1]), p[2])
     eng = {}
     with open(f"{d}/eng_linked.tsv", encoding="utf-8") as f:
         next(f)
