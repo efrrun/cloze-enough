@@ -3,6 +3,7 @@
  * axes: light+felt/roman-serif/chromatic-red · posture: committed, the felt band is a declared surface · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H and R, ivory tray on jade felt on ivory paper is three surfaces; kept the tray the only raised thing on the felt and set everything else on it flat */
 /* Hallmark · ivory paper, Alegreya and the 中-tile red are by request: Ethan asked for an ivory ground with the mahjong green, blue and red as accents, and picked this mix of G1 and G3 by name */
+/* Hallmark · answered · the Decks section is a reel (16 Dec 2026): rows share a subgrid so one legend names the five meanings every deck shows; four rows in a masked window step up one at a time and loop; still on hover, focus, touch and a hidden tab; "Show all" lists every deck; no JS or reduced motion lists them all */
 /* Hallmark · waive 37 · noto serif daily only renders the Japanese and Korean tiles, cut to today's sentences · the daily puzzle tiles need Japanese and Korean glyphs that Noto Serif HK lacks, so it is the same outlier role for those scripts */
 /* Hallmark · waive 39b · div.sample-card is the whole tile tray as one tap target · tapping anywhere on the tray turns the face-down tile over */
 /* Hallmark · waive 49b · the rack titles are deck names like "Vietnamese: Core 2000" · a deck name cannot shorten and wraps to two lines at most */
@@ -22,7 +23,7 @@
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms;
+  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms; --dur-reel: 900ms; --reel-hold: 3200ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -234,14 +235,34 @@ main { padding-bottom: var(--space-3xl); }
 .point p { color: var(--color-ink-2); }
 .section-title { font-size: var(--text-section); line-height: 1.05; font-weight: 700; color: var(--color-green); letter-spacing: -0.01em; }
 .decks { padding-top: var(--section-gap-s); }
-.decks .section-title { margin-bottom: var(--space-lg); }
-.rack { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) auto; gap: var(--space-xl); align-items: center; padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.rack h3 { font: 700 var(--text-2xl)/1.1 var(--font-display); color: var(--color-green); }
+.decks .section-title { margin-bottom: var(--space-sm); }
+.decks-key { color: var(--color-ink-2); max-inline-size: 60ch; margin-bottom: var(--space-xl); }
+/* The deck reel: with JS and motion allowed, the racks are a window of four (three on phones) that steps
+   up one deck at a time and loops; the legend over the words column names the five shared meanings.
+   The rows share one column grid (subgrid), so the legend lines up with every deck's words. */
+.reel { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, max-content) auto; column-gap: var(--space-lg); }
+.reel-legend, .reel-window, .reel-track, .rack { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.rack { padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.reel-legend { padding-bottom: var(--space-sm); border-bottom: 2px solid var(--color-green); font-size: var(--text-sm); color: var(--color-muted); }
+.reel-meanings, .rack-words { grid-column: 2 / 7; display: grid; grid-template-columns: subgrid; }
+.rack-name { padding-inline-end: var(--space-md); }
+.rack-buy { grid-column: -2; padding-inline-start: var(--space-md); }
+.rack h3 { font: 700 var(--text-xl)/1.15 var(--font-display); color: var(--color-green); }
 .rack h3 a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; transition: text-decoration-color var(--dur-micro) ease; }
 .rack h3 a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .rack-name p { color: var(--color-ink-2); margin-top: var(--space-2xs); }
-.rack-words { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font: 600 1.5rem/1.2 var(--font-display); color: var(--color-blue); }
-.rack-words:lang(zh-HK), .rack-words:lang(zh), .rack-words:lang(yue) { font-family: var(--font-outlier); }
+.rack-words { list-style: none; padding: 0; font: 600 var(--text-lg)/1.2 var(--font-display); color: var(--color-blue); }
+.rack-words li { white-space: nowrap; }
+.rack-words:lang(zh-HK), .rack-words:lang(zh-CN), .rack-words:lang(zh), .rack-words:lang(yue) { font-family: var(--font-outlier); }
+.rack-words .gloss { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.reel-window { position: relative; }
+.reeling .reel-window { overflow: clip; block-size: calc(var(--rack-h) * var(--reel-rows)); --reel-rows: 4;
+  mask-image: linear-gradient(transparent, var(--color-ink) var(--space-lg), var(--color-ink) calc(100% - var(--space-lg)), transparent); }
+.reeling .rack { block-size: var(--rack-h); }
+.reel-track.gliding { transition: transform var(--dur-reel) var(--ease-in-out); }
+.reel-toggle { grid-column: 1 / -1; justify-self: start; margin-top: var(--space-lg); font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-green); background: none; border: 0; padding: var(--space-sm) 0; min-block-size: 44px;
+  cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-micro) ease; }
+.reel-toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .rack-buy { display: flex; align-items: center; gap: var(--space-lg); justify-content: flex-end; }
 .rack-meta { display: grid; justify-items: end; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .price { font: 700 1.75rem/1 var(--font-display); color: var(--color-accent-text); font-variant-numeric: tabular-nums; }
@@ -328,6 +349,15 @@ main { padding-bottom: var(--space-3xl); }
   .hero, .product-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-2xl); }
   .points-row, .product-about, .preview-head, .mini-grid, .shots { grid-template-columns: minmax(0, 1fr); }
   .rack { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .reel { display: block; }
+  .reel-legend { display: none; }
+  .reel-window, .reel-track { display: block; }
+  .reeling .reel-window { --reel-rows: 3; }
+  .rack-name p { display: none; }
+  .rack-words { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); font-size: 1.125rem; }
+  .rack-name, .rack-buy, .rack-words { padding-inline: 0; grid-column: auto; }
+  .rack { padding-block: var(--space-md); align-content: center; }
+  .rack-words .gloss { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; display: block; font: 400 var(--text-xs)/1.3 var(--font-body); color: var(--color-muted); margin-top: var(--space-3xs); }
   .rack-buy { justify-content: space-between; }
   .rack-meta { justify-items: start; }
 }
@@ -356,6 +386,7 @@ main { padding-bottom: var(--space-3xl); }
   .resend-form input:hover { border-color: var(--color-ink-2); }
   .site-footer a:hover { color: var(--color-ink); }
   .site-header nav a:hover, .rack h3 a:hover { text-decoration-color: currentColor; }
+  .reel-toggle:hover { text-decoration-color: currentColor; }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
 }
 
@@ -374,5 +405,6 @@ main { padding-bottom: var(--space-3xl); }
   .has-tiles { --reveal-at: var(--dur-micro); }
   .btn:active, .btn-ghost:active { transform: none; }
   .sample-card:not(.revealed):hover .turn .back { transform: none; }
+  .reel-track.gliding { transition: none; }  /* the script also never starts the reel */
 }
 @keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

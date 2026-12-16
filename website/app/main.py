@@ -119,7 +119,8 @@ async def security_headers(request: Request, call_next):
 async def index(request: Request):
     return templates.TemplateResponse(
         request, "index.html",
-        {"products": [p for p in CATALOG.values() if not p.hidden], "daily": catalog.daily_card()}
+        {"products": [p for p in CATALOG.values() if not p.hidden], "daily": catalog.daily_card(),
+         "meanings": catalog.SAMPLE_MEANINGS}
     )
 
 

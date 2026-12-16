@@ -22,7 +22,14 @@
         "after": "飯啦。",
         "translation": "Let's go eat tonight."
       },
-      "screenshots": []
+      "screenshots": [],
+      "sample_words": [
+        "食",
+        "水",
+        "朋友",
+        "聽日",
+        "好"
+      ]
     },
     {
       "slug": "tagalog-core-2000",
@@ -45,7 +52,14 @@
         "after": " ngayon.",
         "translation": "I want to eat now."
       },
-      "screenshots": []
+      "screenshots": [],
+      "sample_words": [
+        "kumain",
+        "tubig",
+        "kaibigan",
+        "bukas",
+        "mabuti"
+      ]
     },
     {
       "slug": "vietnamese-core-2000",
@@ -68,7 +82,14 @@
         "after": " cơm.",
         "translation": "I want to eat rice."
       },
-      "screenshots": []
+      "screenshots": [],
+      "sample_words": [
+        "ăn",
+        "nước",
+        "bạn",
+        "ngày mai",
+        "tốt"
+      ]
     },
     {
       "slug": "mandarin-core-2000",
@@ -92,7 +113,14 @@
         "after": "看了吗？",
         "translation": "Did you show it to your parents?"
       },
-      "screenshots": []
+      "screenshots": [],
+      "sample_words": [
+        "吃",
+        "水",
+        "朋友",
+        "明天",
+        "好"
+      ]
     },
     {
       "slug": "japanese-core-2000",
@@ -116,7 +144,14 @@
         "after": "前に出たよ。",
         "translation": "He left an hour ago."
       },
-      "screenshots": []
+      "screenshots": [],
+      "sample_words": [
+        "食べる",
+        "水",
+        "友達",
+        "明日",
+        "いい"
+      ]
     },
     {
       "slug": "korean-core-2000",
@@ -140,7 +175,14 @@
         "after": ".",
         "translation": "This soup is too salty."
       },
-      "screenshots": []
+      "screenshots": [],
+      "sample_words": [
+        "먹다",
+        "물",
+        "친구",
+        "내일",
+        "좋다"
+      ]
     }
   ]
 }
