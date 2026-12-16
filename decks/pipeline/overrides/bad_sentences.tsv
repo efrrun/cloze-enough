@@ -12,3 +12,5 @@ swe	5264034	grammar: "hade glömde" should be "hade glömt"
 rus	12043894	English says "good" for золото (gold)
 tgl	13894531	typo: "buwang" should be "bawang" (garlic)
 tgl	2824528	unnatural phrasing ("Siya ay ang asawa niya sa ngayon")
+kor	톰의 한쪽 눈 밑에 멍이 들었습니다.	English translation does not match ("Are you waiting for me to do something?")
+deu	Versuch' nicht, mir Angst zu machen.	Versuch here is the imperative of versuchen, not the noun

@@ -12,6 +12,7 @@ CFG = {"code": "cmn", "name": "Mandarin", "title": brand.deck_title("Mandarin", 
 TO_SIMP = OpenCC("t2s")
 TONES = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
 jieba.setLogLevel(60)
+jieba.del_word("把门")   # in Tatoeba 把门 is nearly always 把 (object marker) + 门: 让我把门关上
 
 
 def syllable_mark(s):

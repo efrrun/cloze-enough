@@ -156,7 +156,7 @@ def finalize(entries, size):
 
 
 def blocked_ids(code):
-    """overrides/bad_sentences.tsv: language code, Tatoeba sentence id, reason. Sentences found wrong in review."""
+    """overrides/bad_sentences.tsv: language code, Tatoeba sentence id (or the exact sentence text), reason. Sentences found wrong in review."""
     if not _BAD_IDS:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", "bad_sentences.tsv")
         _BAD_IDS["_"] = set()
@@ -169,7 +169,8 @@ def blocked_ids(code):
 
 
 def sentence_ok(code, pair):
-    if pair["id"] in blocked_ids(code) or RUDE_EN.search(pair["en"]):
+    bad = blocked_ids(code)
+    if pair["id"] in bad or pair["text"].strip() in bad or RUDE_EN.search(pair["en"]):
         return False
     r = RUDE.get(code)
     return not (r and r.search(pair["text"]))
@@ -475,6 +476,9 @@ def shorten(g, limit=45):
     return g
 
 
+USAGE_NOTE = re.compile(r"(?i)used\b")
+
+
 def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
     """gloss_groups: list of lists of glosses (one list per dictionary entry, in dictionary order).
     Picks the entry whose senses best match how the word is actually translated in example sentences
@@ -501,6 +505,8 @@ def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
             break
     parts, low = [], set()
     for part in "; ".join(out).split("; "):     # 'to be good; great' + 'to be good; nice' -> no repeated part
+        if parts and USAGE_NOTE.match(part.strip()):
+            continue    # 'sister; nun; used particularly', 'there; used to reference another topic': a usage note, not a meaning
         if part.strip().lower() not in low:
             parts.append(part)
             low.add(part.strip().lower())
