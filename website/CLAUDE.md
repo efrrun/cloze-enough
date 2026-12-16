@@ -7,3 +7,4 @@
 - Run `pytest -q` before every commit; the `website-tests` workflow runs it too.
 - Website changes that affect decks or prices get a line in the tracker's Update log, like any other change.
 - Design system: `DESIGN.md` (tokens, type, motion, components); dated design decisions in `DECISIONS.md`, per-file changes in `CHANGELOG.md`. Add to all three with every design change. Hover styles go in the `(hover: hover) and (pointer: fine)` block; every animation needs a line in the reduced-motion block; red stays on prices, Buy and the turned-over word only.
+- Home deck rows show each deck's own words for the same five meanings (`SAMPLE_MEANINGS` in `app/catalog.py`); every catalog entry needs `sample_words` in that order (a test checks). The rows sit in an auto-stepping reel (see `DESIGN.md`, Deck reel).

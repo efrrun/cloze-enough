@@ -27,6 +27,8 @@ class Product:
     sample_sentence: dict = field(default_factory=dict)  # {"before","word","after","translation"}
     screenshots: list[str] = field(default_factory=list)  # paths under /static
     preview_cards: list[dict] = field(default_factory=list)  # from previews/<slug>.json
+    # The deck's own words for SAMPLE_MEANINGS, in that order, shown on the home page's deck rows
+    sample_words: list[str] = field(default_factory=list)
     hidden: bool = False  # left off the home page and sitemap, and not indexed
 
     @property
@@ -65,6 +67,11 @@ def load_catalog() -> dict[str, Product]:
         p = Product(**item)
         products[p.slug] = p
     return products
+
+
+# Every deck row on the home page shows its words for these same meanings, so visitors can
+# compare languages at a glance. Each catalog entry's sample_words follow this order (a test checks).
+SAMPLE_MEANINGS = ("eat", "water", "friend", "tomorrow", "good")
 
 
 # Slug and file of the hidden CA$1 product used to test the whole purchase flow.

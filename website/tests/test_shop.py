@@ -480,3 +480,18 @@ def test_home_page_shows_a_different_sentence_each_day(client):
     html = client.get("/").text
     today = catalog.daily_card()
     assert "Today's puzzle" in html and f'class="face front">{today["blank"][0]}<' in html
+
+
+def test_deck_rows_share_the_same_meanings(client):
+    """Every listed deck has its own words for the same SAMPLE_MEANINGS, shown on the home page reel."""
+    import json
+    from pathlib import Path
+    from app.catalog import SAMPLE_MEANINGS
+    data = json.loads((Path(__file__).parent.parent / "catalog.json").read_text(encoding="utf-8"))
+    for p in data["products"]:
+        if not p.get("hidden"):
+            assert len(p.get("sample_words", [])) == len(SAMPLE_MEANINGS), p["slug"]
+    c, _ = client
+    page = c.get("/").text
+    assert "data-reel" in page and "reel-toggle" in page
+    assert all(f"<span>{m}</span>" in page for m in SAMPLE_MEANINGS)

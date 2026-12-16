@@ -1,5 +1,16 @@
 # Changelog (design)
 
+## 2026-12-16, deck reel
+
+- `catalog.json`: `sample_words` for every deck (eat, water, friend, tomorrow, good, in that order).
+- `app/catalog.py`: `Product.sample_words` and `SAMPLE_MEANINGS`; `app/main.py` passes `meanings` to the home page.
+- `templates/index.html`: Decks intro line, `.reel` with a meanings legend, `.reel-window` and `.reel-track`
+  around the rows, words as a list with a meaning per word, "Show all N decks" toggle, the reel script.
+- `static/style.css`: `.reel` grid with `subgrid` rows, `.reel-legend`, `.reeling` window (mask, fixed height from
+  `--rack-h`), `.gliding` transition, `.reel-toggle`; tokens `--dur-reel`, `--reel-hold`; deck names at
+  `--text-xl`; phone layout (no legend or tagline, meanings under words); reduced-motion line.
+- `tests/test_shop.py`: every listed deck has a word for each meaning; the home page renders the reel.
+
 ## 2026-12-16, design pass
 
 ### Pass C, motion and interaction

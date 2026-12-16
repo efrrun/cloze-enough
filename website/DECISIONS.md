@@ -5,6 +5,31 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 16 Dec 2026, deck reel and shared sample meanings (branch `deck-reel`)
+
+Ethan passed on a suggestion: the example words on the home page's deck rows should mean the same thing in every
+deck. He also asked for the deck list to scroll through on its own, 3 to 5 decks at a time, so the page stays short
+as more decks arrive, with something nicer than a plain scroll bar. Hallmark (project rule), redesign of the Decks
+section only; the look, palette and type are unchanged.
+
+- **Same five meanings everywhere:** eat, water, friend, tomorrow, good. Picked because every built deck (all 17
+  languages in build run 32, not only the six on the site) has a common, unambiguous word for each, mostly in
+  its first 400 words. Korean has no single "happy" and Swedish no "house" or "book" in its list, which ruled
+  those out. Tagalog "good" is `mabuti` (maganda leans "beautiful"); Vietnamese "friend" is `bạn`.
+- **The words line up as a table.** The rows share one column grid through `subgrid`, so a small legend over the
+  words column names each meaning once and every deck's word sits under it. That makes the comparison the point
+  of the section. Phones drop the legend and put the meaning under each word.
+- **A reel that steps, not a marquee.** Four rows show (three on phones); every 3.2s the list rises one row
+  (900ms ease-in-out) and loops, with the window's edges faded. A constant drift was rejected: text that never
+  stops is hard to read and hard to click. It holds still on hover, on focus, for 8s after a touch, and in a
+  hidden tab; a deck reached by Tab glides into view. "Show all N decks" stops it and lists every deck, which is
+  also the WCAG 2.2.2 pause control. No dots or arrows: Hallmark bans decorative status dots, and arrows would
+  turn it into a slideshow.
+- **Fallbacks:** no JS, or reduced motion, lists every deck as before. The reel only starts when there are more
+  decks than rows in the window.
+- Deck names in the rows drop from `--text-2xl` to `--text-xl` so "Cantonese: Spoken 2000" fits on one line next
+  to the words.
+
 ## 16 Dec 2026, design pass (branch `design-pass-2026-12-16`)
 
 Skills used for craft only, not for the look: Hallmark (project rule), Impeccable 4.13 (critique, audit, layout,

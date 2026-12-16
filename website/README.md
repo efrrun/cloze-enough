@@ -64,7 +64,9 @@ cp .env.example .env        # Windows: copy .env.example .env
 3. In `catalog.json`, each deck already has an entry. A deck with an empty `stripe_price_id`
    shows as **Coming soon** and can't be bought. When a deck is marked Ready in the tracker
    (after native review), create its product in Stripe, then fill in `stripe_price_id` and
-   `price_display`. Add screenshots to `static/`, listed under `screenshots`.
+   `price_display`. Add screenshots to `static/`, listed under `screenshots`. A new deck also
+   needs `sample_words`: its own words for eat, water, friend, tomorrow and good, in that
+   order (`SAMPLE_MEANINGS` in `app/catalog.py`), taken from the deck's word list.
 4. Refresh the deck page's sample cards from the reviewed build:
    `python scripts/make_previews.py "path/to/Cloze Enough - Tagalog - Core 2000.apkg" tagalog-core-2000`.
    It writes `previews/<slug>.json`, picking 8 cards spread across the frequency range and
