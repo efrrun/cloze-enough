@@ -51,8 +51,16 @@ FORM_GLOSS = re.compile(r"^(?!(?:a|an|the|any|some|one)\b)(?:[\w-]+ )+(?:form|mo
 WORD_RE = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*", re.U)
 
 
+TURKISH_CASE = False   # set by build() for Turkish: I and İ lower-case to ı and i
+
+
 def norm(s):
-    return unicodedata.normalize("NFC", s).lower().replace("’", "'")
+    s = unicodedata.normalize("NFC", s)
+    if TURKISH_CASE:
+        s = s.replace("I", "ı").replace("İ", "i")
+    elif "İ" in s:
+        s = s.replace("İ", "i")
+    return s.lower().replace("’", "'")
 
 
 def load_wikt(code):
@@ -172,6 +180,8 @@ def short_meaning(glosses):
 
 
 def build(code):
+    global TURKISH_CASE
+    TURKISH_CASE = code in ("tur", "aze")
     cfg = CFGS[code]
     multi = cfg["multi"]
     el = cfg.get("elision", False)
