@@ -384,7 +384,8 @@ def test_stripe_webhook_script(monkeypatch, tmp_path):
         if path == "/webhook_endpoints":
             assert ("url", url) in data
             e = {"id": f"we_{len(calls)}", "url": url, "status": "enabled",
-                 "enabled_events": [v for k, v in data if k == "enabled_events[]"]}
+                 "enabled_events": [v for k, v in data if k == "enabled_events[]"],
+                 "metadata": {k[9:-1]: v for k, v in data if k.startswith("metadata[")}}
             state["endpoints"].append(e)
             return {**e, "secret": "whsec_new"}
         return {}
@@ -403,6 +404,15 @@ def test_stripe_webhook_script(monkeypatch, tmp_path):
     assert secret.exists() and len(state["endpoints"]) == 1
     sw.delete("https://x.example")
     assert state["endpoints"] == []
+
+    # An endpoint made by hand, or in the other Stripe mode before switching from a test key to a
+    # live key: the Worker can't verify its events, so it is replaced and the new secret stored.
+    state["endpoints"] = [{"id": "we_hand", "url": url, "status": "enabled", "metadata": {},
+                           "enabled_events": list(sw.EVENTS)}]
+    secret.unlink()
+    sw.ensure("https://x.example", str(secret), recreate=False)
+    assert secret.exists() and [e["id"] for e in state["endpoints"]] != ["we_hand"]
+    assert len(state["endpoints"]) == 1
 
 
 def test_stripe_client_goes_through_net_request(client, monkeypatch):
