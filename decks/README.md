@@ -2,8 +2,13 @@
 
 Build with the "Build decks" GitHub workflow (language codes, e.g. `yue tgl vie`). Each build is published to the
 Google Drive folder "Cloze Enough/Deck builds" (`out_noaudio/<code>/` first, then `out/<code>/` with audio),
-uploaded with rclone using the `RCLONE_DRIVE_TOKEN` secret. This repo is public, so builds are never published
-here and no build artifacts are uploaded; without that secret the workflow builds but publishes nothing. Run one build at a time.
+uploaded through the Apps Script web app in `scripts/drive_upload.gs` (secrets `DRIVE_UPLOAD_URL` and
+`DRIVE_UPLOAD_KEY`). This repo is public, so builds are never published here and no build artifacts are uploaded;
+without those secrets the workflow builds but publishes nothing.
+
+To set up the web app: at script.google.com make a new project, paste in `drive_upload.gs` with a long random
+`KEY`, then Deploy > New deployment > Web app, execute as Me, access Anyone. Save the web app URL as the
+`DRIVE_UPLOAD_URL` secret and the key as `DRIVE_UPLOAD_KEY`. Run one build at a time.
 
 ## Languages
 

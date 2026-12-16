@@ -26,8 +26,8 @@ jobs:
       CLOZE_NO_ZIP: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Built decks are paid content and this repo is public: builds go to Google Drive instead (see publish_build.sh).
-      RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
-      DRIVE_BUILDS_FOLDER_ID: ${{ vars.DRIVE_BUILDS_FOLDER_ID || '1_NNozNNvQoGTh8vGX74p6Ni05mNlgr6a' }}
+      DRIVE_UPLOAD_URL: ${{ secrets.DRIVE_UPLOAD_URL }}
+      DRIVE_UPLOAD_KEY: ${{ secrets.DRIVE_UPLOAD_KEY }}
     steps:
       - uses: actions/checkout@v4
 
