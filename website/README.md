@@ -184,14 +184,16 @@ online at `/study/<deck>` with FSRS scheduling (`app/study.py`, the `fsrs` packa
    - Authorized JavaScript origin: `https://cloze-enough.clozeenough.workers.dev`
    - Authorized redirect URI: `https://cloze-enough.clozeenough.workers.dev/auth/google/callback`
 4. In GitHub (repo Settings, Secrets and variables, Actions), add the secrets `GOOGLE_CLIENT_ID`,
-   `GOOGLE_CLIENT_SECRET`, and `OWNER_EMAILS` (your own Google address; owners can study and download every deck,
+   `GOOGLE_CLIENT_SECRET`, and `OWNER_EMAILS` (your own Google address, or several separated by commas or line breaks; owners can study and download every deck,
    including ones not on sale). Keep `OWNER_EMAILS` a secret, not a variable: Actions logs are public.
 5. Re-run the latest "Website on Cloudflare" workflow (or merge anything into `main`). `/signin` then shows
    "Continue with Google".
 
 If the site moves to its own domain, add the new origin and redirect URI to the client and set `SITE_URL`.
 
-**Putting a deck online.** Each deck needs its study files in KV. With a built deck from Google Drive:
+**Putting a deck online.** Each deck needs its study files in KV. The "Build decks" workflow does this by
+itself after every full build (for every deck with a catalog entry), using the Cloudflare secrets the deploy
+already has. To do it by hand with a built deck from Google Drive:
 
 ```
 set CLOUDFLARE_API_TOKEN=...      (a Cloudflare API token with "Workers KV Storage: Edit")

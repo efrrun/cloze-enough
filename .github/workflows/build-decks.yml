@@ -115,6 +115,12 @@ jobs:
         if: always()
         run: bash scripts/publish_build.sh out "with audio, run ${{ github.run_number }}"
 
+      - name: Put decks online for owners (website study files to Cloudflare KV, see website/README.md)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python ../website/scripts/make_study.py --all out --upload
+
       - name: Upload decks and reports
         if: always() && github.event.repository.private
         uses: actions/upload-artifact@v4

@@ -262,3 +262,11 @@ def test_delete_account_needs_confirmation(study_client):
     r = c.post("/account/delete", data={"confirm": "Delete"}, headers=ORIGIN, follow_redirects=False)
     assert r.status_code == 303
     assert not c.get("/api/me").json()["signed_in"]
+
+
+def test_owner_emails_split_on_commas_spaces_and_line_breaks():
+    from app import config
+    config.load({"OWNER_EMAILS": "A@x.com\nb@y.com, c@z.com\r\n\n"})
+    assert config.OWNER_EMAILS == {"a@x.com", "b@y.com", "c@z.com"}
+    config.load({})
+    assert config.OWNER_EMAILS == set()

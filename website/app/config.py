@@ -4,6 +4,7 @@ On Cloudflare Workers there is no process environment: the Worker passes its
 vars and secrets to load() on the first request instead.
 """
 import os
+import re
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -54,9 +55,10 @@ def load(env) -> None:
 
     # Accounts. Sign-in sessions last this many days.
     g["SESSION_DAYS"] = int(get("SESSION_DAYS", "60"))
-    # Comma-separated emails that may study and download every deck, on sale or
-    # not (Ethan, for checking decks). Only Google-verified addresses count.
-    g["OWNER_EMAILS"] = {e.strip().lower() for e in get("OWNER_EMAILS").split(",") if e.strip()}
+    # Emails that may study and download every deck, on sale or not (Ethan, for
+    # checking decks), separated by commas, spaces or line breaks. Only
+    # Google-verified addresses count.
+    g["OWNER_EMAILS"] = {e.lower() for e in re.split(r"[\s,;]+", get("OWNER_EMAILS")) if e}
     # Google sign-in (OAuth client from Google Cloud console). Unset: sign-in is off.
     g["GOOGLE_CLIENT_ID"] = get("GOOGLE_CLIENT_ID")
     g["GOOGLE_CLIENT_SECRET"] = get("GOOGLE_CLIENT_SECRET")
