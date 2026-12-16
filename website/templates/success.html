@@ -9,8 +9,8 @@
 <section class="notice">
 {% if order %}
   <p>Your copy of <strong>{{ product.language }}: {{ product.product }}</strong> is ready.</p>
-  <a class="btn btn-lg" href="{{ download_url }}">Download {{ product.file }}</a>
-  <p class="fine">This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
+  <a class="btn btn-lg" href="{{ download_url }}">Download the deck</a>
+  <p class="fine">The file is <span class="file-name">{{ product.file }}</span>. This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
     {% if order.email_sent %}We've also emailed it to {{ order.email }}.{% endif %}
     Lost it later? <a href="/resend">Get a new link</a>.</p>
   <h2>Installing the deck</h2>

@@ -22,7 +22,7 @@
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms;
+  --dur-micro: 120ms; --dur-press: 160ms; --dur-reveal: 200ms; --dur-deal: 260ms; --deal-step: 40ms; --dur-short: 220ms; --dur-long: 420ms; --dur-flip: 420ms; --dur-dust: 520ms; --dur-call: 1100ms; --land: 330ms; --stagger: 90ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -77,9 +77,9 @@ button, input, select, textarea { font: inherit; }
 [data-slot]:has(> img) > :not(img):not([data-keep]) { display: none !important; }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
-@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 a { color: var(--color-blue); }
 .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 :lang(zh-HK), :lang(zh), :lang(yue) { font-family: var(--font-outlier); font-weight: 700; }
@@ -100,8 +100,8 @@ main:focus { outline: none; }
 .logo { font: 700 1.5rem/1 var(--font-display); text-decoration: none; white-space: nowrap; }
 .logo-gap { border-bottom: 3px solid var(--color-felt-reading); padding-bottom: var(--space-3xs); }
 .site-header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2xs) var(--space-lg); font-size: var(--text-sm); }
-.site-header nav a { color: var(--color-felt-ink-2); text-decoration: none; white-space: nowrap; padding-block: var(--space-xs); }
-.site-header nav a:hover { color: var(--color-felt-ink); text-decoration: underline; }
+.site-header nav a { color: var(--color-felt-ink-2); white-space: nowrap; padding-block: var(--space-xs);
+  text-decoration: underline; text-decoration-color: transparent; transition: color var(--dur-micro) ease, text-decoration-color var(--dur-micro) ease; }
 .logo:focus-visible, .site-header nav a:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
 
 .hero, .product-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; padding-block: var(--space-2xl); }
@@ -116,19 +116,16 @@ main:focus { outline: none; }
 /* Buttons: red is for buying; everything else is a quiet outline */
 .btn, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; padding: var(--space-sm) var(--space-xl); border-radius: var(--radius-card);
   font: 700 var(--text-md)/1.2 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap;
-  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
 .btn { background: var(--color-accent); color: var(--color-accent-ink); border: 1px solid var(--color-accent); }
-.btn:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
-.btn:active, .btn-ghost:active { transform: translateY(1px); }
+.btn:active, .btn-ghost:active { transform: scale(0.97); }
 .btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .felt .btn:focus-visible, .btn-ghost:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn-lg { min-block-size: 52px; font-size: var(--text-lg); }
 .btn-quiet { background: transparent; color: var(--color-ink); border: 1px solid var(--color-ink-2); }
-.btn-quiet:hover { background: var(--color-paper-2); border-color: var(--color-ink); }
 .btn-ghost { background: transparent; color: var(--color-felt-ink); border: 1px solid var(--color-felt-ink-2); }
 .felt .btn-ghost { color: var(--color-felt-ink); }
-.btn-ghost:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink); }
 .felt .btn { color: var(--color-accent-ink); }
 
 /* The sample card: a tile tray on the felt, with the sentence's translation under it */
@@ -155,7 +152,7 @@ main:focus { outline: none; }
 .turn .back { background: var(--color-tile-back); box-shadow: 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile), 0 12px 14px var(--color-tile-shadow); }
 .turn .front { background: var(--color-tile); color: var(--color-accent-text); transform: rotateY(180deg); visibility: hidden;
   box-shadow: inset 0 0 0 1px var(--color-tile-edge), 0 5px 0 var(--color-tile-edge), 0 9px 0 var(--color-tile-back), 0 12px 14px var(--color-tile-shadow); }
-.sample-card:hover .back { background: var(--color-tile-back-hover); }
+.turn .back { transition: background-color var(--dur-micro) ease, transform var(--dur-press) var(--ease-out); }
 .revealed .flip { transform: rotateY(180deg); }
 .revealed .turn { animation: tile-lift var(--dur-flip) var(--ease-in-out); }
 .col + .col .flip { transition-delay: var(--stagger); }
@@ -164,6 +161,23 @@ main:focus { outline: none; }
 .col + .col .turn .face { transition-delay: calc(var(--dur-flip) / 2 + var(--stagger)); }
 .revealed .turn .front { visibility: visible; }
 .revealed .col + .col .turn { animation-delay: var(--stagger); }
+/* Dealing: on load the tiles drop into the tray one after another, left to right, once */
+.tiles > * { animation: deal var(--dur-deal) var(--ease-out) backwards; }
+.tiles > :nth-child(2) { animation-delay: calc(1 * var(--deal-step)); }
+.tiles > :nth-child(3) { animation-delay: calc(2 * var(--deal-step)); }
+.tiles > :nth-child(4) { animation-delay: calc(3 * var(--deal-step)); }
+.tiles > :nth-child(5) { animation-delay: calc(4 * var(--deal-step)); }
+.tiles > :nth-child(6) { animation-delay: calc(5 * var(--deal-step)); }
+.tiles > :nth-child(7) { animation-delay: calc(6 * var(--deal-step)); }
+.tiles > :nth-child(8) { animation-delay: calc(7 * var(--deal-step)); }
+.tiles > :nth-child(9) { animation-delay: calc(8 * var(--deal-step)); }
+.tiles > :nth-child(10) { animation-delay: calc(9 * var(--deal-step)); }
+.tiles > :nth-child(11) { animation-delay: calc(10 * var(--deal-step)); }
+.tiles > :nth-child(12) { animation-delay: calc(11 * var(--deal-step)); }
+.tiles > :nth-child(13) { animation-delay: calc(12 * var(--deal-step)); }
+.tiles > :nth-child(14) { animation-delay: calc(13 * var(--deal-step)); }
+.tiles > :nth-child(n+15) { animation-delay: calc(14 * var(--deal-step)); }
+@keyframes deal { from { opacity: 0; transform: translateY(-12px); } }
 @keyframes tile-lift { 0% { transform: none; } 45% { transform: translateY(-16px); } 82% { transform: translateY(1px); } 90% { transform: translateY(-2px); } 100% { transform: none; } }
 /* Dust where the tile lands: six specks thrown out from its foot, across the tray in front of it */
 .dust { position: absolute; z-index: 1; inset-block-start: calc(var(--h) + var(--space-2xs)); inset-inline-start: 50%; pointer-events: none; }
@@ -182,19 +196,25 @@ main:focus { outline: none; }
 .revealed .call { animation: call var(--dur-call) var(--ease-out) var(--land) both; }
 @keyframes call { 0% { opacity: 0; transform: scale(0.6) rotate(-10deg); } 20% { opacity: 1; transform: scale(1.15) rotate(-4deg); }
   35% { transform: scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(-4deg); } }
-.jp { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-accent-text); visibility: hidden; }
-.revealed .jp { visibility: visible; }
+.jp { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-accent-text); }
 .tray .sent { font: 600 clamp(1.75rem, 2vw + 1rem, 2.5rem)/1.3 var(--font-display); color: var(--color-tile-ink); }
 .tray .sent:lang(zh-HK), .tray .sent:lang(zh) { font-family: var(--font-outlier); }
-.blank { display: inline-block; min-inline-size: 2.2em; padding-bottom: 2px; border-bottom: 3px solid var(--color-accent); color: transparent; }
+.blank { display: inline-block; min-inline-size: 2.2em; padding-bottom: var(--space-3xs); border-bottom: 3px solid var(--color-accent); color: transparent; }
+.blank { transition: color var(--dur-reveal) var(--ease-out); }
 .revealed .blank { color: var(--color-accent-text); }
 .sample-card .sent-en { font-size: var(--text-lg); color: var(--color-felt-ink); }
 /* The hint and the answer share one slot: the hint before the flip, the answer after, so the card keeps its height */
+/* With scripts off (no .js on <html>) nothing is hidden: the answer simply sits under the hint */
 .reveal-slot { display: grid; }
-.reveal-slot > * { grid-area: 1 / 1; }
-.revealed .reveal-slot > .hint, .revealed .reveal-slot > .cue { visibility: hidden; }
-.sample-card .answer { visibility: hidden; font-size: var(--text-lg); }
-.sample-card.revealed .answer { visibility: visible; }
+.js .reveal-slot > * { grid-area: 1 / 1; }
+html:not(.js) .reveal-slot > .hint, html:not(.js) .reveal-slot > .cue { display: none; }
+/* Before: the hint shows. After: it fades out and the answer fades in, on a tile tray as the tile lands */
+.js .reveal-slot > .answer, .js .tiles .jp { opacity: 0; visibility: hidden; transition: opacity var(--dur-micro) ease, visibility 0s linear var(--dur-micro); }
+.js .revealed .reveal-slot > .answer, .js .revealed .tiles .jp { opacity: 1; visibility: visible; transition: opacity var(--dur-reveal) var(--ease-out) var(--reveal-at, var(--dur-micro)), visibility 0s linear var(--reveal-at, var(--dur-micro)); }
+.has-tiles { --reveal-at: var(--land); }
+.reveal-slot > .hint, .reveal-slot > .cue { transition: opacity var(--dur-micro) ease, visibility 0s linear 0s; }
+.js .revealed .reveal-slot > .hint, .js .revealed .reveal-slot > .cue { opacity: 0; visibility: hidden; transition: opacity var(--dur-micro) ease, visibility 0s linear var(--dur-micro); }
+.sample-card .answer { font-size: var(--text-lg); }
 .sample-card .answer .reading { color: var(--color-felt-reading); }
 .sample-card .answer .meaning, .sample-card .hint { color: var(--color-felt-ink-2); }
 .sample-card .hint { font-size: var(--text-sm); }
@@ -217,8 +237,7 @@ main { padding-bottom: var(--space-3xl); }
 .decks .section-title { margin-bottom: var(--space-lg); }
 .rack { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) auto; gap: var(--space-xl); align-items: center; padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .rack h3 { font: 700 var(--text-2xl)/1.1 var(--font-display); color: var(--color-green); }
-.rack h3 a { color: inherit; text-decoration: none; }
-.rack h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.rack h3 a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; transition: text-decoration-color var(--dur-micro) ease; }
 .rack h3 a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .rack-name p { color: var(--color-ink-2); margin-top: var(--space-2xs); }
 .rack-words { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font: 600 1.5rem/1.2 var(--font-display); color: var(--color-blue); }
@@ -240,6 +259,7 @@ main { padding-bottom: var(--space-3xl); }
 .felt .fine { margin-top: var(--space-md); color: var(--color-felt-ink-2); max-width: 52ch; }
 .fine { font-size: var(--text-sm); color: var(--color-muted); }
 .product-about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); padding-top: var(--space-3xl); }
+.product-about .section-title { position: sticky; inset-block-start: var(--space-xl); align-self: start; }
 .about-body { display: grid; gap: var(--space-md); font-size: var(--text-lg); color: var(--color-ink-2); max-width: 62ch; }
 .plain { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-xs); color: var(--color-ink); }
 .plain li, .tags li { text-wrap: pretty; }
@@ -252,15 +272,12 @@ main { padding-bottom: var(--space-3xl); }
 .mini-card { position: relative; background: var(--color-field); border: 1px solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-md) var(--space-lg);
   cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out); }
 .mini-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.mini-card:hover { border-color: var(--color-green); }
 .mini-card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .mini-card .sent { font-size: 1.375rem; padding-right: var(--space-2xl); color: var(--color-ink); }
 .mini-card .blank { min-inline-size: 1.8em; border-bottom-width: 2px; }
 .mini-card .sent-en { color: var(--color-ink-2); }
 .mini-card .rank { position: absolute; top: var(--space-md); right: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .mini-card .reveal-slot { margin-top: var(--space-xs); }
-.mini-card .answer { visibility: hidden; }
-.mini-card.revealed .answer { visibility: visible; }
 .mini-card .cue { font-size: var(--text-sm); color: var(--color-muted); align-self: center; }
 .mini-card .answer .reading { color: var(--color-blue); }
 .mini-card .answer .meaning { color: var(--color-muted); }
@@ -278,13 +295,13 @@ main { padding-bottom: var(--space-3xl); }
 .notice h1 { font-size: var(--text-display-s); line-height: 1.02; font-weight: 700; color: var(--color-green); }
 .notice h2 { font-size: var(--text-2xl); color: var(--color-green); margin-top: var(--space-lg); }
 .notice ol { margin: 0; padding-left: 1.2em; }
+.file-name { overflow-wrap: anywhere; }
 .notice-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
 .btn[aria-busy="true"] { cursor: progress; opacity: 0.8; }
 .resend-form { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: flex-end; margin-top: var(--space-md); inline-size: 100%; }
 .resend-form label { flex-basis: 100%; font-weight: 600; }
 .resend-form input { flex: 1 1 260px; min-block-size: 48px; font: inherit; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card);
   border: 1px solid var(--color-muted); background: var(--color-field); color: var(--color-ink); transition: border-color var(--dur-micro) var(--ease-out); }
-.resend-form input:hover { border-color: var(--color-ink-2); }
 .resend-form input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink); }
 .resend-form input:user-invalid { border-color: var(--color-error); }
 .resend-form input:disabled { opacity: 0.5; cursor: not-allowed; background: var(--color-paper-2); }
@@ -293,7 +310,6 @@ main { padding-bottom: var(--space-3xl); }
 .site-footer { border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); padding-block: var(--space-xl) var(--space-2xl); }
 .site-footer p { max-width: 72ch; margin-bottom: var(--space-sm); }
 .site-footer a { color: var(--color-ink-2); }
-.site-footer a:hover { color: var(--color-ink); }
 .site-footer a:focus-visible, .prose a:focus-visible, .notice a:focus-visible, .fine a:focus-visible, .card-credit a:focus-visible, .buy a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .felt .buy a:focus-visible, .felt .fine a:focus-visible, .felt .card-credit a:focus-visible { outline-color: var(--color-focus-felt); }
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin-top: var(--space-md); }
@@ -327,3 +343,36 @@ main { padding-bottom: var(--space-3xl); }
   .tile { font-size: calc(var(--w) * 0.6); }
   .punct { font-size: 1.4rem; }
 }
+
+/* Hover: only for a real pointer, so a tapped tile or card on a phone doesn't stay lit */
+@media (hover: hover) and (pointer: fine) {
+  .site-header nav a:hover { color: var(--color-felt-ink); text-decoration: underline; }
+  .btn:not(:disabled):hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+  .btn-quiet:not(:disabled):hover { background: var(--color-paper-2); border-color: var(--color-ink); }
+  .btn-ghost:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink); }
+  .sample-card:hover .back { background: var(--color-tile-back-hover); }
+  .rack h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .mini-card:hover { border-color: var(--color-green); }
+  .resend-form input:hover { border-color: var(--color-ink-2); }
+  .site-footer a:hover { color: var(--color-ink); }
+  .site-header nav a:hover, .rack h3 a:hover { text-decoration-color: currentColor; }
+  .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
+}
+
+/* Reduced motion: no movement, but every change still shows. The tile crossfades from face down to face up
+   in place (no turn, lift, dust or dealing), the 碰 stamp fades, buttons don't shrink. */
+@media (prefers-reduced-motion: reduce) {
+  .tiles > * { animation: none; }
+  .flip, .revealed .flip { transform: none; transition: none; }
+  .turn .face, .col + .col .turn .face { transition: opacity var(--dur-reveal) ease; }
+  .turn .front { transform: none; visibility: visible; opacity: 0; }
+  .revealed .turn .front { opacity: 1; }
+  .js .revealed .turn .back { opacity: 0; }
+  .revealed .turn, .revealed .col + .col .turn { animation: none; }
+  .revealed .dust i { animation: none; }
+  .revealed .call { animation: call-fade var(--dur-call) ease var(--land) both; }
+  .has-tiles { --reveal-at: var(--dur-micro); }
+  .btn:active, .btn-ghost:active { transform: none; }
+  .sample-card:not(.revealed):hover .turn .back { transform: none; }
+}
+@keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

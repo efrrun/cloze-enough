@@ -2,6 +2,20 @@
 
 ## 2026-12-16, design pass
 
+### Pass C, motion and interaction
+- `static/style.css`: motion tokens `--dur-press`, `--dur-reveal`, `--dur-deal`, `--deal-step`; global
+  reduced-motion kill replaced by a targeted block (crossfade flip, `call-fade` stamp, no deal, no press scale,
+  `scroll-behavior: auto`); `scale(0.97)` press; all hover rules moved into one `(hover: hover) and (pointer:
+  fine)` block (`.btn:not(:disabled):hover`, `.btn-quiet:not(:disabled):hover`); face-down tile lifts on hover;
+  underline colour transitions on nav and deck names; `deal` keyframes with 40ms steps on `.tiles > *`; opacity and
+  visibility crossfades for `.reveal-slot` and `.jp`, timed by `--reveal-at` (the landing on tile trays);
+  colour fade on `.blank`; sticky `.product-about .section-title`; hidden reveal states scoped under `.js`, hint
+  hidden with scripts off; `.file-name` wraps.
+- `templates/base.html`: inline `<head>` script adds `js` to `<html>`.
+- `templates/success.html`: "Download the deck" button, file name in the fine print.
+- `DESIGN.md`: new, the design system as it stands.
+- `screenshots/after/`: final screenshots, console log and layout-shift report.
+
 ### Pass B, robustness
 - `app/main.py`: HTML exception handler (`ERROR_PAGES`) for browser requests; 401, `/webhooks` and non-HTML
   clients unchanged.

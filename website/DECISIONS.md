@@ -47,6 +47,45 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - **`theme-color` matches the felt** (`#003a2a`; it was `#0b3a2c`), so a phone's browser bar is the same green.
 - The thank-you page names the deck the way the rest of the site does ("Cantonese: Spoken 2000").
 
+### Pass C, motion and interaction
+- **Press feedback:** buttons scale to 0.97 over 160ms with the site's strong ease-out, instead of dropping 1px.
+  (Emil design-eng: buttons must feel responsive.)
+- **Hover only for a mouse.** Every hover style moved into `@media (hover: hover) and (pointer: fine)`, so a tapped
+  tile or card on a phone doesn't stay lit. (Emil: touch hover.)
+- **The face-down tile rises 3px on hover**, inviting the tap. The card stays still; only the tile moves.
+  (Impeccable animate: hover moves a child; Emil find-animation-opportunities.)
+- **Link underlines fade in** on the nav and deck names instead of popping, with no layout change. (Taste
+  motion: underlines draw.)
+- **Reveal choreography.** The red word fades in (200ms); the hint fades out (120ms) and the answer fades in as the
+  tile lands (330ms), or right after the hint on cards without tiles, so the two never overlap. (Emil
+  improve-animations: crossfade, asymmetric timing.)
+- **The deal.** On load, the tiles drop into the tray one after another (260ms each, 40ms apart, about 0.8s in
+  all for eight tiles), once. It gives the first screen one entrance that belongs to the mahjong table.
+  (Taste: the hero enters once; Emil: stagger 30-80ms.) The flip stays the one signature moment.
+- **An intentional reduced-motion path** replaces the global 0.01ms kill: the tile crossfades from face down to face
+  up in place, the 碰 stamp fades, nothing is dealt, buttons don't shrink. Before, the flip snapped and then the
+  tile went blank for 210ms because the face swap's delay survived the kill. (Impeccable audit: motion
+  sensitivity; Emil: reduced means gentler, not none.)
+- "What's on each card" stays in view (sticky) beside its longer text on wide screens, instead of leaving an
+  empty column.
+- **Works with scripts off.** A one-line script in `<head>` adds `js` to `<html>`; the hidden answer states only
+  apply under `.js`. With scripts off the answer sits under the sentence and the "Tap to flip" hint is gone,
+  instead of a puzzle you can't solve. (Hallmark Floor 7 / gate 62, found by sloplint.)
+- **The thank-you button reads "Download the deck"** with the file name in the fine print under it. The old label
+  (the whole file name) ran 240px off a 375px phone screen. (Hallmark sloplint render tier, gate 34.)
+- **Kept** the existing easing (`--ease-out` 0.16, 1, 0.3, 1 is already a strong ease-out) and the 420ms flip.
+  Emil's rule keeps UI motion under 300ms, but the flip is a rare, deliberate moment (his "rare/first-time: can
+  add delight" row) and Ethan approved its timing in PR 23.
+
+### Open, for Ethan
+- Hallmark's sloplint (render tier, run on the live pages) still FAILs gate 58, "about 80 words a screen", on the
+  deck pages (155 to 160 words where "What's on each card" sits), the home page (134, the three points), About
+  (238) and the thank-you page (120). The same FAILs were there before this pass. Fixing them means cutting
+  factual copy, which these skills say to ask about first. The easiest cut: the three bullets under "What's on
+  each card" repeat the paragraph below them.
+- Hallmark gate 79 (empty felt under the home hero at 1440x900, 215px) is the hero's fold height; it reads as
+  breathing room around the tray, so it stays.
+
 ### Rejected because they clash with the direction
 - Impeccable `cream-palette`: the ivory ground is the tile face, chosen by Ethan.
 - Impeccable `hard-offset-shadow` on tiles: the hard 5px and 9px offsets draw the tile's bone layer and green back.
