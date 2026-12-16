@@ -524,3 +524,43 @@ def test_home_reel_has_tug_arrows(client):
     page = c.get("/").text
     assert 'data-tug="-1"' in page and 'data-tug="1"' in page
     assert 'data-tug="1" aria-label="Next deck"' in page and 'data-tug="-1" aria-label="Previous deck"' in page
+
+
+def test_catalog_holds_no_price_ids():
+    """Price IDs differ between Stripe test and live mode, so the deploy fills them in
+    (scripts/stripe_prices.py). catalog.json marks ready decks and their price instead."""
+    import json
+    data = json.loads((Path(__file__).parent.parent / "catalog.json").read_text(encoding="utf-8"))
+    for p in data["products"]:
+        assert not p.get("stripe_price_id") and not p.get("price_display"), p["slug"]
+        if p.get("ready"):
+            assert int(p.get("price_cents", 0)) >= 100, f"{p['slug']} is ready but has no price"
+
+
+def test_stripe_prices_only_sell_ready_decks_with_a_live_key(tmp_path, monkeypatch):
+    import importlib.util, json
+    spec = importlib.util.spec_from_file_location(
+        "stripe_prices", Path(__file__).parent.parent / "scripts" / "stripe_prices.py")
+    sp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sp)
+    catalog = {"products": [
+        {"slug": "a-core-2000", "language": "A", "product": "Core 2000", "ready": True, "price_cents": 1500},
+        {"slug": "b-core-2000", "language": "B", "product": "Core 2000", "ready": False, "price_cents": 1500},
+        {"slug": "c-core-2000", "language": "C", "product": "Core 2000", "ready": True},
+    ]}
+    asked = []
+    out = sp.fill(catalog, lambda item: asked.append(item["slug"]) or "price_x")
+    assert asked == ["a-core-2000"]
+    a, b, c = out["products"]
+    assert (a["stripe_price_id"], a["price_display"]) == ("price_x", "CA$15")
+    assert "stripe_price_id" not in b and "stripe_price_id" not in c
+    assert sp.price_display(1499) == "CA$14.99"
+    assert sp.lookup_key("a-core-2000", 1500) == "cloze-enough:a-core-2000:1500:cad"
+
+    # A test key leaves everything Coming soon, so the public site never sells through a sandbox.
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_dummy")
+    monkeypatch.setattr(sp, "ensure_price", lambda item: (_ for _ in ()).throw(AssertionError("called Stripe")))
+    monkeypatch.setattr(sp.sys, "argv", ["stripe_prices.py", str(tmp_path / "out.json")])
+    sp.main()
+    written = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))
+    assert not any(p.get("stripe_price_id") for p in written["products"])

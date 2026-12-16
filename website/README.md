@@ -61,10 +61,16 @@ cp .env.example .env        # Windows: copy .env.example .env
    and download the .apkg file from the workflow run's artifacts.
 2. Put the .apkg file in `website/files/`, keeping the pipeline's file name
    (e.g. `Cloze Enough - Tagalog - Core 2000.apkg`).
-3. In `catalog.json`, each deck already has an entry. A deck with an empty `stripe_price_id`
-   shows as **Coming soon** and can't be bought. When a deck is marked Ready in the tracker
-   (after native review), create its product in Stripe, then fill in `stripe_price_id` and
-   `price_display`. Add screenshots to `static/`, listed under `screenshots`. A new deck also
+3. In `catalog.json`, each deck already has an entry. A deck without a Stripe price shows as
+   **Coming soon** and can't be bought. When a deck is marked Ready in the tracker (after
+   native review), set `"ready": true` and `"price_cents"` (CAD, e.g. `1500`) in its entry.
+   Don't type price IDs into `catalog.json`: with a **live** `STRIPE_SECRET_KEY`, each deploy
+   runs `scripts/stripe_prices.py`, which finds or creates the product (`cloze-enough-<slug>`,
+   tax code `txcd_10503000`) and a price (lookup key `cloze-enough:<slug>:<cents>:cad`), and
+   bundles a copy of the catalog with `stripe_price_id` and `price_display` filled in. Changing
+   `price_cents` makes a new price on the next deploy. With a test key, ready decks stay Coming
+   soon on the public site; for a local test purchase run
+   `STRIPE_SECRET_KEY=sk_test_... python scripts/stripe_prices.py catalog.local.json --allow-test`. Add screenshots to `static/`, listed under `screenshots`. A new deck also
    needs `sample_words`: one list per set in `SAMPLE_MEANINGS` (`app/catalog.py`), each with
    the deck's own words for those five meanings in that order, taken from the deck's word list.
 4. Refresh the deck page's sample cards from the reviewed build:
@@ -126,7 +132,9 @@ When `STRIPE_SECRET_KEY` is set it also creates the Stripe webhook endpoint for
 `SITE_URL/webhooks/stripe` (`scripts/stripe_webhook.py`) and stores its signing secret on the
 Worker, so `STRIPE_WEBHOOK_SECRET` only needs setting by hand if you want to override it. It
 then starts a real sandbox checkout for the hidden test product and fails the deploy, printing
-the Worker log, if checkout doesn't reach Stripe.
+the Worker log, if checkout doesn't reach Stripe. With a live key it first creates the Stripe
+prices for ready decks (`scripts/stripe_prices.py`, see section 3) and checks checkout on the
+first deck on sale instead.
 
 **Test purchase:** with a test key (`sk_test_...`), `/decks/test-purchase` sells a hidden CA$1
 product (`TEST_PRICE_ID`, defaulting to the sandbox price in the workflow) whose download is a

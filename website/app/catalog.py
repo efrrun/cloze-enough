@@ -22,8 +22,10 @@ class Product:
     tagline: str
     description: str
     file: str  # file name inside FILES_DIR, as built by the pipeline (brand.file_name)
-    stripe_price_id: str = ""
+    stripe_price_id: str = ""  # filled in at deploy by scripts/stripe_prices.py, never in catalog.json
     price_display: str = ""
+    ready: bool = False  # a native speaker has reviewed the deck, so it may go on sale
+    price_cents: int = 0  # CAD; with ready, the deploy creates the Stripe price for it
     card_count: int = 0
     script_note: str = ""
     features: list[str] = field(default_factory=list)
