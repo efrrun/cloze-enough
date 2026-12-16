@@ -1,0 +1,52 @@
+{
+ "home-390": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "deck-cantonese-390": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "deck-vietnamese-390": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "about-390": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "resend-390": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "home-1440": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "deck-cantonese-1440": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "deck-vietnamese-1440": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "about-1440": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ },
+ "resend-1440": {
+  "cls_load": 0,
+  "load": [],
+  "after_input": []
+ }
+}

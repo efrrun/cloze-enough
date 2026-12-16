@@ -1,0 +1,106 @@
+# Cloze Enough storefront: design system
+
+The site as it stands after the 16 Dec 2026 design pass. The direction is Ethan's pick from 15 Dec 2026 (the
+ivory mahjong mix of previews G1 and G3) and does not change here. The source of truth for every value is the
+`:root` block at the top of `static/style.css`, under the Hallmark stamp; this file explains it. Why things
+changed is in `DECISIONS.md`, what changed by file in `CHANGELOG.md`.
+
+## The idea
+
+The top of every page is a mahjong table: a jade felt band holding the nav and the page's first screen. On it sits
+an ivory tile tray with a real sentence from the deck. In Chinese (and the home page's daily Japanese and Korean
+sentences) each character is a tile and the missing word lies face down, green side up; tapping turns it over.
+Below the felt is ivory paper, the colour of a tile face, where everything is plain text.
+
+## Colour
+
+All colours are OKLCH tokens. Hex values are approximate, for reference.
+
+| Role | Token | Value | Used for |
+|---|---|---|---|
+| Paper | `--color-paper` | oklch(96.5% 0.02 92), about #f8f3e5 | Page ground below the felt |
+| Paper 2 / 3 | `--color-paper-2`, `-3` | 93%, 89.5% | Quiet hover fills, slots |
+| Field | `--color-field` | oklch(99% 0.008 92) | Mini cards, inputs |
+| Ink | `--color-ink`, `-ink-2`, `--color-muted` | 22%, 32%, 45% L, hue 160-168 | Text, secondary text, metadata |
+| Rule | `--color-rule` | oklch(84% 0.03 120) | Hairlines on paper |
+| Felt | `--color-felt`, `-deep`, `-line` | oklch(31% 0.065 168), about #003a2a | The band, its hover fill, its hairline |
+| Felt text | `--color-felt-ink`, `-ink-2`, `-reading` | 95%, 86%, 82% L | Text on the felt, readings |
+| Tile inks | `--color-green`, `--color-blue` | 42% L | Headings on paper, links, sample words |
+| Red | `--color-accent`, `-text`, `-hover` | oklch(52% 0.2 27), about #c2181d | **Only** prices, Buy and the turned-over word |
+| Tiles | `--color-tile`, `-edge`, `-back`, `-shadow`, `--color-tray` | | Tile face, bone layer, green back, tray |
+| Focus | `--color-focus` (blue) on paper, `--color-focus-felt` (ivory) on the felt | | 2-3px outlines |
+
+`theme-color` is `#003a2a`, the felt. There is no dark mode: the felt is the site's dark surface.
+
+## Type
+
+| Role | Family | Size token | Notes |
+|---|---|---|---|
+| Display and headings | Alegreya 600/700 | `--text-display` (hero), `--text-display-s` (page heads), `--text-section`, `--text-title`, `--text-2xl` | `font-synthesis: none`, `text-wrap: balance` |
+| Body and UI | Hanken Grotesk 400/600/700 | `--text-md` (1rem body), `--text-lead`, `--text-lg`, `--text-sm`, `--text-xs` | `text-wrap: pretty`, 65ch measure |
+| Chinese | Noto Serif HK 700 | | Split by Unicode range; only used slices download |
+| Daily Japanese and Korean tiles | "Noto Serif Daily" (Noto Serif JP and KR cut to the 21 daily sentences) | | Regenerate with `scripts/make_daily.py` |
+
+Heading levels: `h1` hero or page head; `h2` section heads (`.section-title`, `--text-section`, green) and the three
+home points (`--text-title`, ink); `h3` deck names in the list (`--text-2xl`, green).
+
+**Loading.** `templates/base.html` preloads the Latin files of Alegreya and Hanken Grotesk and links
+`static/fonts/fonts.css` directly. `fonts.css` starts with "Alegreya Fallback" and "Hanken Grotesk Fallback":
+Times New Roman and Arial (or Liberation Serif and Sans) scaled with `size-adjust` and ascent/descent overrides
+to the web fonts' metrics, so nothing moves when the fonts swap in. If a font file changes, recompute them with
+`docs/design-pass-2026-12-16/metrics.py`.
+
+## Space and layout
+
+- Spacing scale (4px base): `--space-3xs` 2, `2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 64,
+  `3xl` 96, `4xl` 144.
+- Container 1200px with `--gutter` 64px (24px under 60rem, 16px under 40rem). Every block sits on the `.wrap`
+  edges, including the header hairline, which is drawn at content width.
+- Section gaps: `--section-gap-s` 120px (80, 56 on smaller screens) between the big sections; 64px from the felt
+  to the first section on paper.
+- Breakpoints: 60rem (hero and grids go to one column, deck rows stack), 40rem (phone header, tile size from the
+  screen width so eight tiles always fit one row).
+- Touch targets: buttons 48px (52px large); phone nav links 44px.
+- Radii: `--radius-card` 10px, `--radius-tile` 8px, `--radius-tray` 14px, `--radius-pill`.
+
+## Components
+
+- **Felt band** (`.felt`): nav (`.site-header`) plus the page's first screen: the home hero, a deck's hero, or a
+  `page-head` with the page title. Every page has it, the thank-you and error pages included.
+- **Tile tray** (`_sample_card.html`): the one raised object on the felt. Tiles have a hard 5px bone layer and a
+  9px green back (their thickness, not a drop shadow). Under the tray: the English sentence, then one shared slot
+  (`.reveal-slot`) that holds the hint before the flip and the answer after, so the card never changes height.
+- **Mini cards** (deck pages): ivory field cards in a two-column grid. Same `.reveal-slot`: a "Show the answer"
+  cue, replaced by the answer.
+- **Deck rows** (home): name and tagline, five sample words as text in the deck's script, then price or "Coming
+  soon" and one button ("View deck" or "Preview deck").
+- **Buttons**: `.btn` is red and only for buying or downloading; `.btn-quiet` (ink outline) on paper; `.btn-ghost`
+  (ivory outline) on the felt. Buy and resend buttons show a busy label and can't be pressed twice.
+- **Error page** (`templates/error.html`): felt page head, one sentence, "See the decks", a support line. Used for
+  browser requests that end in 404, 400, 409 or 503.
+- **Skip link**: first tab stop, ivory pill on the felt.
+
+## Motion
+
+Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier(0.65, 0, 0.35, 1);
+`--dur-micro` 120ms, `--dur-press` 160ms, `--dur-reveal` 200ms, `--dur-deal` 260ms, `--deal-step` 40ms,
+`--dur-flip` 420ms, `--land` 330ms, `--stagger` 90ms, `--dur-dust` 520ms, `--dur-call` 1100ms.
+
+| Moment | What moves | Timing |
+|---|---|---|
+| The deal (on load, once) | Tray tiles drop 12px and fade in, left to right | 260ms ease-out, 40ms apart |
+| The flip (the signature) | Face-down tile lifts, turns over in 3D, lands; dust; 碰 stamp; clack and voice | 420ms ease-in-out; landing at 330ms; second tile of a two-character word 90ms later |
+| The answer | Hint fades out, answer fades in as the tile lands (other cards: right after the hint goes) | 120ms out, 200ms in |
+| Hover (mouse only) | Face-down tile rises 3px; buttons fill; link underlines fade in | 120-160ms |
+| Press | Buttons scale to 0.97 | 160ms ease-out |
+
+Rules: transform and opacity only; hover never moves the hovered element itself (a child moves); every hover
+style sits inside `@media (hover: hover) and (pointer: fine)`. **Reduced motion** keeps every state change but
+no movement: the tile crossfades face down to face up in place, the 碰 stamp fades, nothing is dealt, buttons don't
+shrink, smooth scrolling is off. Sound plays only when a tile turns face up.
+
+## Checking
+
+`docs/design-pass-2026-12-16/` holds the scripts used in the pass: `shoot.py` (full-page screenshots at 390 and
+1440 plus console errors and overflow), `shifts.py` (layout shift on Slow 4G with a cold cache, before and after
+revealing cards) and `metrics.py` (fallback font metrics). Run them against `uvicorn app.main:app` on port 8000.

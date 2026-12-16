@@ -35,6 +35,16 @@ def test_pages_render(client):
     assert c.get("/decks/nope").status_code == 404
 
 
+def test_browsers_get_html_error_pages(client):
+    c, _ = client
+    r = c.get("/decks/nope", headers={"accept": "text/html"})
+    assert r.status_code == 404 and "Page not found" in r.text and 'class="felt"' in r.text
+    r = c.post("/checkout", data={"slug": "test-deck"}, headers={"accept": "text/html"})
+    assert r.status_code == 400 and "tick the box" in r.text
+    # Webhooks and API clients keep FastAPI's JSON
+    assert c.get("/decks/nope").json() == {"detail": "Not Found"}
+
+
 def test_checkout_enables_managed_payments(client, monkeypatch):
     c, _ = client
     captured = {}

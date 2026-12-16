@@ -47,7 +47,7 @@
     <div class="rack-buy">
       <p class="rack-meta">{% if p.available %}<span class="price">{{ p.price_display }}</span>{% else %}<span class="soon">Coming soon</span>{% endif %}
         {% if p.card_count %}<span>{{ "{:,}".format(p.card_count) }} words</span>{% endif %}</p>
-      <a class="btn{% if not p.available %} btn-quiet{% endif %}" href="/decks/{{ p.slug }}">{% if p.available %}View deck{% else %}Preview{% endif %}</a>
+      <a class="btn{% if not p.available %} btn-quiet{% endif %}" href="/decks/{{ p.slug }}">{% if p.available %}View deck{% else %}Preview deck{% endif %}</a>
     </div>
   </article>
   {% endfor %}

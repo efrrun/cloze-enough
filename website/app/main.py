@@ -14,7 +14,9 @@ import stripe
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from markupsafe import Markup, escape
 
 from . import catalog, config, db, emailer, net, storage
@@ -64,6 +66,28 @@ if not ON_WORKERS:
 
     db.init_db()
     app.mount("/static", StaticFiles(directory=config.BASE_DIR / "static"), name="static")
+
+
+ERROR_PAGES = {
+    404: ("Page not found", "There's nothing at this address. It may have moved, or the link may be mistyped."),
+    409: ("This deck isn't on sale yet", "It's still being reviewed by a native speaker. You can preview it on its page."),
+    400: ("Something's missing", "Please go back, tick the box to confirm immediate delivery, and try again."),
+    503: ("Checkout isn't open yet", "Payments aren't switched on yet. Please try again later."),
+}
+
+
+@app.exception_handler(StarletteHTTPException)
+async def html_errors(request: Request, exc: StarletteHTTPException):
+    """Browsers get a page in the site's own layout instead of raw JSON. Webhooks, the admin
+    login prompt and non-HTML clients keep FastAPI's plain response."""
+    wants_html = "text/html" in request.headers.get("accept", "")
+    if exc.status_code == 401 or request.url.path.startswith("/webhooks") or not wants_html:
+        return await http_exception_handler(request, exc)
+    heading, message = ERROR_PAGES.get(exc.status_code, ("Something went wrong", "Please try again in a moment."))
+    if exc.status_code == 400 and isinstance(exc.detail, str) and exc.detail != "Bad Request":
+        message = exc.detail
+    return templates.TemplateResponse(request, "error.html", {"heading": heading, "message": message},
+                                      status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
 
 def tatoeba_links(credit: str) -> Markup:

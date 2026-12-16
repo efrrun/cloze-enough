@@ -1,0 +1,94 @@
+# Design decisions
+
+Dated entries for design changes to the storefront: what changed, why, which skill suggested it, and what was
+rejected because it clashed with the set direction (ivory mahjong: jade felt band, ivory tile tray, red only on
+prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
+`DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
+
+## 16 Dec 2026, design pass (branch `design-pass-2026-12-16`)
+
+Skills used for craft only, not for the look: Hallmark (project rule), Impeccable 4.13 (critique, audit, layout,
+typeset, polish, harden, optimize, animate, and its `detect` engine), Taste 2.5 (copy-lint and the consistency
+checker), Emil Kowalski (design-eng, review-animations, improve-animations, find-animation-opportunities,
+fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AUDIT.md`.
+
+### Pass A, structure
+- **Point headings styled as what they are.** The three points are `h2` but the CSS targeted `.point h3`, so they
+  fell back to the browser's 1.5em. Now `.point h2` at `--text-title`, ink, which is how the approved preview
+  looked. (Taste heading-scale, Impeccable typeset.)
+- **More room between the felt and the points** (40px to 64px), so the first section isn't pinned to the band
+  while Decks gets 120px. (Impeccable layout, rhythm.)
+- **Header hairline on the content edges.** It ran past them by a gutter on each side. (Taste container-edges.)
+- **Hint and answer share one slot** on the felt card, and the mini cards get a small "Show the answer" cue in
+  the answer's slot. The felt card had a 60px hole where the hidden answer was reserved, and the mini cards grew
+  and pushed their neighbours when revealed. Now neither moves nor leaves a gap. (Emil fix-layout-shift,
+  Impeccable layout.)
+- **Phone nav links 44px tall.** They were 36px. (Impeccable adapt/audit, touch targets.)
+- **Thank-you page gets the felt title band** like every other page; it was the only page without it, at the
+  peak of the purchase. (Impeccable critique, peak-end.)
+- **"Preview" became "Preview deck"** (Taste copy-buttons: a verb and an object). Hero copy is unchanged.
+- `text-wrap: pretty` on list items, 2px under the blank's text. (Impeccable detect: straggler, cramped-padding.)
+
+### Pass B, robustness
+- **Error pages in the site's own layout.** A missing page or a refused checkout used to show raw JSON on a white
+  page. Browsers now get `templates/error.html` (felt title band, one sentence, a way back); webhooks, the admin
+  login prompt and non-browser clients still get FastAPI's JSON. (Impeccable harden: API errors; critique: error
+  recovery.)
+- **No more text jumping when fonts arrive.** `fonts.css` is linked from `<head>` instead of `@import`ed from
+  `style.css` (one less request in the chain), the two Latin files are preloaded, and metric-matched fallback faces
+  (Times New Roman / Arial, scaled with `size-adjust` and ascent/descent overrides computed from the font files)
+  hold the line boxes until the real fonts swap in. Measured on Slow 4G with a cold cache: CLS went from 0.23
+  (Vietnamese deck, phone), 0.20 (Vietnamese deck, desktop), 0.085, 0.066 and 0.04 to 0 on every page checked.
+  (Emil fix-layout-shift: fonts; Impeccable optimize: fonts.)
+- **Skip link** ("Skip to content"), shown on the felt when a keyboard user tabs to it. (Taste checker skip-link,
+  Impeccable audit.)
+- **Buy and resend buttons can't be pressed twice:** they say "Opening checkout…" / "Sending…" and come back if
+  the buyer returns with Back. (Impeccable harden: concurrent operations.)
+- **`theme-color` matches the felt** (`#003a2a`; it was `#0b3a2c`), so a phone's browser bar is the same green.
+- The thank-you page names the deck the way the rest of the site does ("Cantonese: Spoken 2000").
+
+### Pass C, motion and interaction
+- **Press feedback:** buttons scale to 0.97 over 160ms with the site's strong ease-out, instead of dropping 1px.
+  (Emil design-eng: buttons must feel responsive.)
+- **Hover only for a mouse.** Every hover style moved into `@media (hover: hover) and (pointer: fine)`, so a tapped
+  tile or card on a phone doesn't stay lit. (Emil: touch hover.)
+- **The face-down tile rises 3px on hover**, inviting the tap. The card stays still; only the tile moves.
+  (Impeccable animate: hover moves a child; Emil find-animation-opportunities.)
+- **Link underlines fade in** on the nav and deck names instead of popping, with no layout change. (Taste
+  motion: underlines draw.)
+- **Reveal choreography.** The red word fades in (200ms); the hint fades out (120ms) and the answer fades in as the
+  tile lands (330ms), or right after the hint on cards without tiles, so the two never overlap. (Emil
+  improve-animations: crossfade, asymmetric timing.)
+- **The deal.** On load, the tiles drop into the tray one after another (260ms each, 40ms apart, about 0.8s in
+  all for eight tiles), once. It gives the first screen one entrance that belongs to the mahjong table.
+  (Taste: the hero enters once; Emil: stagger 30-80ms.) The flip stays the one signature moment.
+- **An intentional reduced-motion path** replaces the global 0.01ms kill: the tile crossfades from face down to face
+  up in place, the 碰 stamp fades, nothing is dealt, buttons don't shrink. Before, the flip snapped and then the
+  tile went blank for 210ms because the face swap's delay survived the kill. (Impeccable audit: motion
+  sensitivity; Emil: reduced means gentler, not none.)
+- "What's on each card" stays in view (sticky) beside its longer text on wide screens, instead of leaving an
+  empty column.
+- **Works with scripts off.** A one-line script in `<head>` adds `js` to `<html>`; the hidden answer states only
+  apply under `.js`. With scripts off the answer sits under the sentence and the "Tap to flip" hint is gone,
+  instead of a puzzle you can't solve. (Hallmark Floor 7 / gate 62, found by sloplint.)
+- **The thank-you button reads "Download the deck"** with the file name in the fine print under it. The old label
+  (the whole file name) ran 240px off a 375px phone screen. (Hallmark sloplint render tier, gate 34.)
+- **Kept** the existing easing (`--ease-out` 0.16, 1, 0.3, 1 is already a strong ease-out) and the 420ms flip.
+  Emil's rule keeps UI motion under 300ms, but the flip is a rare, deliberate moment (his "rare/first-time: can
+  add delight" row) and Ethan approved its timing in PR 23.
+
+### Open, for Ethan
+- Hallmark's sloplint (render tier, run on the live pages) still FAILs gate 58, "about 80 words a screen", on the
+  deck pages (155 to 160 words where "What's on each card" sits), the home page (134, the three points), About
+  (238) and the thank-you page (120). The same FAILs were there before this pass. Fixing them means cutting
+  factual copy, which these skills say to ask about first. The easiest cut: the three bullets under "What's on
+  each card" repeat the paragraph below them.
+- Hallmark gate 79 (empty felt under the home hero at 1440x900, 215px) is the hero's fold height; it reads as
+  breathing room around the tray, so it stays.
+
+### Rejected because they clash with the direction
+- Impeccable `cream-palette`: the ivory ground is the tile face, chosen by Ethan.
+- Impeccable `hard-offset-shadow` on tiles: the hard 5px and 9px offsets draw the tile's bone layer and green back.
+- Taste "one section per screen", "hero alone on the first screen", photographs, a dealt palette and pairing,
+  "h1 names the category": the layout, imagery, fonts, colours and head are Ethan's picks.
+- Taste `hidden-content` on the hidden answer: the hidden word is the puzzle.
