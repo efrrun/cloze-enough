@@ -29,6 +29,24 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - **"Preview" became "Preview deck"** (Taste copy-buttons: a verb and an object). Hero copy is unchanged.
 - `text-wrap: pretty` on list items, 2px under the blank's text. (Impeccable detect: straggler, cramped-padding.)
 
+### Pass B, robustness
+- **Error pages in the site's own layout.** A missing page or a refused checkout used to show raw JSON on a white
+  page. Browsers now get `templates/error.html` (felt title band, one sentence, a way back); webhooks, the admin
+  login prompt and non-browser clients still get FastAPI's JSON. (Impeccable harden: API errors; critique: error
+  recovery.)
+- **No more text jumping when fonts arrive.** `fonts.css` is linked from `<head>` instead of `@import`ed from
+  `style.css` (one less request in the chain), the two Latin files are preloaded, and metric-matched fallback faces
+  (Times New Roman / Arial, scaled with `size-adjust` and ascent/descent overrides computed from the font files)
+  hold the line boxes until the real fonts swap in. Measured on Slow 4G with a cold cache: CLS went from 0.23
+  (Vietnamese deck, phone), 0.20 (Vietnamese deck, desktop), 0.085, 0.066 and 0.04 to 0 on every page checked.
+  (Emil fix-layout-shift: fonts; Impeccable optimize: fonts.)
+- **Skip link** ("Skip to content"), shown on the felt when a keyboard user tabs to it. (Taste checker skip-link,
+  Impeccable audit.)
+- **Buy and resend buttons can't be pressed twice:** they say "Opening checkout…" / "Sending…" and come back if
+  the buyer returns with Back. (Impeccable harden: concurrent operations.)
+- **`theme-color` matches the felt** (`#003a2a`; it was `#0b3a2c`), so a phone's browser bar is the same green.
+- The thank-you page names the deck the way the rest of the site does ("Cantonese: Spoken 2000").
+
 ### Rejected because they clash with the direction
 - Impeccable `cream-palette`: the ivory ground is the tile face, chosen by Ethan.
 - Impeccable `hard-offset-shadow` on tiles: the hard 5px and 9px offsets draw the tile's bone layer and green back.

@@ -13,7 +13,7 @@
 /* Hallmark · reworded "Learn each word the way you'll meet it: in a sentence." to "Learn each word in a sentence." · 38iii names the red half of the old head; Ethan picked this head in the previews */
 /* Hallmark · reworded the hero lede "Anki decks of the most common words in a language. Every card blanks…" to "Anki decks of the most common words, each in a real sentence." · 58 caps the hero at a head and one sentence */
 /* Hallmark · dropped the dark colour scheme · the felt band is the site's dark surface now, and Ethan asked for an ivory ground */
-@import url("./fonts/fonts.css");
+/* fonts.css is linked from base.html, with the two Latin files preloaded, so fonts start loading with the CSS */
 
 /* Tokens */
 :root {
@@ -44,8 +44,8 @@
   --color-accent: oklch(52% 0.2 27); --color-accent-text: oklch(50% 0.2 27); --color-accent-ink: oklch(97% 0.015 92); --color-accent-hover: oklch(47% 0.2 27);
   --color-focus: oklch(42% 0.13 255); --color-focus-felt: oklch(95% 0.022 92);
 
-  --font-display: "Alegreya", ui-serif, Georgia, serif;
-  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Alegreya", "Alegreya Fallback", ui-serif, Georgia, serif;
+  --font-body: "Hanken Grotesk", "Hanken Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Noto Serif HK", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
   /* Japanese and Korean tiles: one family holding both cut-down fonts (see fonts.css) */
   --font-outlier-ja: "Noto Serif Daily", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
@@ -83,6 +83,12 @@ html { scroll-behavior: smooth; }
 a { color: var(--color-blue); }
 .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 :lang(zh-HK), :lang(zh), :lang(yue) { font-family: var(--font-outlier); font-weight: 700; }
+
+/* Skip link: off-screen until a keyboard user tabs to it, then it sits on the felt above the logo */
+.skip-link { position: absolute; z-index: var(--z-toast); inset-block-start: var(--space-sm); inset-inline-start: var(--space-md); transform: translateY(-200%);
+  background: var(--color-paper); color: var(--color-ink); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-card); font-weight: 600; text-decoration: none; }
+.skip-link:focus-visible { transform: none; outline: 3px solid var(--color-focus-felt); outline-offset: 2px; }
+main:focus { outline: none; }
 
 /* The felt band: nav and the first screen of every page */
 .felt { background: var(--color-felt); color: var(--color-felt-ink); }
@@ -272,6 +278,8 @@ main { padding-bottom: var(--space-3xl); }
 .notice h1 { font-size: var(--text-display-s); line-height: 1.02; font-weight: 700; color: var(--color-green); }
 .notice h2 { font-size: var(--text-2xl); color: var(--color-green); margin-top: var(--space-lg); }
 .notice ol { margin: 0; padding-left: 1.2em; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
+.btn[aria-busy="true"] { cursor: progress; opacity: 0.8; }
 .resend-form { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: flex-end; margin-top: var(--space-md); inline-size: 100%; }
 .resend-form label { flex-basis: 100%; font-weight: 600; }
 .resend-form input { flex: 1 1 260px; min-block-size: 48px; font: inherit; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card);

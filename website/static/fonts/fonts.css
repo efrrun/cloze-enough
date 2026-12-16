@@ -1,5 +1,17 @@
 /* Alegreya, Hanken Grotesk and Noto Serif HK (SIL Open Font License 1.1), self-hosted from Google Fonts.
    Noto Serif HK is split by Unicode range, so a browser only downloads the slices a page uses. */
+/* Metric-matched fallbacks: while the web fonts load, Times New Roman and Arial (or their metric twins Liberation
+   Serif and Liberation Sans) are scaled to Alegreya's and Hanken Grotesk's widths and line boxes, so text doesn't
+   move when the real fonts swap in. Values from the font files (scripts in docs/design-pass-2026-12-16). */
+@font-face { font-family: "Alegreya Fallback"; font-weight: 600 700;
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold");
+  size-adjust: 96.37%; ascent-override: 105.42%; descent-override: 35.80%; line-gap-override: 0%; }
+@font-face { font-family: "Hanken Grotesk Fallback"; font-weight: 400 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 101.34%; ascent-override: 98.68%; descent-override: 29.90%; line-gap-override: 0%; }
+@font-face { font-family: "Hanken Grotesk Fallback"; font-weight: 600 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  size-adjust: 95.31%; ascent-override: 104.92%; descent-override: 31.79%; line-gap-override: 0%; }
 @font-face {
   font-family: 'Alegreya';
   font-style: normal;

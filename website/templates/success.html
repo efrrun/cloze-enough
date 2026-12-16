@@ -8,7 +8,7 @@
 {% block content %}
 <section class="notice">
 {% if order %}
-  <p>Your copy of <strong>{{ product.name }}</strong> is ready.</p>
+  <p>Your copy of <strong>{{ product.language }}: {{ product.product }}</strong> is ready.</p>
   <a class="btn btn-lg" href="{{ download_url }}">Download {{ product.file }}</a>
   <p class="fine">This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
     {% if order.email_sent %}We've also emailed it to {{ order.email }}.{% endif %}

@@ -6,7 +6,7 @@
   <title>{% block title %}{{ site_name }}: Anki decks that teach words in sentences{% endblock %}</title>
   <meta name="description" content="{% block description %}Frequency-ordered Anki vocabulary decks where every word comes in a real sentence. Built from open data, reviewed by native speakers.{% endblock %}">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#0b3a2c">
+  <meta name="theme-color" content="#003a2a">
   {% if request.url.path.startswith(("/success", "/download", "/resend", "/cancel", "/admin")) or (product is defined and product.hidden) %}<meta name="robots" content="noindex">{% endif %}
   <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
   <meta property="og:site_name" content="{{ site_name }}">
@@ -19,9 +19,13 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/alegreya-77f23cbd.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/hanken-grotesk-e9265aa2.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="felt">
     <header class="site-header wrap">
       <a class="logo" href="/" aria-label="{{ site_name }} home">Cloze <span class="logo-gap">Enough</span></a>
@@ -29,7 +33,7 @@
     </header>
     {% block band %}{% endblock %}
   </div>
-  <main class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
@@ -69,6 +73,21 @@
       say.cancel(); say.speak(u);
     }
     if (window.speechSynthesis) speechSynthesis.getVoices();  // some browsers load the voice list late
+    // Forms that leave the site (checkout) or send mail: one press only, and say what's happening.
+    document.querySelectorAll('form.buy, form.resend-form').forEach(function (form) {
+      form.addEventListener('submit', function () {
+        var b = form.querySelector('button[type=submit]');
+        if (!b || b.getAttribute('aria-busy') === 'true') return;
+        b.dataset.label = b.textContent; b.textContent = form.classList.contains('buy') ? 'Opening checkout…' : 'Sending…';
+        b.setAttribute('aria-busy', 'true');
+        setTimeout(function () { b.disabled = true; }, 0);  // after the submit has gone
+      });
+    });
+    // Coming back with the browser's Back button restores the page as it was left: undo the busy state.
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      document.querySelectorAll('button[aria-busy=true]').forEach(function (b) { b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = b.dataset.label; });
+    });
     // Reveal the blank on sample cards (click or press Enter/Space).
     document.querySelectorAll('[data-reveal]').forEach(function (card) {
       function toggle() {
