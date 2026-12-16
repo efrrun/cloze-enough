@@ -1,0 +1,83 @@
+{
+ "source": "Cloze Enough - German - Core 2000.apkg",
+ "cards": [
+  {
+   "rank": 94,
+   "word": "groß",
+   "reading": "/ɡʁoːs/",
+   "pos": "adjective",
+   "meaning": "big, large, large-scale; tall",
+   "before": "Das hier ist ganz schön ",
+   "blank": "groß",
+   "after": ".",
+   "translation": "This is really big.",
+   "credit": "Tatoeba #4020514 (pullnosemans) / #3826214 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 1524,
+   "word": "schüchtern",
+   "reading": "/ˈʃʏçtɐn/",
+   "pos": "adjective",
+   "meaning": "shy, timid, bashful",
+   "before": "Ich bin noch nie ",
+   "blank": "schüchtern",
+   "after": " gewesen.",
+   "translation": "I never was shy.",
+   "credit": "Tatoeba #6167200 (Pfirsichbaeumchen) / #5850262 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 953,
+   "word": "nötig",
+   "reading": "/ˈnøːtɪç/",
+   "pos": "adjective",
+   "meaning": "necessary",
+   "before": "Das wäre doch nicht ",
+   "blank": "nötig",
+   "after": " gewesen.",
+   "translation": "That wouldn't have been necessary.",
+   "credit": "Tatoeba #3709583 (MisterTrouser) / #13006649 (rul)",
+   "lang": "de"
+  },
+  {
+   "rank": 1111,
+   "word": "einkaufen",
+   "reading": "/ˈaɪ̯nˌkaʊ̯fən/",
+   "pos": "verb",
+   "meaning": "to buy, to purchase; to shop",
+   "before": "Können wir bitte Süßigkeiten ",
+   "blank": "einkaufen",
+   "after": " gehen?",
+   "translation": "Can we go to the shops for sweets, please?",
+   "credit": "Tatoeba #11373266 (Pfirsichbaeumchen) / #63149 (sundown)",
+   "lang": "de"
+  },
+  {
+   "rank": 1724,
+   "word": "Bewegung",
+   "reading": "/bəˈveːɡʊŋ/",
+   "pos": "noun",
+   "meaning": "movement; move",
+   "before": "Der Zug setzte sich in ",
+   "blank": "Bewegung",
+   "after": ".",
+   "translation": "The train began to move.",
+   "credit": "Tatoeba #2351855 (Pfirsichbaeumchen) / #2259461 (_undertoad)",
+   "lang": "de"
+  },
+  {
+   "rank": 1,
+   "word": "sein",
+   "reading": "/zaɪ̯n/",
+   "pos": "verb",
+   "meaning": "to be; his, its",
+   "before": "Wir wissen ",
+   "blank": "sein",
+   "after": " Talent zu schätzen.",
+   "translation": "We appreciate his talent.",
+   "credit": "Tatoeba #8244963 (MisterTrouser) / #22743 (CS)",
+   "lang": "de"
+  }
+ ]
+}

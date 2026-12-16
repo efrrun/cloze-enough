@@ -1,0 +1,109 @@
+{
+ "source": "Cloze Enough - Polish - Core 2000.apkg",
+ "cards": [
+  {
+   "rank": 1116,
+   "word": "kurtka",
+   "reading": "/ˈkurt.ka/",
+   "pos": "noun",
+   "meaning": "jacket",
+   "before": "Ta ",
+   "blank": "kurtka",
+   "after": " musiała cię kosztować majątek.",
+   "translation": "That jacket must've cost you an arm and a leg.",
+   "credit": "Tatoeba #13690236 (Rudzielec) / #10123608 (CK)",
+   "lang": "pl"
+  },
+  {
+   "rank": 825,
+   "word": "powoli",
+   "reading": "/pɔˈvɔ.li/",
+   "pos": "adverb",
+   "meaning": "slowly",
+   "before": "Czy mógłbyś, proszę, powtórzyć to ",
+   "blank": "powoli",
+   "after": "?",
+   "translation": "Could you please repeat it slowly?",
+   "credit": "Tatoeba #1350268 (Ollie1337) / #31481 (CK)",
+   "lang": "pl"
+  },
+  {
+   "rank": 1453,
+   "word": "cudowny",
+   "reading": "/t͡suˈdɔv.nɘ/",
+   "pos": "adjective",
+   "meaning": "wonderful; marvellous",
+   "before": "Widok z tego pokoju jest ",
+   "blank": "cudowny",
+   "after": ".",
+   "translation": "The view from this room is wonderful.",
+   "credit": "Tatoeba #2671277 (silesian) / #57382 (CK)",
+   "lang": "pl"
+  },
+  {
+   "rank": 383,
+   "word": "jeździć",
+   "reading": "/ˈjɛʑ.d͡ʑit͡ɕ/",
+   "pos": "verb",
+   "meaning": "to go (by vehicle); to ride, to drive",
+   "before": "Musisz się nauczyć ",
+   "blank": "jeździć",
+   "after": " na rowerze.",
+   "translation": "You need to learn how to ride a bike.",
+   "credit": "Tatoeba #3887795 (jeedrek) / #2821168 (CK)",
+   "lang": "pl"
+  },
+  {
+   "rank": 523,
+   "word": "rzucić",
+   "reading": "/ˈʐu.t͡ɕit͡ɕ/",
+   "pos": "verb",
+   "meaning": "to quit; to throw; to pitch",
+   "before": "Wiemy, że ciężko jest ",
+   "blank": "rzucić",
+   "after": " palenie.",
+   "translation": "We know it's hard to quit smoking.",
+   "credit": "Tatoeba #4410233 (Baakamono) / #4406664 (maaster)",
+   "lang": "pl"
+  },
+  {
+   "rank": 19,
+   "word": "jak",
+   "reading": "/ˈjak/",
+   "pos": "adverb",
+   "meaning": "how; as",
+   "before": "W ",
+   "blank": "jak",
+   "after": " inny sposób byś to zrobił?",
+   "translation": "How would you have done that differently?",
+   "credit": "Tatoeba #12036996 (jimbojim) / #6970426 (CK)",
+   "lang": "pl"
+  },
+  {
+   "rank": 218,
+   "word": "jechać",
+   "reading": "/ˈjɛ.xat͡ɕ/",
+   "pos": "verb",
+   "meaning": "to go; to ride; to go (to locomote)",
+   "before": "Nie wolno ",
+   "blank": "jechać",
+   "after": " rowerem po chodniku.",
+   "translation": "One shouldn't ride a bicycle on the pavement.",
+   "credit": "Tatoeba #935368 (zipangu) / #320521 (Eldad)",
+   "lang": "pl"
+  },
+  {
+   "rank": 1711,
+   "word": "odpowiedzialność",
+   "reading": "/ɔt.pɔ.vjɛˈd͡ʑal.nɔɕt͡ɕ/",
+   "pos": "noun",
+   "meaning": "responsibility",
+   "before": "Ta ",
+   "blank": "odpowiedzialność",
+   "after": " jest dla niego ciężarem.",
+   "translation": "That responsibility is a burden to him.",
+   "credit": "Tatoeba #482737 (Kate) / #45877 (CH)",
+   "lang": "pl"
+  }
+ ]
+}
