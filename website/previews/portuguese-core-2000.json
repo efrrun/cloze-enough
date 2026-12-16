@@ -1,0 +1,109 @@
+{
+ "source": "Cloze Enough - Portuguese - Core 2000.apkg",
+ "cards": [
+  {
+   "rank": 1164,
+   "word": "selvagem",
+   "reading": "/sewˈva.ʒẽj̃/",
+   "pos": "adjective",
+   "meaning": "wild",
+   "before": "A raposa é um animal ",
+   "blank": "selvagem",
+   "after": ".",
+   "translation": "A fox is a wild animal.",
+   "credit": "Tatoeba #1277488 (alexmarcelo) / #63324 (CK)",
+   "lang": "pt"
+  },
+  {
+   "rank": 1409,
+   "word": "calma",
+   "reading": "/ˈkaw.mɐ/",
+   "pos": "noun",
+   "meaning": "calm",
+   "before": "Ela é uma pessoa muito ",
+   "blank": "calma",
+   "after": ".",
+   "translation": "She is a very calm person.",
+   "credit": "Tatoeba #7822309 (Ricardo14) / #7822306 (100nosewiggles)",
+   "lang": "pt"
+  },
+  {
+   "rank": 254,
+   "word": "senhora",
+   "reading": "/sẽˈɲɔ.ɾɐ/",
+   "pos": "noun",
+   "meaning": "lady",
+   "before": "Aquela ",
+   "blank": "senhora",
+   "after": " tem uma aparência muito boa.",
+   "translation": "That lady is very good looking.",
+   "credit": "Tatoeba #4415350 (alexmarcelo) / #4415340 (XenoKat)",
+   "lang": "pt"
+  },
+  {
+   "rank": 24,
+   "word": "muito",
+   "reading": "/ˈmũj̃.tu/",
+   "pos": "adverb",
+   "meaning": "very; a lot; very much",
+   "before": "Eu sei ",
+   "blank": "muito",
+   "after": " bem quem tu és.",
+   "translation": "I know very well who you are.",
+   "credit": "Tatoeba #2086779 (MarlonX19) / #2086555 (marcelostockle)",
+   "lang": "pt"
+  },
+  {
+   "rank": 505,
+   "word": "cometer",
+   "reading": "/ko.meˈte(ʁ)/",
+   "pos": "verb",
+   "meaning": "to commit, practice, undertake",
+   "before": "A internet não pode ",
+   "blank": "cometer",
+   "after": " crimes.",
+   "translation": "The internet can't commit crimes!",
+   "credit": "Tatoeba #2144841 (MarlonX19) / #2144634 (oneconor)",
+   "lang": "pt"
+  },
+  {
+   "rank": 800,
+   "word": "nação",
+   "reading": "/naˈsɐ̃w̃/",
+   "pos": "noun",
+   "meaning": "nation; nation (country)",
+   "before": "Alguma ",
+   "blank": "nação",
+   "after": " já teve dois reis?",
+   "translation": "Has any nation ever had two kings?",
+   "credit": "Tatoeba #3247460 (sergiomelo) / #3244235 (mervert1)",
+   "lang": "pt"
+  },
+  {
+   "rank": 1723,
+   "word": "pressão",
+   "reading": "/pɾeˈsɐ̃w̃/",
+   "pos": "noun",
+   "meaning": "pressure",
+   "before": "Me deixe ver a sua ",
+   "blank": "pressão",
+   "after": ".",
+   "translation": "Let me check your blood pressure.",
+   "credit": "Tatoeba #6958328 (Ricardo14) / #4496099 (CK)",
+   "lang": "pt"
+  },
+  {
+   "rank": 109,
+   "word": "senhor",
+   "reading": "/sẽˈɲoʁ/",
+   "pos": "noun",
+   "meaning": "sir, mister; feudal lord",
+   "before": "Aqui está a sua conta, ",
+   "blank": "senhor",
+   "after": ".",
+   "translation": "Here's your bill, sir.",
+   "credit": "Tatoeba #14035514 (carlosalberto) / #2258661 (_undertoad)",
+   "lang": "pt"
+  }
+ ]
+}

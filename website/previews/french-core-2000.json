@@ -1,0 +1,109 @@
+{
+ "source": "Cloze Enough - French - Core 2000.apkg",
+ "cards": [
+  {
+   "rank": 801,
+   "word": "jambe",
+   "reading": "/ʒɑ̃b/",
+   "pos": "noun",
+   "meaning": "leg",
+   "before": "J'ai mal à la ",
+   "blank": "jambe",
+   "after": " droite.",
+   "translation": "My right leg hurts.",
+   "credit": "Tatoeba #3259155 (Aiji) / #2343173 (kareybh)",
+   "lang": "fr"
+  },
+  {
+   "rank": 59,
+   "word": "chose",
+   "reading": "/ʃoz/",
+   "pos": "noun",
+   "meaning": "thing",
+   "before": "Il m'a dit la même ",
+   "blank": "chose",
+   "after": ".",
+   "translation": "He told me the same thing.",
+   "credit": "Tatoeba #11880333 (lbdx) / #7023775 (shekitten)",
+   "lang": "fr"
+  },
+  {
+   "rank": 251,
+   "word": "vérité",
+   "reading": "/ve.ʁi.te/",
+   "pos": "noun",
+   "meaning": "truth",
+   "before": "Il m'a dit la ",
+   "blank": "vérité",
+   "after": " hier.",
+   "translation": "Yesterday, he told me the truth.",
+   "credit": "Tatoeba #2659528 (Rovo) / #1421672 (CH)",
+   "lang": "fr"
+  },
+  {
+   "rank": 501,
+   "word": "nouvelles",
+   "reading": "/nu.vɛl/",
+   "pos": "noun",
+   "meaning": "news",
+   "before": "J'ai été étonné de ces ",
+   "blank": "nouvelles",
+   "after": ".",
+   "translation": "I was astonished at the news.",
+   "credit": "Tatoeba #139465 (hortusdei) / #45225 (voxbubnya)",
+   "lang": "fr"
+  },
+  {
+   "rank": 53,
+   "word": "très",
+   "reading": "/tʁɛ/",
+   "pos": "adverb",
+   "meaning": "very",
+   "before": "Il n'y est pas ",
+   "blank": "très",
+   "after": " bon.",
+   "translation": "He's not very good at it.",
+   "credit": "Tatoeba #2266768 (sacredceltic) / #2234866 (Hybrid)",
+   "lang": "fr"
+  },
+  {
+   "rank": 1103,
+   "word": "scientifique",
+   "reading": "/sjɑ̃.ti.fik/",
+   "pos": "noun",
+   "meaning": "scientist (studier of science)",
+   "before": "C'est un ",
+   "blank": "scientifique",
+   "after": " respecté de tous.",
+   "translation": "He is a scientist respected by everyone.",
+   "credit": "Tatoeba #468093 (Bruno) / #10540294 (sundown)",
+   "lang": "fr"
+  },
+  {
+   "rank": 1403,
+   "word": "désir",
+   "reading": "/de.ziʁ/",
+   "pos": "noun",
+   "meaning": "desire",
+   "before": "L'appétit est le ",
+   "blank": "désir",
+   "after": " de manger.",
+   "translation": "Appetite is the desire to eat.",
+   "credit": "Tatoeba #608706 (Manfredo) / #13221703 (rul)",
+   "lang": "fr"
+  },
+  {
+   "rank": 1705,
+   "word": "entourer",
+   "reading": "/ɑ̃.tu.ʁe/",
+   "pos": "verb",
+   "meaning": "to surround",
+   "before": "Il préfère toujours s'",
+   "blank": "entourer",
+   "after": " de filles.",
+   "translation": "He always prefers to surround himself with girls.",
+   "credit": "Tatoeba #1974927 (nimfeo) / #2801311 (Cainntear)",
+   "lang": "fr"
+  }
+ ]
+}
