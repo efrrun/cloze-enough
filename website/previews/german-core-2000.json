@@ -2,6 +2,32 @@
  "source": "Cloze Enough - German - Core 2000.apkg",
  "cards": [
   {
+   "rank": 272,
+   "word": "Schwester",
+   "reading": "/ˈʃvɛstɐ/",
+   "pos": "noun",
+   "meaning": "sister; nurse; nun",
+   "before": "Ich wünschte, ich hätte eine ",
+   "blank": "Schwester",
+   "after": ".",
+   "translation": "I wish that I had a sister.",
+   "credit": "Tatoeba #8220752 (MisterTrouser) / #8216192 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 511,
+   "word": "tanzen",
+   "reading": "/ˈtan(t)sən/",
+   "pos": "verb",
+   "meaning": "to dance",
+   "before": "Ich kann noch immer nicht ",
+   "blank": "tanzen",
+   "after": ".",
+   "translation": "I still can't dance.",
+   "credit": "Tatoeba #5827710 (Pfirsichbaeumchen) / #5827704 (CK)",
+   "lang": "de"
+  },
+  {
    "rank": 94,
    "word": "groß",
    "reading": "/ɡʁoːs/",
