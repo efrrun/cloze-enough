@@ -89,6 +89,13 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: python3 scripts/cf_resources.py >> "$GITHUB_ENV"
+      - name: Find or create Stripe prices for ready decks
+        # Live key only: puts every catalog entry with "ready": true and a price_cents on sale.
+        # With a test key or none, every deck stays Coming soon.
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: python3 scripts/stripe_prices.py "$RUNNER_TEMP/catalog.json"
       - name: Build the Worker
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:
@@ -99,7 +106,7 @@ jobs:
           TEST_PRICE_ID: ${{ vars.TEST_PRICE_ID || 'price_1Umq6EIgyZarllVBNxnpoOAx' }}
         run: |
           uv python install 3.13
-          args=(--d1-id "$D1_ID" --kv-id "$KV_ID" --var "SITE_URL=$SITE_URL")
+          args=(--d1-id "$D1_ID" --kv-id "$KV_ID" --var "SITE_URL=$SITE_URL" --catalog "$RUNNER_TEMP/catalog.json")
           [ -n "$SUPPORT_EMAIL" ] && args+=(--var "SUPPORT_EMAIL=$SUPPORT_EMAIL")
           [ -n "$EMAIL_FROM" ] && args+=(--var "EMAIL_FROM=$EMAIL_FROM")
           [ -n "$TEST_PRICE_ID" ] && args+=(--var "TEST_PRICE_ID=$TEST_PRICE_ID")
@@ -165,13 +172,21 @@ jobs:
           printf 'Cloze Enough test download.\nIf you can read this, checkout, the webhook and downloads all work.\n' > "$RUNNER_TEMP/test.txt"
           uv run pywrangler kv key put cloze-enough-test-download.txt --path "$RUNNER_TEMP/test.txt" --binding DECKS --remote
       - name: Check checkout on the live site
-        # Starts a sandbox Checkout Session for the hidden test product (no charge)
+        # Starts a Checkout Session (the hidden test product in the sandbox, else the first deck on sale; no charge)
         # and prints the Worker's logs if it fails.
         if: env.CLOUDFLARE_API_TOKEN != '' && env.HAS_STRIPE == 'true'
         working-directory: website/build/worker
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: |
           (timeout 60 uv run pywrangler tail --format pretty > "$RUNNER_TEMP/tail.log" 2>&1 &) ; sleep 15
-          code=$(curl -s -o "$RUNNER_TEMP/checkout.html" -w "%{http_code} %{redirect_url}" -X POST -d slug=test-purchase -d consent=yes "$SITE_URL/checkout")
+          # With a live key the hidden test product is gone, so check the first deck on sale
+          # (a Checkout Session that nobody pays simply expires).
+          slug=$(python3 -c "import json,sys; print(next((p['slug'] for p in json.load(open(sys.argv[1]))['products'] if p.get('stripe_price_id')), ''))" "$RUNNER_TEMP/catalog.json")
+          if [ -z "$slug" ]; then
+            case "$STRIPE_SECRET_KEY" in sk_test_*|rk_test_*) slug=test-purchase ;; *) echo "No deck on sale yet; skipped"; exit 0 ;; esac
+          fi
+          code=$(curl -s -o "$RUNNER_TEMP/checkout.html" -w "%{http_code} %{redirect_url}" -X POST -d "slug=$slug" -d consent=yes "$SITE_URL/checkout")
           echo "checkout answered: $code"
           sleep 8
           if [[ "$code" != 303\ https://checkout.stripe.com/* ]]; then
