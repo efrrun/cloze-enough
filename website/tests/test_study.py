@@ -270,3 +270,49 @@ def test_owner_emails_split_on_commas_spaces_and_line_breaks():
     assert config.OWNER_EMAILS == {"a@x.com", "b@y.com", "c@z.com"}
     config.load({})
     assert config.OWNER_EMAILS == set()
+
+
+def test_owner_public_view(study_client, monkeypatch):
+    c, _ = study_client
+    from app import config
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
+    sign_in(c, "ethan@example.com")
+    assert "Public view" in c.get("/account").text
+    # As a visitor who isn't signed in
+    r = c.post("/owner/view", data={"view": "guest", "next": "/"}, headers=ORIGIN, follow_redirects=False)
+    assert r.status_code == 303
+    assert not c.get("/api/me").json()["signed_in"]
+    page = c.get("/").text
+    assert 'class="view-bar"' in page and "isn't signed in" in page and 'href="/signin"' in page
+    assert c.get("/account", follow_redirects=False).status_code == 303
+    # As a buyer who owns every listed deck, with no owner extras
+    c.post("/owner/view", data={"view": "buyer"}, headers=ORIGIN)
+    me = c.get("/api/me").json()
+    assert me["signed_in"] and "test-deck" in me["decks"] and "test-purchase" not in me["decks"]
+    account = c.get("/account").text
+    assert "owns every deck" in account and "See the site as your customers do" not in account
+    # Leaving
+    c.post("/owner/view", data={"view": "off"}, headers=ORIGIN)
+    assert 'class="view-bar"' not in c.get("/").text
+    assert "See the site as your customers do" in c.get("/account").text
+
+
+def test_public_view_is_owner_only(study_client):
+    c, _ = study_client
+    sign_in(c, "buyer@example.com")
+    assert c.post("/owner/view", data={"view": "guest"}, headers=ORIGIN).status_code == 404
+    c.cookies.set("ce_view", "guest")
+    assert c.get("/api/me").json()["signed_in"]  # a forged view cookie does nothing
+    assert 'class="view-bar"' not in c.get("/").text
+
+
+def test_form_posts_from_this_site_pass_with_null_origin(study_client):
+    """With Referrer-Policy: no-referrer, browsers send Origin: null on form posts."""
+    c, _ = study_client
+    sign_in(c)
+    same = {"origin": "null", "sec-fetch-site": "same-origin"}
+    assert c.post("/auth/logout", headers=same, follow_redirects=False).status_code == 303
+    sign_in(c)
+    cross = {"origin": "null", "sec-fetch-site": "cross-site"}
+    assert c.post("/auth/logout", headers=cross).status_code == 403
+    assert c.post("/auth/logout", headers={"origin": "null"}).status_code == 403

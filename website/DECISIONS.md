@@ -197,3 +197,12 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
   warns).
 - **Your decks** is ruled rows on paper, not cards: name, Study online, Download for Anki. Account actions (history
   CSV, sign out, delete with "type delete") sit in three columns below.
+
+## 2026-12-16, owner public view (Ethan's request)
+
+- Owners (OWNER_EMAILS) can see the site as a signed-out visitor or as a signed-in buyer who owns every listed
+  deck, from Your decks. A sticky **ink** bar sits above the felt while it's on, so it never reads as part of the
+  page; the current view is a filled pill, Exit is a plain link. Phones keep it to one 52px row (Signed out,
+  Buyer, Exit).
+- Buyer view owns every non-hidden deck (none are on sale yet, so "only what was bought" would show nothing) and
+  hides owner extras. Study answers in buyer view still save to the owner's own progress.

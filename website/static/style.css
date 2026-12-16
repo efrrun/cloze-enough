@@ -467,6 +467,21 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 .btn-quiet:not(.btn):active { transform: scale(0.97); }
 .btn-wide { min-inline-size: min(100%, 20em); }
 
+/* Public view (owners only): an ink bar pinned to the top of every page while the owner sees the site as a
+   visitor or a buyer. Ink, not felt, so it never reads as part of the page. */
+.view-bar { position: sticky; inset-block-start: 0; z-index: var(--z-sticky-nav); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); }
+.view-bar-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs) var(--space-lg); padding-block: var(--space-xs); }
+.view-bar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.view-btn { min-block-size: 36px; padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); border: 1px solid var(--color-felt-ink-2);
+  background: transparent; color: var(--color-paper); font: 600 var(--text-sm)/1.2 var(--font-body); cursor: pointer;
+  transition: background-color var(--dur-micro) ease, border-color var(--dur-micro) ease, transform var(--dur-press) var(--ease-out); }
+.view-btn[aria-pressed="true"] { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-paper); }
+.view-btn:active { transform: scale(0.97); }
+.view-btn:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 2px; }
+.view-exit { border-color: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
+.view-short { display: none; }
+.public-view-form { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
 /* Your decks (/account) */
 .library { padding-top: var(--space-2xl); max-width: 880px; }
 .library-list { list-style: none; margin: 0 0 var(--space-md); padding: 0; }
@@ -478,7 +493,7 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 .library-empty { display: grid; gap: var(--space-md); justify-items: start; max-width: 60ch; }
 .account-data { padding-top: var(--space-3xl); max-width: 1100px; }
 .account-data .section-title { font-size: var(--text-3xl); }
-.account-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); margin-top: var(--space-lg); }
+.account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-xl); margin-top: var(--space-lg); }
 .account-grid p { color: var(--color-ink-2); margin-bottom: var(--space-sm); }
 .delete-form { display: grid; gap: var(--space-xs); justify-items: start; }
 .delete-form input:user-invalid { border-color: var(--color-error); }
@@ -524,6 +539,13 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .rate { gap: var(--space-2xs); }
   .rate-btn { padding-inline: var(--space-2xs); }
   .study-show kbd { display: none; }
+  .view-bar-desc { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .view-bar-inner { flex-wrap: nowrap; gap: var(--space-xs); }
+  .view-bar-actions { flex-wrap: nowrap; }
+  .view-bar p { white-space: nowrap; }
+  .view-long { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .view-short { display: inline; }
+  .view-btn { padding-inline: var(--space-sm); font-size: var(--text-xs); white-space: nowrap; }
 }
 
 /* Hover: only for a real pointer, so a tapped tile or card on a phone doesn't stay lit */
@@ -544,6 +566,7 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .tug-up:hover svg { transform: translateY(-2px); }
   .deck-arrow:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink-2); }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
+  .view-btn:not([aria-pressed="true"]):hover { background: var(--color-ink-2); border-color: var(--color-paper); }
   .rate-btn:hover, .play:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink); }
   .study-card:not(.revealed):hover .turn .back { transform: translateY(-3px); background: var(--color-tile-back-hover); }
   .study-settings input:hover, .study-settings select:hover, .delete-form input:hover { border-color: var(--color-ink-2); }
@@ -570,7 +593,7 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .js .deck-slides > .slide, .js .deck-slides > .slide.on, .js .deck-slides > .slide.leaving { transform: none; }  /* sample cards crossfade in place */
   .slide.redeal .tiles > * { animation: none; }
   .deck-arrow:active { transform: none; }
-  .rate-btn:active, .btn-quiet:active { transform: none; }
+  .rate-btn:active, .btn-quiet:active, .view-btn:active { transform: none; }
   .study-answer { animation-name: answer-fade; }  /* the answer fades in, without rising */
   .study-card:not(.revealed):hover .turn .back { transform: none; }
 }

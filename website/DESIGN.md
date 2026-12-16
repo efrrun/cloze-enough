@@ -104,6 +104,9 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   Settings and help sit on the paper below.
 - **Your decks** (`/account`): ruled rows (`.library-row`) with the deck name and two quiet buttons; account
   actions in a three-column grid (`.account-grid`).
+- **Public view bar** (owners only): ink strip, sticky at the top of every page while an owner sees the site as a
+  visitor or a buyer; pill buttons for the two views (current one filled) and an Exit link. Started from the Public
+  view block on Your decks; the `ce_view` cookie lasts a day.
 - **Skip link**: first tab stop, ivory pill on the felt.
 
 ## Motion

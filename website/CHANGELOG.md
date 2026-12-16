@@ -1,5 +1,12 @@
 # Changelog (design)
 
+## 2026-12-16, owner public view
+
+- `templates/base.html`: `.view-bar` (ink, sticky at the top) while an owner is in public view: Signed out,
+  Signed in with decks (Buyer on phones), Exit. `templates/account.html`: a Public view block for owners.
+- `static/style.css`: `.view-bar*`, `.view-btn`, `.view-exit`, `.view-long`/`.view-short`, `.public-view-form`;
+  `.account-grid` now auto-fits; 40rem, hover and reduced-motion lines.
+
 ## 2026-12-16, study online and Your decks
 
 - `templates/study.html` and `static/study.js`: the study screen on the felt (tray, Show answer, Again/Hard/Good/Easy

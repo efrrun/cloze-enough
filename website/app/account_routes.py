@@ -47,7 +47,17 @@ async def require_user(request: Request) -> dict:
 
 
 def same_origin(request: Request) -> None:
-    """Reject cross-site POSTs. Browsers always send Origin on POST from scripts and forms."""
+    """Reject cross-site POSTs.
+
+    Browsers send Sec-Fetch-Site on every request, and pages can't forge it, so
+    that is checked first. The site's no-referrer policy makes browsers send
+    "Origin: null" on form posts, so Origin is only the fallback for old browsers.
+    """
+    fetch_site = request.headers.get("sec-fetch-site")
+    if fetch_site is not None:
+        if fetch_site != "same-origin":
+            raise HTTPException(403, "Cross-site request refused.")
+        return
     origin = request.headers.get("origin")
     if origin is None:
         raise HTTPException(403, "Missing Origin header.")
@@ -131,6 +141,7 @@ async def logout(request: Request):
     await accounts.end_session(request.cookies.get(accounts.COOKIE))
     response = RedirectResponse("/", status_code=303)
     response.delete_cookie(accounts.COOKIE, path="/")
+    response.delete_cookie(accounts.VIEW_COOKIE, path="/")
     return response
 
 
@@ -187,7 +198,8 @@ async def account_page(request: Request):
     for product in CATALOG.values():
         if product.slug in slugs:
             decks.append({"product": product, "can_study": await study.deck_cards(product.slug) is not None})
-    return _templates().TemplateResponse(request, "account.html", {"user": user, "decks": decks})
+    return _templates().TemplateResponse(request, "account.html", {
+        "user": user, "decks": decks, "is_owner": accounts.is_owner_account(user)})
 
 
 @router.get("/account/download/{slug}")
@@ -206,6 +218,20 @@ async def account_delete(request: Request, confirm: str = Form(""), user: dict =
     await accounts.delete_user(user["id"])
     response = RedirectResponse("/?account=deleted", status_code=303)
     response.delete_cookie(accounts.COOKIE, path="/")
+    return response
+
+
+@router.post("/owner/view", dependencies=[Depends(same_origin)])
+async def owner_view(request: Request, view: str = Form(...), next: str = Form("/")):
+    """Switch an owner's public view: "guest", "buyer", or "off" to leave it."""
+    if request.state.owner is None:
+        raise HTTPException(404)
+    response = RedirectResponse(safe_next(next), status_code=303)
+    if view in accounts.VIEWS:
+        response.set_cookie(accounts.VIEW_COOKIE, view, max_age=86400, httponly=True,
+                            secure=config.SITE_URL.startswith("https://"), samesite="lax", path="/")
+    else:
+        response.delete_cookie(accounts.VIEW_COOKIE, path="/")
     return response
 
 
