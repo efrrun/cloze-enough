@@ -49,7 +49,8 @@ def to_card(n: dict) -> dict | None:
     m = BOLD.findall(n.get("Sentence", ""))
     if len(m) != 1 or not n.get("SentenceEnglish"):
         return None
-    before, _, after = n["Sentence"].partition(f"<b>{m[0]}</b>")
+    sentence = n["Sentence"].replace("\xa0", " ").replace("&nbsp;", " ")  # keep the spaces around the blank
+    before, _, after = sentence.partition(f"<b>{m[0]}</b>")
     return {
         "rank": int(n["Rank"]),
         "word": plain(n["Word"]),

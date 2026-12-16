@@ -153,6 +153,256 @@
         ["읽다", "책", "집", "자다", "밤"],
         ["가다", "보다", "비", "아버지", "덥다"]
       ]
+    },
+    {
+      "slug": "spanish-core-2000",
+      "language": "Spanish",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Spanish words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Spanish. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Spanish - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Le habló a ella de su ",
+        "word": "plan",
+        "after": ".",
+        "translation": "He told her about his plan."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["comer", "agua", "amigo", "mañana", "bueno"],
+        ["comprar", "dinero", "hoy", "trabajo", "coche"],
+        ["leer", "libro", "casa", "dormir", "noche"],
+        ["ir", "ver", "lluvia", "padre", "caliente"]
+      ]
+    },
+    {
+      "slug": "french-core-2000",
+      "language": "French",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common French words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for French. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - French - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Je ",
+        "word": "rêve",
+        "after": " en français.",
+        "translation": "I dream in French."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["manger", "eau", "ami", "demain", "bon"],
+        ["acheter", "argent", "aujourd'hui", "travail", "voiture"],
+        ["lire", "livre", "maison", "dormir", "nuit"],
+        ["aller", "voir", "pluie", "père", "chaud"]
+      ]
+    },
+    {
+      "slug": "german-core-2000",
+      "language": "German",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common German words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for German. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - German - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Wie oft badest du in der ",
+        "word": "Woche",
+        "after": "?",
+        "translation": "How often a week do you take a bath?"
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["essen", "Wasser", "Freund", "morgen", "gut"],
+        ["kaufen", "Geld", "heute", "Arbeit", "Auto"],
+        ["lesen", "Buch", "Haus", "schlafen", "Nacht"],
+        ["gehen", "sehen", "Regen", "Vater", "heiß"]
+      ]
+    },
+    {
+      "slug": "portuguese-core-2000",
+      "language": "Portuguese",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Portuguese words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Portuguese. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Portuguese - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Esta flor é um ",
+        "word": "tipo",
+        "after": " de rosa.",
+        "translation": "This flower is a type of rose."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["comer", "água", "amigo", "amanhã", "bom"],
+        ["comprar", "dinheiro", "hoje", "trabalho", "carro"],
+        ["ler", "livro", "casa", "dormir", "noite"],
+        ["ir", "ver", "chuva", "pai", "quente"]
+      ]
+    },
+    {
+      "slug": "italian-core-2000",
+      "language": "Italian",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Italian words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Italian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Italian - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Ziri si unì a Rima in ",
+        "word": "cucina",
+        "after": ".",
+        "translation": "Ziri joined Rima in the kitchen."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["mangiare", "acqua", "amico", "domani", "buono"],
+        ["comprare", "soldi", "oggi", "lavoro", "macchina"],
+        ["leggere", "libro", "casa", "dormire", "notte"],
+        ["andare", "vedere", "pioggia", "padre", "caldo"]
+      ]
+    },
+    {
+      "slug": "dutch-core-2000",
+      "language": "Dutch",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Dutch words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Dutch. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Dutch - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Je pak ziet er erg ",
+        "word": "duur",
+        "after": " uit.",
+        "translation": "Your suit looks very expensive."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["eten", "water", "vriend", "morgen", "goed"],
+        ["kopen", "geld", "vandaag", "werk", "auto"],
+        ["lezen", "boek", "huis", "slapen", "nacht"],
+        ["gaan", "zien", "regen", "vader", "heet"]
+      ]
+    },
+    {
+      "slug": "swedish-core-2000",
+      "language": "Swedish",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Swedish words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Swedish. Every card has the word, its pronunciation where available, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Swedish - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Min bror är ",
+        "word": "äldre",
+        "after": " än jag.",
+        "translation": "My brother is older than me."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["äta", "vatten", "vän", "i morgon", "bra"],
+        ["köpa", "pengar", "idag", "arbete", "bil"],
+        ["läsa", "bok", "hus", "sova", "natt"],
+        ["gå", "se", "regn", "pappa", "varm"]
+      ]
+    },
+    {
+      "slug": "russian-core-2000",
+      "language": "Russian",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Russian words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Russian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Russian - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Это был ",
+        "word": "труд",
+        "after": " всей её жизни.",
+        "translation": "It was her life's work."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["есть", "вода", "друг", "завтра", "хороший"],
+        ["купить", "деньги", "сегодня", "работа", "машина"],
+        ["читать", "книга", "дом", "спать", "ночь"],
+        ["идти", "видеть", "дождь", "отец", "горячий"]
+      ]
+    },
+    {
+      "slug": "ukrainian-core-2000",
+      "language": "Ukrainian",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Ukrainian words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Ukrainian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Ukrainian - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Що це за ",
+        "word": "дерево",
+        "after": "?",
+        "translation": "What kind of tree is this?"
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["їсти", "вода", "друг", "завтра", "добрий"],
+        ["купити", "гроші", "сьогодні", "робота", "машина"],
+        ["читати", "книга", "дім", "спати", "ніч"],
+        ["йти", "бачити", "дощ", "батько", "гарячий"]
+      ]
+    },
+    {
+      "slug": "polish-core-2000",
+      "language": "Polish",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Polish words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Polish. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Polish - Core 2000.apkg",
+      "stripe_price_id": "",
+      "price_display": "",
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Nie chcę już więcej ",
+        "word": "leżeć",
+        "after": ".",
+        "translation": "I don't want to lie any more."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["jeść", "woda", "przyjaciel", "jutro", "dobry"],
+        ["kupić", "pieniądz", "dzisiaj", "praca", "samochód"],
+        ["czytać", "książka", "dom", "spać", "noc"],
+        ["iść", "widzieć", "deszcz", "ojciec", "gorący"]
+      ]
     }
   ]
 }
