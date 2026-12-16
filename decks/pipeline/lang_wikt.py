@@ -295,6 +295,8 @@ def build(code):
                 by_word[lt].append((p, lem_toks, t))
     multi_vocab = {w for w in lemmas if " " in w}
 
+    noun_mid = [False]
+
     def ok(p, surface):
         """No rude sentences, and the word must not be part of a longer dictionary word around it
         (Vietnamese sổ inside cửa sổ 'window', đông inside ngủ đông 'hibernate')."""
@@ -303,6 +305,12 @@ def build(code):
         span = find_span(p["text"], surface)
         if not span:
             return False
+        if noun_mid[0]:
+            # German nouns: prefer a capitalised use mid-sentence, since at the start of a sentence
+            # 'Versuch' nicht... / 'Versuche nicht...' is the verb versuchen, not the noun Versuch
+            before_txt = p["text"][:span[0]].rstrip(" \"'“”«»„‘’()-–—")
+            if not before_txt or before_txt[-1] in ".!?:…" or not p["text"][span[0]].isupper():
+                return False
         t = unicodedata.normalize("NFC", p["text"])
         before = [norm(x) for x in WORD_RE.findall(t[:span[0]])][-2:]
         after = [norm(x) for x in WORD_RE.findall(t[span[1]:])][:2]
@@ -318,7 +326,11 @@ def build(code):
     apply_overrides(code, entries)   # hand-written meanings first, so example sentences match them
     used = set()
     for e in entries:
+        noun_mid[0] = bool(cfg.get("keep_case")) and e["word"][:1].isupper()
         best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=s_audio)
+        if not best and noun_mid[0]:
+            noun_mid[0] = False
+            best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=s_audio)
         if best:
             p, surface = best
             m = find_span(p["text"], surface)
