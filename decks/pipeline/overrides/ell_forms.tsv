@@ -1,0 +1,22 @@
+# token	base word. Tokens that are both a dictionary word and a form of a commoner word (base = token keeps it as its own word, "-" drops it).
+αυτό	αυτός
+αυτές	αυτός
+αυτόν	αυτός
+αυτοί	αυτός
+αυτά	αυτός
+αυτούς	αυτός
+αυτών	αυτός
+μένα	εγώ
+σένα	εσύ
+μεγάλη	μεγάλος
+έβαλε	βάζω
+βάλε	βάζω
+έβαλα	βάζω
+έβαλες	βάζω
+βάλω	βάζω
+βάλεις	βάζω
+βάλει	βάζω
+βάλτε	βάζω
+έβαλαν	βάζω
+τομ	-
+μαίρη	-
