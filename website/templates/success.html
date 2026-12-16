@@ -1,9 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Thank you | {{ site_name }}{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>{% if order %}Thanks for your purchase!{% else %}Payment processing…{% endif %}</h1>
+</div>
+{% endblock %}
 {% block content %}
 <section class="notice">
 {% if order %}
-  <h1>Thanks for your purchase!</h1>
   <p>Your copy of <strong>{{ product.name }}</strong> is ready.</p>
   <a class="btn btn-lg" href="{{ download_url }}">Download {{ product.file }}</a>
   <p class="fine">This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
@@ -16,7 +20,6 @@
     <li>Sync, and the deck appears on your phone too.</li>
   </ol>
 {% else %}
-  <h1>Payment processing…</h1>
   <p>Your payment hasn't been confirmed yet. This page will refresh in a few seconds,
      and we'll email your download link as soon as it clears.</p>
   <meta http-equiv="refresh" content="5">

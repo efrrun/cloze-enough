@@ -24,8 +24,10 @@
     {% endif %}
   </div>
   <p class="sent-en">{{ s.translation }}</p>
-  {% if s.meaning %}<p class="answer"><span class="t" lang="{{ s.lang }}">{{ s.word }}</span>{% if s.reading %} <span class="reading">{{ s.reading }}</span>{% endif %} <span class="meaning">{{ s.meaning }}</span></p>{% endif %}
-  <p class="hint">{% if card %}Today's puzzle: which word is missing?{% else %}Which word is missing?{% endif %} <span class="reveal-cue">Tap to flip</span></p>
+  <div class="reveal-slot">
+    {% if s.meaning %}<p class="answer"><span class="t" lang="{{ s.lang }}">{{ s.word }}</span>{% if s.reading %} <span class="reading">{{ s.reading }}</span>{% endif %} <span class="meaning">{{ s.meaning }}</span></p>{% endif %}
+    <p class="hint">{% if card %}Today's puzzle: which word is missing?{% else %}Which word is missing?{% endif %} <span class="reveal-cue">Tap to flip</span></p>
+  </div>
   <p class="card-brand">{{ site_name }} - {{ language }}{% if s.rank %}, word {{ s.rank }}{% endif %}</p>
 </div>
 {% if s.credit %}<p class="card-credit">Sentences: {{ s.credit | tatoeba_links }}, CC BY 2.0 FR</p>{% endif %}

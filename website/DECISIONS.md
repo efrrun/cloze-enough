@@ -1,0 +1,37 @@
+# Design decisions
+
+Dated entries for design changes to the storefront: what changed, why, which skill suggested it, and what was
+rejected because it clashed with the set direction (ivory mahjong: jade felt band, ivory tile tray, red only on
+prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
+`DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
+
+## 16 Dec 2026, design pass (branch `design-pass-2026-12-16`)
+
+Skills used for craft only, not for the look: Hallmark (project rule), Impeccable 4.13 (critique, audit, layout,
+typeset, polish, harden, optimize, animate, and its `detect` engine), Taste 2.5 (copy-lint and the consistency
+checker), Emil Kowalski (design-eng, review-animations, improve-animations, find-animation-opportunities,
+fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AUDIT.md`.
+
+### Pass A, structure
+- **Point headings styled as what they are.** The three points are `h2` but the CSS targeted `.point h3`, so they
+  fell back to the browser's 1.5em. Now `.point h2` at `--text-title`, ink, which is how the approved preview
+  looked. (Taste heading-scale, Impeccable typeset.)
+- **More room between the felt and the points** (40px to 64px), so the first section isn't pinned to the band
+  while Decks gets 120px. (Impeccable layout, rhythm.)
+- **Header hairline on the content edges.** It ran past them by a gutter on each side. (Taste container-edges.)
+- **Hint and answer share one slot** on the felt card, and the mini cards get a small "Show the answer" cue in
+  the answer's slot. The felt card had a 60px hole where the hidden answer was reserved, and the mini cards grew
+  and pushed their neighbours when revealed. Now neither moves nor leaves a gap. (Emil fix-layout-shift,
+  Impeccable layout.)
+- **Phone nav links 44px tall.** They were 36px. (Impeccable adapt/audit, touch targets.)
+- **Thank-you page gets the felt title band** like every other page; it was the only page without it, at the
+  peak of the purchase. (Impeccable critique, peak-end.)
+- **"Preview" became "Preview deck"** (Taste copy-buttons: a verb and an object). Hero copy is unchanged.
+- `text-wrap: pretty` on list items, 2px under the blank's text. (Impeccable detect: straggler, cramped-padding.)
+
+### Rejected because they clash with the direction
+- Impeccable `cream-palette`: the ivory ground is the tile face, chosen by Ethan.
+- Impeccable `hard-offset-shadow` on tiles: the hard 5px and 9px offsets draw the tile's bone layer and green back.
+- Taste "one section per screen", "hero alone on the first screen", photographs, a dealt palette and pairing,
+  "h1 names the category": the layout, imagery, fonts, colours and head are Ethan's picks.
+- Taste `hidden-content` on the hidden answer: the hidden word is the puzzle.

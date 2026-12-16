@@ -58,7 +58,10 @@
         <span class="rank">#{{ c.rank }}</span>
         <div class="sent" lang="{{ c.lang }}">{{ c.before }}<span class="blank"><span class="t">{{ c.blank }}</span></span>{{ c.after }}</div>
         <div class="sent-en">{{ c.translation }}</div>
-        <div class="answer"><span lang="{{ c.lang }}">{{ c.word }}</span>{% if c.reading %} <span class="reading">{{ c.reading }}</span>{% endif %} <span class="meaning">{{ c.meaning }}</span></div>
+        <div class="reveal-slot">
+          <div class="answer"><span lang="{{ c.lang }}">{{ c.word }}</span>{% if c.reading %} <span class="reading">{{ c.reading }}</span>{% endif %} <span class="meaning">{{ c.meaning }}</span></div>
+          <div class="cue" aria-hidden="true">Show the answer</div>
+        </div>
         <div class="card-credit">{{ c.credit | tatoeba_links }}</div>
       </div>
     {% endfor %}
