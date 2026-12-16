@@ -3,6 +3,9 @@
 Usage (from website/):
     python scripts/make_study.py "path/to/Cloze Enough - Tagalog - Core 2000.apkg" tagalog-core-2000
     python scripts/make_study.py DECK.apkg SLUG --upload      # also send to Cloudflare KV
+    python scripts/make_study.py --all BUILD_DIR --upload     # every .apkg under BUILD_DIR that
+                                                              # has a catalog entry (the deck build
+                                                              # workflow runs this after each build)
 
 Writes build/study/<slug>/:
     ids.json        card ids in study order (rank, then Recognise, Cloze, Write).
@@ -161,32 +164,62 @@ def kv_namespace() -> str:
     return found[0]
 
 
+KV_MAX = 25 * 1024 * 1024  # Workers KV's largest value
+
+
+def upload(ns: str, apkg: Path, slug: str, out: Path) -> None:
+    # The deck file first, then audio, then the card lists last, so the study
+    # page never sees card lists that point at audio that isn't there yet.
+    data = apkg.read_bytes()
+    if len(data) > KV_MAX:
+        print(f"  skipped {apkg.name}: {len(data) / 1e6:.1f} MB is over KV's 25 MiB limit")
+    else:
+        kv_put(ns, apkg.name, data)
+    for f in sorted(out.glob("audio-*.bin")):
+        kv_put(ns, f"study/{slug}/{f.name}", f.read_bytes())
+    for name in ("cards.json", "ids.json"):
+        kv_put(ns, f"study/{slug}/{name}", (out / name).read_bytes())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("apkg", type=Path)
-    ap.add_argument("slug")
+    ap.add_argument("apkg", type=Path, nargs="?")
+    ap.add_argument("slug", nargs="?")
+    ap.add_argument("--all", type=Path, metavar="BUILD_DIR", help="every catalog deck found under BUILD_DIR")
     ap.add_argument("--upload", action="store_true", help="upload the study files and the .apkg to KV")
     args = ap.parse_args()
     catalog = json.loads((Path(__file__).resolve().parent.parent / "catalog.json").read_text(encoding="utf-8"))
-    product = next((p for p in catalog["products"] if p["slug"] == args.slug), None)
-    if product is None:
-        sys.exit(f"No deck with slug {args.slug} in catalog.json")
-    if product["file"] != args.apkg.name:
-        sys.exit(f"File name {args.apkg.name!r} doesn't match the catalog's {product['file']!r}")
-    out = build(args.apkg, args.slug)
+    by_file = {p["file"]: p["slug"] for p in catalog["products"]}
+
+    if args.all:
+        jobs = [(f, by_file[f.name]) for f in sorted(args.all.rglob("*.apkg")) if f.name in by_file]
+        if not jobs:
+            print(f"No catalog decks under {args.all}; nothing to do.")
+            return
+    else:
+        if not args.apkg or not args.slug:
+            ap.error("give DECK.apkg and SLUG, or --all BUILD_DIR")
+        product = next((p for p in catalog["products"] if p["slug"] == args.slug), None)
+        if product is None:
+            sys.exit(f"No deck with slug {args.slug} in catalog.json")
+        if product["file"] != args.apkg.name:
+            sys.exit(f"File name {args.apkg.name!r} doesn't match the catalog's {product['file']!r}")
+        jobs = [(args.apkg, args.slug)]
+
+    ns = None
     if args.upload:
-        for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
-            if not os.environ.get(name):
-                sys.exit(f"Set {name} to upload.")
+        if not (os.environ.get("CLOUDFLARE_API_TOKEN") and os.environ.get("CLOUDFLARE_ACCOUNT_ID")):
+            if args.all:
+                print("No Cloudflare credentials; skipping the upload.")
+                return
+            sys.exit("Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to upload.")
         ns = kv_namespace()
-        # The deck file first, then audio, then the card lists last, so the study
-        # page never sees card lists that point at audio that isn't there yet.
-        kv_put(ns, args.apkg.name, args.apkg.read_bytes())
-        for f in sorted(out.glob("audio-*.bin")):
-            kv_put(ns, f"study/{args.slug}/{f.name}", f.read_bytes())
-        for name in ("cards.json", "ids.json"):
-            kv_put(ns, f"study/{args.slug}/{name}", (out / name).read_bytes())
-        print("Done. Cards are cached per Worker instance; new ones show within a few minutes.")
+    for apkg, slug in jobs:
+        out = build(apkg, slug)
+        if ns:
+            upload(ns, apkg, slug, out)
+    if ns:
+        print("Done. The site picks up new cards within 10 minutes.")
 
 
 if __name__ == "__main__":
