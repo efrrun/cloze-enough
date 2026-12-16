@@ -22,6 +22,24 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 - Hallmark sloplint (render, Cantonese deck page): no new findings. Gate 58 (words a screen) and 39b (the tray as
   one tap target, waived) are as before.
 
+## 16 Dec 2026, arrows that tug the reel (branch `reel-tug`)
+
+Ethan asked for up and down arrows by the carousel that "yank" or "tug" the decks with some physics before they
+settle into their slots.
+
+- **A real spring, not a CSS curve.** A damped spring run frame by frame (stiffness 420, damping 15, so about a
+  30% overshoot and a bounce), with a 900px/s kick per press. Presses add up, so mashing the button pulls
+  several decks and the spring catches it. A cubic-bezier overshoot was rejected: it can't take a second press
+  mid-flight without a jump.
+- **The rope feel.** While it moves, rows further from the middle trail behind by up to 16px, so the list
+  stretches on the pull and bunches on the bounce, then lines up again when it settles.
+- **Arrows under the reel, right-aligned, opposite "Show all".** Round 48px buttons in the ink outline used for
+  quiet buttons, arrow in tile green; not red, which stays on prices and Buy. Down pulls the decks down (the one
+  before comes in at the top), up pulls them up. The arrow inside nudges in its direction on hover and press.
+- Wrapping round the ends uses the same hidden second copy of the list as the auto-step, so pulling down from
+  the first deck lands on the last one without a jump. Auto-stepping waits 6s after a tug.
+- Reduced motion and no JS: the reel never starts, so the arrows never show and every deck is listed.
+
 ## 16 Dec 2026, reel faster, word sets that change (branch `word-sets`)
 
 Ethan asked for a 20% shorter pause between steps, and for a tasteful way to change the example words; he

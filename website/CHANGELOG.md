@@ -10,6 +10,14 @@
   `.deck-arrow`, `.deck-count`; 60rem, 40rem, hover and reduced-motion lines; a Hallmark "answered" line.
 - `tests/test_shop.py`: three cards on the felt, the rest under "More cards".
 
+## 2026-12-16, tug arrows
+
+- `templates/index.html`: `.reel-controls` row with the toggle and `.reel-tug` (two `.tug` buttons, inline SVG
+  arrows, `data-tug` -1/1); spring (`tug`, `frame`) in the reel script, per-row stretch, wrap via the copy, 6s
+  hold after a tug; auto-steps and Tab-scroll wait while the spring runs.
+- `static/style.css`: `.reel-controls`, `.reel-tug` (shown only with `.reeling`), `.tug` states (hover in the
+  pointer block, press, focus), arrow nudges; phone word gap 12px; reduced-motion line.
+
 ## 2026-12-16, word sets
 
 - `app/catalog.py`: `SAMPLE_MEANINGS` is four sets of five; `sample_words` is one list per set.

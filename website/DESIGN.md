@@ -91,7 +91,8 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - **Deck reel** (home, `[data-reel]`): when there are more decks than fit (4 on desktop, 3 under 60rem) the rows
   sit in a window that steps up one deck at a time and loops, with the edges faded by a mask. All rows are made
   the height of the tallest, so each step is one row. "Show all N decks" lists them in full (and stops the motion);
-  "Scroll through the decks" brings the reel back. Without JS or with reduced motion, every deck is listed.
+  "Scroll through the decks" brings the reel back. Two round arrow buttons (48px, ink outline, green arrow) sit
+  at the right of that row and tug the list down or up a deck; they only show while the reel runs. Without JS or with reduced motion, every deck is listed.
 - **Buttons**: `.btn` is red and only for buying or downloading; `.btn-quiet` (ink outline) on paper; `.btn-ghost`
   (ivory outline) on the felt. Buy and resend buttons show a busy label and can't be pressed twice.
 - **Error page** (`templates/error.html`): felt page head, one sentence, "See the decks", a support line. Used for
@@ -112,6 +113,7 @@ Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier
 | Hover (mouse only) | Face-down tile rises 3px; buttons fill; link underlines fade in | 120-160ms |
 | Press | Buttons scale to 0.97 | 160ms ease-out |
 | The deck reel (home) | The deck list steps up one row, holds, loops; pauses on hover, focus, a touch (8s) or a hidden tab; a deck reached by Tab is brought into view | 900ms ease-in-out (`--dur-reel`), 2.56s hold (`--reel-hold`) |
+| The tug (home) | The up and down arrows under the reel pull the list one deck on a spring: it shoots about 30% past the slot, bounces once or twice and settles; rows further from the middle trail by up to 16px, so the list stretches and bunches like cars on a rope. Presses add up (two quick presses pull two decks). Auto-stepping waits 6s after a tug | spring stiffness 420, damping 15, kick 900px/s, about 0.8s to settle; arrow nudges 2px on hover, 3px and the button scales to 0.92 on press |
 | Word sets (home) | Every third step, during the hold, the words and legend change to the next set: old words rise and fade out, new ones rise in, column by column | 360ms ease-out (`--dur-swap`), 60ms per column (`--swap-step`) |
 
 Rules: transform and opacity only; hover never moves the hovered element itself (a child moves); every hover

@@ -517,3 +517,10 @@ def test_deck_page_felt_shows_three_sample_cards(client, tmp_path, monkeypatch):
     assert 'aria-label="Previous sample card"' in felt and 'aria-label="Next sample card"' in felt
     assert all(f"Sentence {i}." in felt for i in (1, 2, 3))
     assert all(f"#{i}" in more for i in range(4, 9)) and "Sentence 3." not in more
+
+
+def test_home_reel_has_tug_arrows(client):
+    c, _ = client
+    page = c.get("/").text
+    assert 'data-tug="-1"' in page and 'data-tug="1"' in page
+    assert 'aria-label="Pull the decks down"' in page and 'aria-label="Pull the decks up"' in page
