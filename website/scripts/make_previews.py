@@ -3,9 +3,10 @@
 Usage (from website/):
     python scripts/make_previews.py "path/to/Cloze Enough - Tagalog - Core 2000.apkg" tagalog-core-2000
 
-Writes previews/<slug>.json. The first card is the tap-to-reveal card at the top
-of the page; the rest are shown as a sample spread across the deck's frequency
-range. Pass --ranks 120,450,... to choose cards by hand instead.
+Writes previews/<slug>.json. The first three cards are the tap-to-reveal cards on
+the felt at the top of the page (stepped through with arrows; HERO_CARDS in
+app/catalog.py); the rest are shown below as a sample spread across the deck's
+frequency range. Pass --ranks 120,450,... to choose cards by hand instead.
 
 Re-run this after every rebuild that a deck page should reflect, and after
 native review, so the website never shows a card the deck no longer has.

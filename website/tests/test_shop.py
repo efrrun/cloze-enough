@@ -310,7 +310,7 @@ def test_preview_cards_shown_with_credits(client, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     import app.main as main
     page = TestClient(main.app).get("/decks/test-deck").text
-    assert "It&#39;s raining." in page and "#900" in page
+    assert "It&#39;s raining." in page and "word 900" in page  # both cards sit on the felt
     assert 'href="https://tatoeba.org/en/sentences/show/12"' in page
     assert "<b>x</b>" not in page  # card text is escaped
 
@@ -497,3 +497,23 @@ def test_deck_rows_share_the_same_meanings(client):
     page = c.get("/").text
     assert "data-reel" in page and "reel-toggle" in page
     assert all(f'">{m}</span>' in page for s in SAMPLE_MEANINGS for m in s)
+
+
+def test_deck_page_felt_shows_three_sample_cards(client, tmp_path, monkeypatch):
+    import json, sys
+    previews = tmp_path / "previews"
+    previews.mkdir()
+    cards = [{"rank": i, "word": f"w{i}", "reading": "", "meaning": "m", "before": "", "blank": f"w{i}", "after": "",
+              "translation": f"Sentence {i}.", "credit": f"Tatoeba #{i}", "lang": "tl"} for i in range(1, 9)]
+    (previews / "test-deck.json").write_text(json.dumps({"cards": cards}))
+    monkeypatch.setenv("PREVIEWS_DIR", str(previews))
+    for mod in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
+        del sys.modules[mod]
+    from fastapi.testclient import TestClient
+    import app.main as main
+    page = TestClient(main.app).get("/decks/test-deck").text
+    felt, more = page.split('id="preview-heading"')
+    assert felt.count('class="slide') == 3 and "Card <span class=\"num\" data-deck-at>1</span> of 3" in felt
+    assert 'aria-label="Previous sample card"' in felt and 'aria-label="Next sample card"' in felt
+    assert all(f"Sentence {i}." in felt for i in (1, 2, 3))
+    assert all(f"#{i}" in more for i in range(4, 9)) and "Sentence 3." not in more

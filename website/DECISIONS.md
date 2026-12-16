@@ -5,6 +5,23 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 16 Dec 2026, three sample cards on the felt (branch `felt-examples`)
+
+- **Ethan asked** for two more example cards on each deck page's felt, three in all, with < and > arrows beside
+  the card to step through them.
+- The three are the first three preview cards; "More cards" now starts at the fourth, so no card shows twice
+  (five below for most decks, four for Vietnamese).
+- **Arrows beside the tray, out in the gap and gutter.** Inside the column they cost the tray about 110px and
+  Cantonese sentences wrapped to a second row of tiles. Pulling the deck out by one arrow plus 12px on each side
+  keeps the tray as wide as before. On phones there is no room beside it, so the arrows go above the tray, with
+  the count between them, where they stay next to the card whatever its length.
+- **Nothing moves between cards**: the slides share one grid cell (the felt is as tall as the tallest card) and
+  every tray takes the tallest tray's height, so the arrows stay under the pointer.
+- Looping, not stopping at the ends: three cards is a short loop and a dead arrow on card 3 reads as broken.
+- Arrows are quiet outlines on the felt (like `.btn-ghost`), not red: red stays on prices, Buy and the turned word.
+- Hallmark sloplint (render, Cantonese deck page): no new findings. Gate 58 (words a screen) and 39b (the tray as
+  one tap target, waived) are as before.
+
 ## 16 Dec 2026, reel faster, word sets that change (branch `word-sets`)
 
 Ethan asked for a 20% shorter pause between steps, and for a tasteful way to change the example words; he

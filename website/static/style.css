@@ -5,6 +5,7 @@
 /* Hallmark · ivory paper, Alegreya and the 中-tile red are by request: Ethan asked for an ivory ground with the mahjong green, blue and red as accents, and picked this mix of G1 and G3 by name */
 /* Hallmark · answered · the Decks section is a reel (16 Dec 2026): rows share a subgrid so one legend names the five meanings every deck shows; four rows in a masked window step up one at a time and loop; still on hover, focus, touch and a hidden tab; "Show all" lists every deck; no JS or reduced motion lists them all; every third step the words change to the next of four meaning sets, a fade-and-rise one column after another, while the list holds still */
 /* Hallmark · waive 37 · noto serif daily only renders the Japanese and Korean tiles, cut to today's sentences · the daily puzzle tiles need Japanese and Korean glyphs that Noto Serif HK lacks, so it is the same outlier role for those scripts */
+/* Hallmark · answered · deck pages carry three sample cards on the felt (16 Dec 2026): stacked in one cell so the band keeps one height, round outline arrows either side of the tray, out in the column gap and gutter so the tray keeps eight tiles a row, every tray in the deck as tall as the tallest (above it on phones, around "Card 1 of 3"), looping; the entering card slides in from its side and its tiles are dealt again; arrow keys and a swipe step too; no JS lists all three; reduced motion crossfades in place */
 /* Hallmark · waive 39b · div.sample-card is the whole tile tray as one tap target · tapping anywhere on the tray turns the face-down tile over */
 /* Hallmark · waive 49b · the rack titles are deck names like "Vietnamese: Core 2000" · a deck name cannot shorten and wraps to two lines at most */
 /* Hallmark · waive 78 · the first heads under the hero are the three points' item titles · the section heads proper, Decks and What's on each card, are at --text-section */
@@ -226,6 +227,34 @@ html:not(.js) .reveal-slot > .hint, html:not(.js) .reveal-slot > .cue { display:
 .felt .card-credit { color: var(--color-felt-ink-2); }
 .card-credit a { color: inherit; }
 
+/* The felt deck (deck pages): three sample cards stacked in one cell, so the felt keeps the tallest card's height
+   and nothing below moves; the arrows sit either side of the tray and step through them, looping. The entering
+   card slides in a little from the side it comes from (--dir) and fades up; its tiles are dealt again. */
+.felt-deck { --arrow: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-sm);
+  /* the arrows sit out in the column gap and the gutter, so the tray keeps its full width and eight tiles to a row */
+  margin-inline: calc(-1 * (var(--arrow) + var(--space-sm))); }
+/* every tray in the deck takes the tallest one's height (set by the script), so the arrows stay put, centred on it */
+.felt-deck .tray { display: grid; align-content: center; min-block-size: var(--tray-h, auto); }
+.felt-deck .deck-arrow { margin-block-start: calc(var(--tray-h, 160px) / 2 - var(--arrow) / 2); }
+.deck-slides { display: grid; min-width: 0; }
+.js .deck-slides > .slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateX(calc(var(--dir, 1) * var(--space-lg)));
+  transition: opacity var(--dur-micro) ease, transform var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.js .deck-slides > .slide.on { opacity: 1; visibility: visible; transform: none;
+  transition: opacity var(--dur-short) var(--ease-out) var(--dur-micro), transform var(--dur-short) var(--ease-out) var(--dur-micro), visibility 0s linear 0s; }
+.js .deck-slides > .slide.leaving { transform: translateX(calc(var(--dir, 1) * -1 * var(--space-lg))); }
+html:not(.js) .felt-deck { display: block; margin-inline: 0; }
+html:not(.js) .deck-slides { gap: var(--space-2xl); }
+html:not(.js) .deck-arrow, html:not(.js) .deck-count { display: none; }
+/* Changing the animation's name starts the deal over: each time a card comes in, its tiles drop in again */
+.slide.redeal .tiles > * { animation-name: deal-again; }
+@keyframes deal-again { from { opacity: 0; transform: translateY(-12px); } }
+.deck-arrow { display: grid; place-items: center; inline-size: var(--arrow); block-size: var(--arrow); padding: 0; border-radius: var(--radius-pill); cursor: pointer;
+  background: transparent; color: var(--color-felt-ink); border: 1px solid var(--color-felt-line);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
+.deck-arrow:active { transform: scale(0.94); }
+.deck-arrow:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
+.deck-count { grid-column: 2; justify-self: center; font-size: var(--text-xs); color: var(--color-felt-ink-2); }
+
 /* Home: three points as a ledger, then the decks as racks */
 main { padding-bottom: var(--space-3xl); }
 .points { padding-top: var(--space-2xl); }
@@ -355,6 +384,7 @@ main { padding-bottom: var(--space-3xl); }
 
 @media (max-width: 60rem) {
   .hero, .product-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-2xl); }
+  .felt-deck { margin-inline: 0; }
   .points-row, .product-about, .preview-head, .mini-grid, .shots { grid-template-columns: minmax(0, 1fr); }
   .rack { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
   .reel { display: block; }
@@ -374,6 +404,13 @@ main { padding-bottom: var(--space-3xl); }
   .site-header nav { justify-content: flex-start; gap: 0 var(--space-md); }
   .site-header nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-block: 0; }
   .tray { padding: var(--space-lg) var(--space-md) var(--space-md); }
+  /* phones: the tray needs the full width, so the arrows and the count sit in a row just above it */
+  .felt-deck { row-gap: var(--space-sm); }
+  .deck-slides { grid-column: 1 / -1; grid-row: 2; }
+  .deck-arrow, .deck-count { grid-row: 1; align-self: center; }
+  .felt-deck .deck-arrow { margin-block-start: 0; }
+  .felt-deck .tray { min-block-size: auto; }  /* arrows aren't beside it here, so each tray fits its own sentence */
+  .deck-arrow.prev { grid-column: 1; } .deck-arrow.next { grid-column: 3; }
   /* Eight tiles always fit one row: the width comes from the screen, less gutters, tray padding and gaps */
   .tiles { gap: var(--space-sm) var(--space-2xs); }
   .tiles .sp { inline-size: var(--space-2xs); }
@@ -395,6 +432,7 @@ main { padding-bottom: var(--space-3xl); }
   .site-footer a:hover { color: var(--color-ink); }
   .site-header nav a:hover, .rack h3 a:hover { text-decoration-color: currentColor; }
   .reel-toggle:hover { text-decoration-color: currentColor; }
+  .deck-arrow:hover { background: var(--color-felt-deep); border-color: var(--color-felt-ink-2); }
   .sample-card:not(.revealed):hover .turn .back { transform: translateY(-3px); }
 }
 
@@ -415,5 +453,8 @@ main { padding-bottom: var(--space-3xl); }
   .sample-card:not(.revealed):hover .turn .back { transform: none; }
   .reel-track.gliding { transition: none; }  /* the script also never starts the reel */
   .swap > .alt { transition: none; transform: none; }  /* nor changes the word sets */
+  .js .deck-slides > .slide, .js .deck-slides > .slide.on, .js .deck-slides > .slide.leaving { transform: none; }  /* sample cards crossfade in place */
+  .slide.redeal .tiles > * { animation: none; }
+  .deck-arrow:active { transform: none; }
 }
 @keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

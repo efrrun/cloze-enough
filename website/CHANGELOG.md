@@ -1,5 +1,15 @@
 # Changelog (design)
 
+## 2026-12-16, three sample cards on the felt
+
+- `app/catalog.py`: `HERO_CARDS = 3` and `Product.hero_cards`.
+- `templates/product.html`: `.felt-deck` with prev/next arrows, three slides and "Card N of 3"; "More cards" starts
+  after the hero cards; the deck script (arrows, arrow keys, swipe, equal tray heights).
+- `templates/_sample_card.html`: takes `slide` as well as `card`.
+- `static/style.css`: `.felt-deck`, `.deck-slides`, `.slide`/`.on`/`.leaving`, `.redeal` and `deal-again`,
+  `.deck-arrow`, `.deck-count`; 60rem, 40rem, hover and reduced-motion lines; a Hallmark "answered" line.
+- `tests/test_shop.py`: three cards on the felt, the rest under "More cards".
+
 ## 2026-12-16, word sets
 
 - `app/catalog.py`: `SAMPLE_MEANINGS` is four sets of five; `sample_words` is one list per set.

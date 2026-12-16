@@ -1,9 +1,10 @@
 {# The tap-to-reveal card, set in a tile tray on the felt. Expects `p` (Product) in scope,
+   with `slide` (one of p.hero_cards) or else p.hero_card,
    or `card` (a daily sentence from previews/daily.json, which names its own language).
    Chinese sentences, and the home page's daily Japanese and Korean ones, are laid out as
    mahjong tiles, one character per tile, with the missing word face down. Other scripts
    are typeset in the tray. #}
-{% set s = card if card else p.hero_card %}
+{% set s = card if card else (slide or p.hero_card) %}
 {% set language = s.language or p.language %}
 {% if s %}
 {% set lg = (s.lang or "")[:2] %}

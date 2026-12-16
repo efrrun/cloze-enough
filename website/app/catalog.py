@@ -11,6 +11,9 @@ from dataclasses import dataclass, field
 from . import config
 
 
+HERO_CARDS = 3  # sample cards on the felt of each deck page; the rest go in "More cards"
+
+
 @dataclass(frozen=True)
 class Product:
     slug: str
@@ -43,6 +46,13 @@ class Product:
         s = self.sample_sentence
         return {"before": s["before"], "blank": s["word"], "after": s["after"],
                 "translation": s["translation"]} if s else {}
+
+    @property
+    def hero_cards(self) -> list[dict]:
+        """The sample cards on the felt of the deck page (up to three, stepped through with arrows)."""
+        if self.preview_cards:
+            return self.preview_cards[:HERO_CARDS]
+        return [self.hero_card] if self.hero_card else []
 
     @property
     def available(self) -> bool:

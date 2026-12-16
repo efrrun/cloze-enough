@@ -70,6 +70,15 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - **Tile tray** (`_sample_card.html`): the one raised object on the felt. Tiles have a hard 5px bone layer and a
   9px green back (their thickness, not a drop shadow). Under the tray: the English sentence, then one shared slot
   (`.reveal-slot`) that holds the hint before the flip and the answer after, so the card never changes height.
+- **Felt deck** (deck pages, `.felt-deck` in `product.html`): the first three preview cards (`Product.hero_cards`,
+  `HERO_CARDS` in `app/catalog.py`) sit on the felt as three tile trays stacked in one grid cell, so the band keeps
+  the tallest card's height. Round 44px outline arrows step through them, looping; on wide screens they sit out in
+  the column gap and the gutter so the tray keeps its full width (eight tiles a row), centred on the tray, and the
+  script gives every tray the tallest one's height so they never move. On phones (under 40rem) the arrows sit in a
+  row above the tray around "Card 1 of 3". The entering card slides 24px in from its side and fades up
+  (`--dur-short`, after `--dur-micro`); its tiles are dealt again (`deal-again`). Arrow keys and a swipe also step.
+  No JS: all three cards listed, no arrows. Reduced motion: crossfade in place, no deal. "More cards" lists the
+  rest (cards 4 on).
 - **Mini cards** (deck pages): ivory field cards in a two-column grid. Same `.reveal-slot`: a "Show the answer"
   cue, replaced by the answer.
 - **Deck rows** (home): name and tagline, then the deck's own words for the same five meanings, from four sets
