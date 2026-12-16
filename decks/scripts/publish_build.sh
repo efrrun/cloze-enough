@@ -4,29 +4,44 @@
 # connector. The GitHub repo is public and built decks are paid content, so builds never go to git
 # or to Actions artifacts.
 #
-# Needs the RCLONE_DRIVE_TOKEN secret (the token JSON from `rclone authorize "drive"`) and the
-# DRIVE_BUILDS_FOLDER_ID variable (the "Deck builds" folder's ID). Without both, nothing is published.
-# Each language folder is replaced as a whole; languages this run did not build are left alone.
-# Loose media/ folders are skipped because the audio is already inside each .apkg.
+# Files are POSTed to the Apps Script web app in drive_upload.gs. Needs the DRIVE_UPLOAD_URL and
+# DRIVE_UPLOAD_KEY secrets; without both, nothing is published. Each language folder is replaced as a
+# whole; languages this run did not build are left alone. Loose media/ folders are skipped because
+# the audio is already inside each .apkg.
 set -euo pipefail
 src="$1"; msg="$2"
 [ -d "$src" ] || { echo "no $src folder, skipping"; exit 0; }
-if [ -z "${RCLONE_DRIVE_TOKEN:-}" ] || [ -z "${DRIVE_BUILDS_FOLDER_ID:-}" ]; then
-  echo "::warning::Not publishing $src: set the RCLONE_DRIVE_TOKEN secret and DRIVE_BUILDS_FOLDER_ID variable."
+if [ -z "${DRIVE_UPLOAD_URL:-}" ] || [ -z "${DRIVE_UPLOAD_KEY:-}" ]; then
+  echo "::warning::Not publishing $src: set the DRIVE_UPLOAD_URL and DRIVE_UPLOAD_KEY secrets."
   exit 0
 fi
-command -v rclone >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq rclone >/dev/null; }
-export RCLONE_CONFIG_GDRIVE_TYPE=drive
-export RCLONE_CONFIG_GDRIVE_SCOPE=drive
-export RCLONE_CONFIG_GDRIVE_TOKEN="$RCLONE_DRIVE_TOKEN"
-export RCLONE_CONFIG_GDRIVE_ROOT_FOLDER_ID="$DRIVE_BUILDS_FOLDER_ID"
-dest="gdrive:$(basename "$src")"
+top=$(basename "$src")
+tmp=$(mktemp)
+enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"; }
+call() {  # call <query> [file]: POST to the web app, retrying, and require the answer "ok"
+  local q="$1" body="${2:-/dev/null}" out
+  for attempt in 1 2 3 4 5; do
+    # -L follows Apps Script's redirect (as a GET, which is what it expects)
+    out=$(curl -sS -L --max-time 600 -H 'Content-Type: text/plain' --data-binary "@$body" \
+          "$DRIVE_UPLOAD_URL?key=$(enc "$DRIVE_UPLOAD_KEY")&$q" 2>&1) && [ "$out" = "ok" ] && return 0
+    echo "upload attempt $attempt failed: ${out:0:200}"; sleep $((attempt * 10))
+  done
+  return 1
+}
+upload() {  # upload <file> <drive folder path>
+  base64 -w0 "$1" > "$tmp"
+  call "path=$(enc "$2")&name=$(enc "$(basename "$1")")" "$tmp"
+}
+echo "Build: $msg ($(date -u +%Y-%m-%dT%H:%MZ))" > "$src/BUILD.txt"
 for d in "$src"/*/; do
   [ -d "$d" ] || continue
   code=$(basename "$d")
-  rclone sync "$d" "$dest/$code" --exclude "media/**" --drive-use-trash=false --retries 5 --stats-log-level NOTICE
+  call "action=clear&path=$(enc "$top/$code")"
+  find "$d" -type f -not -path '*/media/*' -print0 | while IFS= read -r -d '' f; do
+    rel=$(dirname "${f#"$d"}"); sub="$top/$code"; [ "$rel" != "." ] && sub="$sub/$rel"
+    upload "$f" "$sub"
+  done
 done
-# top-level files (build_log.txt, data_summary.txt) plus a note saying which run this is
-echo "Build: $msg ($(date -u +%Y-%m-%dT%H:%MZ))" > "$src/BUILD.txt"
-rclone copy "$src" "$dest" --max-depth 1 --retries 5
-echo "published $src to Google Drive (Deck builds/$(basename "$src"))"
+for f in "$src"/*; do [ -f "$f" ] && upload "$f" "$top"; done
+rm -f "$tmp"
+echo "published $src to Google Drive (Deck builds/$top)"
