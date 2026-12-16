@@ -25,9 +25,26 @@ def one(code):
         h, t = common.credits_block(cfg, sources, people)
         path = common.build_deck(cfg, entries, h, t)
         rep = common.qa_report(cfg, entries, {"apkg": path, "meanings_edited": n_ed})
+        site_previews(cfg, path)
         return code, rep
     except Exception:
         return code, {"error": traceback.format_exc()}
+
+
+def site_previews(cfg, path):
+    """Sample cards for the website's deck page (website/scripts/make_previews.py), written next to the deck as
+    <slug>.json, so the website chat can read them from Drive without the full .apkg (often over 10 MB)."""
+    import subprocess
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    script = os.path.join(root, "website", "scripts", "make_previews.py")
+    try:
+        products = json.load(open(os.path.join(root, "website", "catalog.json"), encoding="utf-8"))["products"]
+        slug = next(p["slug"] for p in products if p["file"] == cfg["file"])
+    except (OSError, ValueError, KeyError, StopIteration):
+        return
+    if os.path.exists(script):
+        subprocess.run([sys.executable, script, path, slug, "--out", os.path.dirname(path)],
+                       check=False, capture_output=True, timeout=300)
 
 
 if __name__ == "__main__":
