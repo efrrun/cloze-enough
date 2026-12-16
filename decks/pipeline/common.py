@@ -246,18 +246,15 @@ def build_deck(cfg, entries, credits_html, credits_txt):
     model = make_model()
     bf = brand.brand_footer_value()
     tpl = brand.TEMPLATES[cfg["template"]]
-    per = cfg.get("subdeck_size", 500)
-    decks, media = {}, []
+    media = []
     desc = (f"<b>{esc(title)}</b> - version {brand.VERSION}<br>Open <i>00 About and credits</i> for sources and licence."
             + (f"<br>More decks: {brand.store_link_html()}" if brand.STORE_URL else ""))
     info_deck = genanki.Deck(stable_id("deck", code, "info"), f"{title}::00 About and credits", description=desc)
     info_deck.add_note(genanki.Note(model=INFO_MODEL, fields=[f"About this deck", credits_html, bf],
                                     guid=genanki.guid_for("cloze-enough", code, "about")))
+    # every word card sits in the main deck, in frequency order (rank_1 ... rank_4 tags mark each 500)
+    main_deck = genanki.Deck(stable_id("deck", code, "main"), title, description=desc)
     for e in entries:
-        b = (e["rank"] - 1) // per
-        if b not in decks:
-            lo, hi = b * per + 1, (b + 1) * per
-            decks[b] = genanki.Deck(stable_id("deck", code, str(b)), f"{title}::{b + 1:02d} Words {lo}-{hi}", description=desc)
         wa = sa = ""
         if e.get("word_audio"):
             fn = f"ce_{code}_w_{e['rank']:05d}" + os.path.splitext(e["word_audio"]["path"])[1]
@@ -271,7 +268,8 @@ def build_deck(cfg, entries, credits_html, credits_txt):
             wa, sa, str(e["rank"]), esc(e.get("credit", "")), tpl["cls"], cfg.get("bcp47", ""),
             "y" if tpl["write_card"] and e.get("write", True) else "", bf],
             tags=e.get("tags", []))
-        decks[b].add_note(n)
+        n.due = e["rank"]          # new cards come in frequency order
+        main_deck.add_note(n)
     # copy media under the names used in the notes
     mdir = os.path.join(OUT, code, "media"); os.makedirs(mdir, exist_ok=True)
     files = []
@@ -280,7 +278,7 @@ def build_deck(cfg, entries, credits_html, credits_txt):
         if not os.path.exists(dst):
             shutil.copyfile(src, dst)
         files.append(dst)
-    pkg = genanki.Package([info_deck] + [decks[k] for k in sorted(decks)])
+    pkg = genanki.Package([main_deck, info_deck])
     pkg.media_files = files
     os.makedirs(os.path.join(OUT, code), exist_ok=True)
     path = os.path.join(OUT, code, cfg["file"])
