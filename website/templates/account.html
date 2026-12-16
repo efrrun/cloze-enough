@@ -44,6 +44,16 @@
       <p>Signs you out on this device.</p>
       <form action="/auth/logout" method="post"><button class="btn-quiet" type="submit">Sign out</button></form>
     </div>
+    {% if is_owner %}
+    <div>
+      <h3>Public view</h3>
+      <p>See the site as your customers do. A bar at the top lets you switch views or leave.</p>
+      <form class="public-view-form" method="post" action="/owner/view">
+        <input type="hidden" name="next" value="/">
+        {% for key, label in public_views.items() %}<button class="btn-quiet" type="submit" name="view" value="{{ key }}">{{ label }}</button>{% endfor %}
+      </form>
+    </div>
+    {% endif %}
     <div>
       <h3>Delete your account</h3>
       <p>Removes your account and all study progress for good. Your orders are kept as sales records.</p>

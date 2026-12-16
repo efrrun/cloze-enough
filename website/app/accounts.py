@@ -16,6 +16,10 @@ from . import config, storage
 from .catalog import CATALOG
 
 COOKIE = "ce_session"
+# Owners can look at the site as a visitor would: "guest" (signed out) or "buyer"
+# (signed in, owning every listed deck, no owner extras). Only read for owners.
+VIEW_COOKIE = "ce_view"
+VIEWS = {"guest": "Signed out", "buyer": "Signed in with decks"}
 
 
 def _now() -> datetime:
@@ -105,12 +109,28 @@ async def end_session(token: str | None) -> None:
 def is_owner_account(user: dict) -> bool:
     """Accounts listed in OWNER_EMAILS (Ethan) can study and download every deck,
     including ones not on sale yet. Only verified addresses count."""
+    if user.get("preview"):
+        return False  # an owner looking at the site as a buyer
     email = (user.get("email") or "").lower()
     return bool(email) and bool(user.get("email_verified")) and email in config.OWNER_EMAILS
 
 
+def apply_view(user: dict | None, view: str | None) -> tuple[dict | None, str | None]:
+    """The user the site should act for. For an owner in public view, that is
+    nobody ("guest") or a buyer copy of their account ("buyer"); everyone else
+    is unchanged. Returns (user to act as, active view or None)."""
+    if user is None or view not in VIEWS or not is_owner_account(user):
+        return user, None
+    if view == "guest":
+        return None, view
+    return dict(user, preview="buyer"), view
+
+
 async def owned_slugs(user: dict) -> set[str]:
     """Slugs of every deck this user may study and download."""
+    if user.get("preview") == "buyer":
+        # Public view as a buyer: as if they had bought every deck on the site.
+        return {p.slug for p in CATALOG.values() if not p.hidden}
     if is_owner_account(user):
         return {p.slug for p in CATALOG.values()}
     rows = await _store().all(

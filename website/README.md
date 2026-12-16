@@ -191,6 +191,9 @@ online at `/study/<deck>` with FSRS scheduling (`app/study.py`, the `fsrs` packa
 
 If the site moves to its own domain, add the new origin and redirect URI to the client and set `SITE_URL`.
 
+**Public view (owners).** On Your decks, owners can switch to "Signed out" or "Signed in with decks" to see
+the site as customers do; a bar at the top switches between them or exits.
+
 **Putting a deck online.** Each deck needs its study files in KV. The "Build decks" workflow does this by
 itself after every full build (for every deck with a catalog entry), using the Cloudflare secrets the deploy
 already has. To do it by hand with a built deck from Google Drive:

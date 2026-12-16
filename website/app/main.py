@@ -55,6 +55,7 @@ def configure() -> None:
         link_days=config.DOWNLOAD_LINK_DAYS,
         max_downloads=config.MAX_DOWNLOADS,
         can_email=bool(config.RESEND_API_KEY),
+        public_views=accounts.VIEWS,
         policies_updated="16 December 2026",
     )
 
@@ -108,9 +109,16 @@ templates.env.filters["tatoeba_links"] = tatoeba_links
 async def load_user(request: Request, call_next):
     """Look up the signed-in user once per request, for the nav and the account pages.
     Requests without a session cookie (most visitors) cost no database read."""
-    request.state.user = None
+    request.state.user = request.state.owner = request.state.view = None
     if request.cookies.get("ce_session") and not request.url.path.startswith(("/static", "/webhooks")):
-        request.state.user = await account_routes.accounts.user_for_token(request.cookies["ce_session"])
+        user = await accounts.user_for_token(request.cookies["ce_session"])
+        if user and accounts.is_owner_account(user):
+            request.state.owner = user
+        # Owners in public view see the site as a visitor or a buyer (see accounts.apply_view).
+        # Owner pages (/owner/...) always see the real account, so the view can be changed back.
+        if not request.url.path.startswith("/owner/"):
+            user, request.state.view = accounts.apply_view(user, request.cookies.get(accounts.VIEW_COOKIE))
+        request.state.user = user
     return await call_next(request)
 
 
