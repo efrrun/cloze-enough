@@ -11,9 +11,11 @@ characters (one per tile; spaces and punctuation are not tiles), so the tray nev
 size from day to day. The site picks today's entry by date, with no work in the browser.
 
 It also downloads tiny Noto Serif JP and KR fonts holding only the characters these
-sentences use (static/fonts/noto-serif-{jp,kr}-daily.woff2), so Japanese and Korean tiles
-get the right glyphs without shipping whole CJK fonts. Re-run after every rebuild of
-these decks, as with make_previews.py.
+sentences and the Japanese and Korean deck pages' sample cards (previews/<slug>.json) use
+(static/fonts/noto-serif-{jp,kr}-daily.woff2), so Japanese and Korean tiles get the right
+glyphs without shipping whole CJK fonts. Re-run after every rebuild of these decks, as with
+make_previews.py. After make_previews.py alone, `python scripts/make_daily.py --fonts-only`
+re-cuts the fonts from the files already there.
 """
 import argparse
 import json
@@ -45,13 +47,35 @@ def fetch_font(family: str, text: str, out: Path) -> None:
     print(f"Wrote {out.name} ({out.stat().st_size // 1024} KB)")
 
 
+PREVIEW_SLUGS = {"ja": "japanese-core-2000", "ko": "korean-core-2000"}
+
+
+def cut_fonts(days: list[dict]) -> None:
+    """Cut the Japanese and Korean tile fonts to the characters of the daily sentences plus the deck
+    pages' sample cards for those languages."""
+    for lang, family in FONTS.items():
+        cards = [c for c in days if c["lang"][:2] == lang]
+        preview = ROOT / "previews" / f"{PREVIEW_SLUGS[lang]}.json"
+        if preview.is_file():
+            cards += json.loads(preview.read_text(encoding="utf-8"))["cards"]
+        text = "".join(sorted({ch for c in cards for ch in c["before"] + c["blank"] + c["after"] + c.get("word", "")}))
+        if text:
+            fetch_font(family, text, ROOT / "static" / "fonts" / f"noto-serif-{lang[:2]}-daily.woff2".replace("-ja-", "-jp-").replace("-ko-", "-kr-"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--apkg", action="append", required=True, help="lang=path, lang one of yue, ja, ko")
-    ap.add_argument("--ranks", action="append", required=True, help="lang=r1,r2,... in the order to show them")
+    ap.add_argument("--apkg", action="append", help="lang=path, lang one of yue, ja, ko")
+    ap.add_argument("--ranks", action="append", help="lang=r1,r2,... in the order to show them")
+    ap.add_argument("--fonts-only", action="store_true", help="only re-cut the fonts from previews/ as it is")
     ap.add_argument("--tiles", type=int, default=8)
     ap.add_argument("--no-fonts", action="store_true")
     args = ap.parse_args()
+    if args.fonts_only:
+        cut_fonts(json.loads((ROOT / "previews" / "daily.json").read_text(encoding="utf-8"))["days"])
+        return
+    if not (args.apkg and args.ranks):
+        ap.error("--apkg and --ranks are needed (or --fonts-only)")
 
     apkgs = dict(a.split("=", 1) for a in args.apkg)
     picks: dict[str, list[dict]] = {}
@@ -78,10 +102,7 @@ def main():
         print(f"  {c['language']:<9} #{c['rank']:>4} {c['before']}[{c['blank']}]{c['after']} | {c['translation']}")
 
     if not args.no_fonts:
-        for lang, family in FONTS.items():
-            text = "".join(sorted({ch for c in picks.get(lang, []) for ch in c["before"] + c["blank"] + c["after"]}))
-            if text:
-                fetch_font(family, text, ROOT / "static" / "fonts" / f"noto-serif-{lang[:2]}-daily.woff2".replace("-ja-", "-jp-").replace("-ko-", "-kr-"))
+        cut_fonts(days)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+{# The missing word in a typeset sentence (scripts that aren't laid out one character per tile): one
+   face-down tile as wide as the word, which turns over exactly like the mahjong tiles, with the same dust.
+   The hidden sizer gives the tile its width; the faces sit over it. #}
+{% macro word_tile(word) %}<span class="word-tile"><span class="tile turn"><span class="sizer" aria-hidden="true">{{ word }}</span><span class="flip"><span class="face back" aria-hidden="true"></span><span class="face front">{{ word }}</span></span></span><span class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>{% endmacro %}

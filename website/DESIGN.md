@@ -125,7 +125,7 @@ Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier
 | Moment | What moves | Timing |
 |---|---|---|
 | The deal (on load, once) | Tray tiles drop 12px and fade in, left to right | 260ms ease-out, 40ms apart |
-| The flip (the signature) | Face-down tiles lift, turn over in 3D and land together, the same for every language and word length; dust; 碰 stamp at a random clear spot in the tray with a random tilt (seen, never spoken); one clack, the same sound every time | 420ms ease-in-out; landing at 330ms |
+| The flip (the signature) | On every card, in every script (CJK: one tile per character; other scripts: one word-wide tile; the "More cards" list too). Face-down tiles lift, turn over in 3D and land together, the same for every language and word length; dust; 碰 stamp at a random clear spot in the tray with a random tilt (seen, never spoken); one clack, the same sound every time | 420ms ease-in-out; landing at 330ms |
 | The answer | Hint fades out, answer fades in as the tile lands (other cards: right after the hint goes) | 120ms out, 200ms in |
 | Hover (mouse only) | Face-down tile rises 3px; buttons fill; link underlines fade in | 120-160ms |
 | Press | Buttons scale to 0.97 | 160ms ease-out |

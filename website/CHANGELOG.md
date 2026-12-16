@@ -1,5 +1,17 @@
 # Changelog (design)
 
+## 2026-12-16, the flip on every card
+
+- `templates/_flip.html` (new): `word_tile()`, the face-down word tile for typeset sentences.
+- `templates/_sample_card.html`: Japanese and Korean as tiles on deck pages; word tile for other scripts; 碰 on
+  every card. `templates/product.html`: "More cards" use the word tile and a 碰 stamp.
+- `templates/base.html`: pong on any card with a face-down tile; `placeCall()` keeps clear of text too.
+- `static/study.js`: Japanese and Korean as tiles; `wordTile()` for other scripts; 碰 on every card.
+- `static/style.css`: `.word-tile`; `.blank` styles removed.
+- `scripts/make_daily.py`: `--fonts-only`; fonts also cover the Japanese and Korean sample cards
+  (`static/fonts/noto-serif-{jp,kr}-daily.woff2` re-cut).
+- `tests/test_shop.py`: `test_every_card_flips_the_same_way`.
+
 ## 2026-12-16, one tile flip for every language
 
 - `templates/base.html`: `pong(card, delay)` called from the tap, one fixed-seed clack, no spoken 碰;

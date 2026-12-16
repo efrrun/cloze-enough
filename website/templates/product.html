@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_flip.html" import word_tile %}
 {% block title %}{{ site_name }}: {{ product.name }}{% endblock %}
 {% block description %}{{ product.tagline }}{% endblock %}
 {% block band %}
@@ -70,10 +71,11 @@
     </div>
     <div class="mini-grid">
     {% for c in product.preview_cards[product.hero_cards | length:] %}
-      <div class="mini-card" data-reveal role="button" tabindex="0" aria-pressed="false"
+      <div class="mini-card has-tiles" data-reveal role="button" tabindex="0" aria-pressed="false"
            aria-label="Card {{ c.rank }}. Activate to reveal the missing word.">
         <span class="rank">#{{ c.rank }}</span>
-        <div class="sent" lang="{{ c.lang }}">{{ c.before }}<span class="blank"><span class="t">{{ c.blank }}</span></span>{{ c.after }}</div>
+        <span class="call" lang="zh-HK" aria-hidden="true">碰</span>
+        <div class="sent" lang="{{ c.lang }}">{{ c.before }}{{ word_tile(c.blank) }}{{ c.after }}</div>
         <div class="sent-en">{{ c.translation }}</div>
         <div class="reveal-slot">
           <div class="answer"><span lang="{{ c.lang }}">{{ c.word }}</span>{% if c.reading %} <span class="reading">{{ c.reading }}</span>{% endif %} <span class="meaning">{{ c.meaning }}</span></div>

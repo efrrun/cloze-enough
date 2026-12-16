@@ -201,9 +201,14 @@ main:focus { outline: none; }
 .jp { font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-accent-text); }
 .tray .sent { font: 600 clamp(1.75rem, 2vw + 1rem, 2.5rem)/1.3 var(--font-display); color: var(--color-tile-ink); }
 .tray .sent:lang(zh-HK), .tray .sent:lang(zh) { font-family: var(--font-outlier); }
-.blank { display: inline-block; min-inline-size: 2.2em; padding-bottom: var(--space-3xs); border-bottom: 3px solid var(--color-accent); color: transparent; }
-.blank { transition: color var(--dur-reveal) var(--ease-out); }
-.revealed .blank { color: var(--color-accent-text); }
+/* The word tile: in a typeset sentence the missing word is one face-down tile as wide as the word. It is the
+   same .tile.turn as the mahjong tiles, so it lifts, turns, lands and throws dust exactly like them. */
+.word-tile { position: relative; display: inline-block; margin: 0.06em 0.12em 0.4em; }  /* room below for the tile's edge */
+.word-tile .tile { display: inline-grid; inline-size: auto; block-size: auto; margin: 0; padding: 0.08em 0.32em 0.12em; font: inherit; font-weight: 700; perspective: 800px; }
+.word-tile .sizer { visibility: hidden; }
+.word-tile .dust { inset-block-start: calc(100% + var(--space-3xs)); inset-inline: 0; }
+.word-tile .dust i:nth-child(n) { --x0: 0px; }
+.word-tile .dust i:nth-child(n+4) { inset-inline-start: 100%; }
 .sample-card .sent-en { font-size: var(--text-lg); color: var(--color-felt-ink); }
 /* The hint and the answer share one slot: the hint before the flip, the answer after, so the card keeps its height */
 /* With scripts off (no .js on <html>) nothing is hidden: the answer simply sits under the hint */
@@ -345,7 +350,6 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .mini-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .mini-card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .mini-card .sent { font-size: 1.375rem; padding-right: var(--space-2xl); color: var(--color-ink); }
-.mini-card .blank { min-inline-size: 1.8em; border-bottom-width: 2px; }
 .mini-card .sent-en { color: var(--color-ink-2); }
 .mini-card .rank { position: absolute; top: var(--space-md); right: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .mini-card .reveal-slot { margin-top: var(--space-xs); }
