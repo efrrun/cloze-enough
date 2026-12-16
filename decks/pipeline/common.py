@@ -464,6 +464,8 @@ def gloss_score(gloss, prof):
 
 def shorten(g, limit=45):
     g = re.sub(r"\s*\([^)]{25,}\)", "", g).strip(" ;,.")
+    if len(g) > 2 and g[0] in "\"“" and g[-1] in "\"”":    # Italian tuoi: '"your parents"'
+        g = g[1:-1].strip()
     if len(g) > limit:
         for sep in ("; ", ", ", " – ", " - "):
             i = g.find(sep, 12)
@@ -485,11 +487,14 @@ def best_meaning(gloss_groups, prof, max_senses=2, max_len=70):
     gl = groups[idx]
     order = sorted(range(len(gl)), key=lambda i: -(gloss_score(gl[i], prof) + 0.02 / (i + 1)))
     out, seen = [], set()
+    first = gloss_score(gl[order[0]], prof)
     for i in order:
         s = shorten(gl[i])
         ws = set(words_of(s))
         if not s or (ws and ws <= seen):
             continue
+        if out and first > 0 and gloss_score(gl[i], prof) <= 0:
+            continue    # a second sense the translations never show (яйце 'egg; testicles', бовдур 'fool; chimney')
         out.append(s)
         seen |= ws
         if len(out) >= max_senses:
