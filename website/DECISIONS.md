@@ -5,6 +5,15 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 17 Dec 2026, signed-in indicator (thread "Replace lost-link tab with signed-in indicator")
+
+- **Ethan asked** for purchases to be tied to Google sign-in instead of the "Lost your link?" tab, and for
+  "Signed in as <email>" in place of the Sign in text. The tab is gone; /resend still answers so old emails work.
+- The indicator is plain text in the nav's own face and colour, the email one step brighter (felt ink), not a
+  link or a pill: "Your decks" stays the way into the account. Long addresses are cut with an ellipsis and the
+  full one is in its title. Hallmark was consulted; as a change to an existing design it followed the project's
+  own system rather than a new run.
+
 ## 16 Dec 2026, the flip on every card (thread "Make the tile flip consistent across languages")
 
 - **Ethan saw** today's Japanese card fade in with no dust and asked for absolutely everything to match. Deck

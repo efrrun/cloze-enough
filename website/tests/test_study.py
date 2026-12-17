@@ -350,3 +350,13 @@ def test_form_posts_from_this_site_pass_with_null_origin(study_client):
     cross = {"origin": "null", "sec-fetch-site": "cross-site"}
     assert c.post("/auth/logout", headers=cross).status_code == 403
     assert c.post("/auth/logout", headers={"origin": "null"}).status_code == 403
+
+
+def test_nav_shows_who_is_signed_in_and_no_lost_link_tab(study_client):
+    c, _ = study_client
+    home = c.get("/").text
+    assert 'href="/signin">Sign in</a>' in home and "Lost your link" not in home and "Signed in as" not in home
+    sign_in(c, "buyer@example.com")
+    home = c.get("/").text
+    assert "Signed in as" in home and "buyer@example.com" in home
+    assert 'href="/signin">Sign in</a>' not in home and "Lost your link" not in home
