@@ -105,5 +105,137 @@
    "credit": "Tatoeba #8244963 (MisterTrouser) / #22743 (CS)",
    "lang": "de"
   }
+ ],
+ "sample": [
+  {
+   "rank": 272,
+   "word": "Schwester",
+   "reading": "/ˈʃvɛstɐ/",
+   "pos": "noun",
+   "meaning": "sister; nurse; nun",
+   "before": "Ich wünschte, ich hätte eine ",
+   "blank": "Schwester",
+   "after": ".",
+   "translation": "I wish that I had a sister.",
+   "credit": "Tatoeba #8220752 (MisterTrouser) / #8216192 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 511,
+   "word": "tanzen",
+   "reading": "/ˈtan(t)sən/",
+   "pos": "verb",
+   "meaning": "to dance",
+   "before": "Ich kann noch immer nicht ",
+   "blank": "tanzen",
+   "after": ".",
+   "translation": "I still can't dance.",
+   "credit": "Tatoeba #5827710 (Pfirsichbaeumchen) / #5827704 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 94,
+   "word": "groß",
+   "reading": "/ɡʁoːs/",
+   "pos": "adjective",
+   "meaning": "big, large, large-scale; tall",
+   "before": "Das hier ist ganz schön ",
+   "blank": "groß",
+   "after": ".",
+   "translation": "This is really big.",
+   "credit": "Tatoeba #4020514 (pullnosemans) / #3826214 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 1524,
+   "word": "schüchtern",
+   "reading": "/ˈʃʏçtɐn/",
+   "pos": "adjective",
+   "meaning": "shy, timid, bashful",
+   "before": "Ich bin noch nie ",
+   "blank": "schüchtern",
+   "after": " gewesen.",
+   "translation": "I never was shy.",
+   "credit": "Tatoeba #6167200 (Pfirsichbaeumchen) / #5850262 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 953,
+   "word": "nötig",
+   "reading": "/ˈnøːtɪç/",
+   "pos": "adjective",
+   "meaning": "necessary",
+   "before": "Das wäre doch nicht ",
+   "blank": "nötig",
+   "after": " gewesen.",
+   "translation": "That wouldn't have been necessary.",
+   "credit": "Tatoeba #3709583 (MisterTrouser) / #13006649 (rul)",
+   "lang": "de"
+  },
+  {
+   "rank": 1111,
+   "word": "einkaufen",
+   "reading": "/ˈaɪ̯nˌkaʊ̯fən/",
+   "pos": "verb",
+   "meaning": "to buy, to purchase; to shop",
+   "before": "Können wir bitte Süßigkeiten ",
+   "blank": "einkaufen",
+   "after": " gehen?",
+   "translation": "Can we go to the shops for sweets, please?",
+   "credit": "Tatoeba #11373266 (Pfirsichbaeumchen) / #63149 (sundown)",
+   "lang": "de"
+  },
+  {
+   "rank": 1724,
+   "word": "Bewegung",
+   "reading": "/bəˈveːɡʊŋ/",
+   "pos": "noun",
+   "meaning": "movement; move",
+   "before": "Der Zug setzte sich in ",
+   "blank": "Bewegung",
+   "after": ".",
+   "translation": "The train began to move.",
+   "credit": "Tatoeba #2351855 (Pfirsichbaeumchen) / #2259461 (_undertoad)",
+   "lang": "de"
+  },
+  {
+   "rank": 1,
+   "word": "sein",
+   "reading": "/zaɪ̯n/",
+   "pos": "verb",
+   "meaning": "to be; his, its",
+   "before": "Wir wissen ",
+   "blank": "sein",
+   "after": " Talent zu schätzen.",
+   "translation": "We appreciate his talent.",
+   "credit": "Tatoeba #8244963 (MisterTrouser) / #22743 (CS)",
+   "lang": "de"
+  },
+  {
+   "rank": 25,
+   "word": "wie",
+   "reading": "/viː/",
+   "pos": "adverb",
+   "meaning": "how",
+   "before": "Ich weiß, ",
+   "blank": "wie",
+   "after": " es mir geht.",
+   "translation": "I know how I am.",
+   "credit": "Tatoeba #6643703 (Felixjp) / #2375908 (CK)",
+   "lang": "de"
+  },
+  {
+   "rank": 606,
+   "word": "gefährlich",
+   "reading": "/ɡəˈfɛːɐ̯lɪç/",
+   "pos": "adjective",
+   "meaning": "dangerous, hazardous",
+   "before": "Bei den Felsen ist es ",
+   "blank": "gefährlich",
+   "after": ".",
+   "translation": "It's dangerous by the rocks.",
+   "credit": "Tatoeba #3496442 (MisterTrouser) / #3496445 (MisterTrouser)",
+   "lang": "de"
+  }
  ]
 }

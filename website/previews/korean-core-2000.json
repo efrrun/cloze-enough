@@ -105,5 +105,137 @@
    "credit": "Tatoeba #8361455 (Eunhee) / #1670005 (Spamster)",
    "lang": "ko"
   }
+ ],
+ "sample": [
+  {
+   "rank": 1418,
+   "word": "사탕",
+   "reading": "[sʰa̠tʰa̠ŋ]",
+   "pos": "noun",
+   "meaning": "candy (piece of candy)",
+   "before": "네가 제일 좋아하는 ",
+   "blank": "사탕",
+   "after": " 종류는 뭐야?",
+   "translation": "What kind of candy is your favorite?",
+   "credit": "Tatoeba #11107554 (intertime) / #7046356 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 286,
+   "word": "몸",
+   "reading": "[mo̞m]",
+   "pos": "noun",
+   "meaning": "body (of a human or animal)",
+   "before": "우리 ",
+   "blank": "몸",
+   "after": " 속에는 칼륨이 들어 있다.",
+   "translation": "We have potassium in our bodies.",
+   "credit": "Tatoeba #7805678 (HappyMidnight) / #3282437 (mervert1)",
+   "lang": "ko"
+  },
+  {
+   "rank": 1118,
+   "word": "호랑이",
+   "reading": "[ˈɸʷo̞(ː)ɾa̠ŋi]",
+   "pos": "noun",
+   "meaning": "tiger",
+   "before": "고슴도치에 놀란 ",
+   "blank": "호랑이",
+   "after": " 밤송이 보고 절한다.",
+   "translation": "A tiger surprised by a hedgehog will bow before the chestnut burrs.",
+   "credit": "Tatoeba #2655665 (KoreanBeaver) / #2834010 (0ni)",
+   "lang": "ko"
+  },
+  {
+   "rank": 1700,
+   "word": "어린이",
+   "reading": "[ʌ̹ɾini]",
+   "pos": "noun",
+   "meaning": "child",
+   "before": "우린 ",
+   "blank": "어린이",
+   "after": "의 관점으로 문제를 고려해야 해.",
+   "translation": "We should consider the problem from a child's point of view.",
+   "credit": "Tatoeba #8367752 (Eunhee) / #248160 (Zifre)",
+   "lang": "ko"
+  },
+  {
+   "rank": 240,
+   "word": "후",
+   "reading": "[ɸʷu(ː)]",
+   "pos": "noun",
+   "meaning": "after",
+   "before": "난 저녁 식사 ",
+   "blank": "후",
+   "after": "에 기타를 쳐.",
+   "translation": "I play the guitar after dinner.",
+   "credit": "Tatoeba #8396628 (Eunhee) / #262092 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 84,
+   "word": "가장",
+   "reading": "[ka̠d͡ʑa̠ŋ]",
+   "pos": "adverb",
+   "meaning": "most, -est",
+   "before": "프랑스어는 ",
+   "blank": "가장",
+   "after": " 아름다운 언어인 것 같아.",
+   "translation": "I think that French is the most beautiful language.",
+   "credit": "Tatoeba #8410321 (Eunhee) / #8410317 (CK)",
+   "lang": "ko"
+  },
+  {
+   "rank": 502,
+   "word": "대부분",
+   "reading": "[ˈtɛ(ː)bubun]",
+   "pos": "noun",
+   "meaning": "the majority, the better part",
+   "before": "톰은 ",
+   "blank": "대부분",
+   "after": "의 흡혈귀처럼 관에서 자지 않는다.",
+   "translation": "Tom doesn't sleep in a coffin like most vampires.",
+   "credit": "Tatoeba #3681090 (Uwe) / #2982357 (Hybrid)",
+   "lang": "ko"
+  },
+  {
+   "rank": 857,
+   "word": "절대로",
+   "reading": "[t͡ɕʌ̹ɭt͈ɛɾo̞]",
+   "pos": "adverb",
+   "meaning": "absolutely, never",
+   "before": "난 널 ",
+   "blank": "절대로",
+   "after": " 용서하지 않을 거야.",
+   "translation": "I will never forgive you.",
+   "credit": "Tatoeba #8361455 (Eunhee) / #1670005 (Spamster)",
+   "lang": "ko"
+  },
+  {
+   "rank": 305,
+   "word": "반",
+   "reading": "[pa̠n]",
+   "pos": "noun",
+   "meaning": "class (at a school)",
+   "before": "너의 ",
+   "blank": "반",
+   "after": "에 한국에서 온 학생이 있니?",
+   "translation": "Are there any students from Korea in your class?",
+   "credit": "Tatoeba #6305105 (Queserasera) / #1510599 (trieuho)",
+   "lang": "ko"
+  },
+  {
+   "rank": 560,
+   "word": "적다",
+   "reading": "[ˈt͡ɕɘ(ː)k̚t͈a̠]",
+   "pos": "adjective",
+   "meaning": "to be little, to be few",
+   "before": "차를 두 대 가진 사람은 ",
+   "blank": "적다",
+   "after": ".",
+   "translation": "Few people have two cars.",
+   "credit": "Tatoeba #11105195 (intertime) / #453820 (saasmath)",
+   "lang": "ko"
+  }
  ]
 }

@@ -105,5 +105,137 @@
    "credit": "Tatoeba #1555052 (trieuho) / #1555045 (kerbear407)",
    "lang": "vi"
   }
+ ],
+ "sample": [
+  {
+   "rank": 830,
+   "word": "trồng",
+   "reading": "[t͡ɕəwŋ͡m˨˩]",
+   "pos": "verb",
+   "meaning": "to plant",
+   "before": "Tôi đã ",
+   "blank": "trồng",
+   "after": " một cái cây.",
+   "translation": "I planted a tree.",
+   "credit": "Tatoeba #8956558 (dotheduyet1999) / #5263914 (dynamo)",
+   "lang": "vi"
+  },
+  {
+   "rank": 239,
+   "word": "nhanh",
+   "reading": "[ɲajŋ̟˧˧]",
+   "pos": "adjective",
+   "meaning": "fast; quick",
+   "before": "Đó là một chiếc xe ",
+   "blank": "nhanh",
+   "after": ".",
+   "translation": "That's a fast car.",
+   "credit": "Tatoeba #14032253 (nhuttan2004) / #14026101 (rul)",
+   "lang": "vi"
+  },
+  {
+   "rank": 523,
+   "word": "buồn",
+   "reading": "[ʔɓuən˨˩]",
+   "pos": "adjective",
+   "meaning": "sad",
+   "before": "Tôi thà điên còn hơn ",
+   "blank": "buồn",
+   "after": ".",
+   "translation": "I prefer to be crazy than sad.",
+   "credit": "Tatoeba #3350328 (autuno) / #3244196 (mervert1)",
+   "lang": "vi"
+  },
+  {
+   "rank": 268,
+   "word": "nơi",
+   "reading": "[nəːj˧˧]",
+   "pos": "noun",
+   "meaning": "place",
+   "before": "Nó đã tìm ",
+   "blank": "nơi",
+   "after": " để ngủ.",
+   "translation": "He looked for a place in which to sleep.",
+   "credit": "Tatoeba #1564062 (trieuho) / #303965 (sundown)",
+   "lang": "vi"
+  },
+  {
+   "rank": 1401,
+   "word": "bẩn",
+   "reading": "[ʔɓən˧˩]",
+   "pos": "adjective",
+   "meaning": "dirty; unclean; filthy",
+   "before": "Áo của tôi ",
+   "blank": "bẩn",
+   "after": " hết rồi.",
+   "translation": "My shirt is all dirty now.",
+   "credit": "Tatoeba #13485376 (leucammieuvu) / #13483275 (Nuel)",
+   "lang": "vi"
+  },
+  {
+   "rank": 1108,
+   "word": "hình",
+   "reading": "[hïŋ˨˩]",
+   "pos": "noun",
+   "meaning": "photo; picture; shape",
+   "before": "Tấm ",
+   "blank": "hình",
+   "after": " này có mới không?",
+   "translation": "Is it a recent picture?",
+   "credit": "Tatoeba #5676 (ipridian) / #1291 (Swift)",
+   "lang": "vi"
+  },
+  {
+   "rank": 59,
+   "word": "lại",
+   "reading": "[laːj˧˨ʔ]",
+   "pos": "adverb",
+   "meaning": "again; to come over",
+   "before": "Nó ",
+   "blank": "lại",
+   "after": " quên tiền nữa à?",
+   "translation": "Did he forget his money again?",
+   "credit": "Tatoeba #4302072 (trieuho) / #4300616 (negativeclock)",
+   "lang": "vi"
+  },
+  {
+   "rank": 1705,
+   "word": "trừng phạt",
+   "reading": "[t͡ɕɨŋ˨˩ faːt̚˧˨ʔ]",
+   "pos": "verb",
+   "meaning": "to punish; to chastise",
+   "before": "Nó ",
+   "blank": "trừng phạt",
+   "after": " con của nó.",
+   "translation": "She punished her children.",
+   "credit": "Tatoeba #1555052 (trieuho) / #1555045 (kerbear407)",
+   "lang": "vi"
+  },
+  {
+   "rank": 272,
+   "word": "số",
+   "reading": "[so˧˦]",
+   "pos": "noun",
+   "meaning": "number; amount; count",
+   "before": "Cho anh xin ",
+   "blank": "số",
+   "after": " được không?",
+   "translation": "Can I have your number?",
+   "credit": "Tatoeba #10708484 (MrOhno) / #679860 (ulyssemc1)",
+   "lang": "vi"
+  },
+  {
+   "rank": 536,
+   "word": "gió",
+   "reading": "[zɔ˧˦]",
+   "pos": "noun",
+   "meaning": "wind (movement of air)",
+   "before": "Đi trong ",
+   "blank": "gió",
+   "after": " là rất khó.",
+   "translation": "It's difficult to walk in the wind.",
+   "credit": "Tatoeba #13710204 (leucammieuvu) / #13709685 (Ergulis)",
+   "lang": "vi"
+  }
  ]
 }

@@ -105,5 +105,137 @@
    "credit": "Tatoeba #11768261 (qwertzu) / #3722220 (CM)",
    "lang": "tl"
   }
+ ],
+ "sample": [
+  {
+   "rank": 507,
+   "word": "prutas",
+   "reading": "/ˈpɾutas/",
+   "pos": "noun",
+   "meaning": "fruit",
+   "before": "Hindi masarap ang ",
+   "blank": "prutas",
+   "after": " na ito.",
+   "translation": "This fruit doesn't taste good.",
+   "credit": "Tatoeba #1369433 (nonong) / #1192397 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 251,
+   "word": "mata",
+   "reading": "/maˈta/",
+   "pos": "noun",
+   "meaning": "eye",
+   "before": "May ",
+   "blank": "mata",
+   "after": " siya para sa kagandahan.",
+   "translation": "She has an eye for beauty.",
+   "credit": "Tatoeba #2202017 (nonong) / #388449 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 807,
+   "word": "panghimagas",
+   "reading": "/paŋhiˈmaɡas/",
+   "pos": "noun",
+   "meaning": "dessert",
+   "before": "Ano po ang paborito niyang ",
+   "blank": "panghimagas",
+   "after": "?",
+   "translation": "What's her favorite dessert?",
+   "credit": "Tatoeba #11924586 (qwertzu) / #11924568 (qwertzu)",
+   "lang": "tl"
+  },
+  {
+   "rank": 150,
+   "word": "buwan",
+   "reading": "/buˈwan/",
+   "pos": "noun",
+   "meaning": "month; moon",
+   "before": "Wala pong mga halaman sa ",
+   "blank": "buwan",
+   "after": ".",
+   "translation": "There are no plants on the moon.",
+   "credit": "Tatoeba #12149612 (qwertzu) / #12110788 (Pacific)",
+   "lang": "tl"
+  },
+  {
+   "rank": 130,
+   "word": "iba",
+   "reading": "/ʔiˈba/",
+   "pos": "adjective",
+   "meaning": "another; some other; different",
+   "before": "Magbasa ka ng ",
+   "blank": "iba",
+   "after": " pang libro.",
+   "translation": "Read another book.",
+   "credit": "Tatoeba #11575366 (qwertzu) / #9019839 (shekitten)",
+   "lang": "tl"
+  },
+  {
+   "rank": 1100,
+   "word": "pruweba",
+   "reading": "/pɾuˈweba/",
+   "pos": "noun",
+   "meaning": "proof; evidence",
+   "before": "Wala po akong sapat na ",
+   "blank": "pruweba",
+   "after": ".",
+   "translation": "I didn't have enough proof.",
+   "credit": "Tatoeba #11655200 (qwertzu) / #2275858 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 1400,
+   "word": "kalapati",
+   "reading": "/kalaˈpati/",
+   "pos": "noun",
+   "meaning": "dove; pigeon",
+   "before": "Pakiusap, huwag pakainin ang mga ",
+   "blank": "kalapati",
+   "after": ".",
+   "translation": "Don't feed the pigeons, please.",
+   "credit": "Tatoeba #8636008 (artemio) / #8635692 (CK)",
+   "lang": "tl"
+  },
+  {
+   "rank": 1701,
+   "word": "kompetisyon",
+   "reading": "/kompetisˈjon/",
+   "pos": "noun",
+   "meaning": "competition (contest)",
+   "before": "Medyo matindi raw po ang ",
+   "blank": "kompetisyon",
+   "after": ".",
+   "translation": "I hear the competition is pretty fierce.",
+   "credit": "Tatoeba #11768261 (qwertzu) / #3722220 (CM)",
+   "lang": "tl"
+  },
+  {
+   "rank": 157,
+   "word": "beses",
+   "reading": "/ˈbeses/",
+   "pos": "noun",
+   "meaning": "time; instance; repetition",
+   "before": "Ginawa nila ito nang ilang ",
+   "blank": "beses",
+   "after": ".",
+   "translation": "They did it a few times.",
+   "credit": "Tatoeba #11531954 (qwertzu) / #1944118 (Spamster)",
+   "lang": "tl"
+  },
+  {
+   "rank": 511,
+   "word": "magbago",
+   "reading": "/maɡˈbaɡo/",
+   "pos": "verb",
+   "meaning": "to change",
+   "before": "Baka ",
+   "blank": "magbago",
+   "after": " po ako ng isip.",
+   "translation": "I might change my mind.",
+   "credit": "Tatoeba #11806353 (qwertzu) / #9116023 (CK)",
+   "lang": "tl"
+  }
  ]
 }

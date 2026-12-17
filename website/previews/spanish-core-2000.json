@@ -105,5 +105,137 @@
    "credit": "Tatoeba #2253370 (THURET) / #2253363 (_undertoad)",
    "lang": "es"
   }
+ ],
+ "sample": [
+  {
+   "rank": 250,
+   "word": "comida",
+   "reading": "/koˈmida/",
+   "pos": "noun",
+   "meaning": "food; lunch",
+   "before": "El olor a ",
+   "blank": "comida",
+   "after": " me dio hambre.",
+   "translation": "The smell of food made me hungry.",
+   "credit": "Tatoeba #735725 (darinmex) / #268660 (CK)",
+   "lang": "es"
+  },
+  {
+   "rank": 1464,
+   "word": "expresión",
+   "reading": "/eɡspɾeˈsjon/",
+   "pos": "noun",
+   "meaning": "expression",
+   "before": "Me miró con una ",
+   "blank": "expresión",
+   "after": " extraña.",
+   "translation": "He looked at me with a strange expression.",
+   "credit": "Tatoeba #2724467 (nancy) / #303952 (CK)",
+   "lang": "es"
+  },
+  {
+   "rank": 1706,
+   "word": "caído",
+   "reading": "/kaˈido/",
+   "pos": "adjective",
+   "meaning": "fallen",
+   "before": "Un árbol ",
+   "blank": "caído",
+   "after": " bloqueaba el paso.",
+   "translation": "A fallen tree blocked the way.",
+   "credit": "Tatoeba #963004 (hundo) / #2229556 (jgauthier)",
+   "lang": "es"
+  },
+  {
+   "rank": 898,
+   "word": "sentado",
+   "reading": "/senˈtado/",
+   "pos": "adjective",
+   "meaning": "seated",
+   "before": "Él está ",
+   "blank": "sentado",
+   "after": " a mi lado.",
+   "translation": "He is seated by my side.",
+   "credit": "Tatoeba #4274225 (maaster) / #4272303 (abeskies)",
+   "lang": "es"
+  },
+  {
+   "rank": 1214,
+   "word": "completo",
+   "reading": "/komˈpleto/",
+   "pos": "adjective",
+   "meaning": "full, complete; completed",
+   "before": "¿Está ",
+   "blank": "completo",
+   "after": " este juego de té?",
+   "translation": "Is this tea set complete?",
+   "credit": "Tatoeba #2267348 (cueyayotl) / #2267347 (_undertoad)",
+   "lang": "es"
+  },
+  {
+   "rank": 6,
+   "word": "no",
+   "reading": "/ˈno/",
+   "pos": "adverb",
+   "meaning": "no; not",
+   "before": "Me besó a mí, ",
+   "blank": "no",
+   "after": " a él.",
+   "translation": "She kissed me, not him.",
+   "credit": "Tatoeba #2104064 (Shishir) / #887261 (CK)",
+   "lang": "es"
+  },
+  {
+   "rank": 50,
+   "word": "cuando",
+   "reading": "/ˈkwando/",
+   "pos": "adverb",
+   "meaning": "when",
+   "before": "No me gusta ",
+   "blank": "cuando",
+   "after": " él hace eso.",
+   "translation": "I don't like it when he does that.",
+   "credit": "Tatoeba #1801819 (hayastan) / #1799709 (Spamster)",
+   "lang": "es"
+  },
+  {
+   "rank": 648,
+   "word": "frente",
+   "reading": "/ˈfɾente/",
+   "pos": "noun",
+   "meaning": "front",
+   "before": "Estuvo tres meses en el ",
+   "blank": "frente",
+   "after": ".",
+   "translation": "He was at the front for three months.",
+   "credit": "Tatoeba #2253370 (THURET) / #2253363 (_undertoad)",
+   "lang": "es"
+  },
+  {
+   "rank": 51,
+   "word": "casa",
+   "reading": "/ˈkasa/",
+   "pos": "noun",
+   "meaning": "house",
+   "before": "Ven a mi ",
+   "blank": "casa",
+   "after": " a las ocho.",
+   "translation": "Come to my house at eight.",
+   "credit": "Tatoeba #10028806 (Shishir) / #72311 (CK)",
+   "lang": "es"
+  },
+  {
+   "rank": 959,
+   "word": "turco",
+   "reading": "/ˈtuɾko/",
+   "pos": "adjective",
+   "meaning": "Turkish",
+   "before": "Mi lengua materna es el ",
+   "blank": "turco",
+   "after": ".",
+   "translation": "My native language is Turkish.",
+   "credit": "Tatoeba #11960418 (JSKabylie15) / #3659364 (CN)",
+   "lang": "es"
+  }
  ]
 }
