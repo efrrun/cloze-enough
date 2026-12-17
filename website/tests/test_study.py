@@ -376,6 +376,20 @@ def test_form_posts_from_this_site_pass_with_null_origin(study_client):
     assert c.post("/auth/logout", headers={"origin": "null"}).status_code == 403
 
 
+def test_study_audio_plays_only_when_asked_and_keys_are_labelled():
+    """Recordings never play on reveal; play buttons and a volume slider instead; answer buttons show their keys."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    js = (root / "static" / "study.js").read_text()
+    reveal = js[js.index("function reveal()"):js.index("function rate(")]
+    assert "play(" not in reveal and "setTimeout" not in reveal
+    assert "playButton('Play the word', 'W'" in js and "playButton('Play the sentence', 'S'" in js
+    assert "ce_volume" in js and "createGain" in js
+    html = (root / "templates" / "study.html").read_text()
+    for n, name in enumerate(("Again", "Hard", "Good", "Easy"), 1):
+        assert f'{name} <kbd>{n}</kbd>' in html
+    assert 'type="range"' in html and "data-volume" in html
+
 def test_nav_shows_who_is_signed_in_and_no_lost_link_tab(study_client):
     c, _ = study_client
     home = c.get("/").text
@@ -384,3 +398,117 @@ def test_nav_shows_who_is_signed_in_and_no_lost_link_tab(study_client):
     home = c.get("/").text
     assert "Signed in as" in home and "buyer@example.com" in home
     assert 'href="/signin">Sign in</a>' not in home and "Lost your link" not in home
+
+
+def _order_row(session_id="cs_1"):
+    from app import db
+    return run(db.get_order_by_session(session_id))
+
+
+def test_success_page_files_guest_order_in_signed_in_account(study_client, monkeypatch):
+    c, main = study_client
+    give_order(email="paid-with@other.example", session_id="cs_guest")
+    page = c.get("/success", params={"session_id": "cs_guest"}).text
+    assert "Sign in with Google" in page and "/signin?next=/success%3Fsession_id%3Dcs_guest" in page
+    assert _order_row("cs_guest")["user_id"] is None
+    sign_in(c, "buyer@example.com")
+    page = c.get("/success", params={"session_id": "cs_guest"}).text
+    assert "Your decks" in page and "buyer@example.com" in page
+    assert "test-deck" in c.get("/api/me").json()["decks"]
+    # Never moved out of an account it's already in.
+    sign_in(c, "someone@example.com")
+    c.get("/success", params={"session_id": "cs_guest"})
+    assert "test-deck" not in c.get("/api/me").json()["decks"]
+
+
+def test_download_link_files_guest_order_when_signed_in(study_client):
+    c, _ = study_client
+    give_order(email="paid-with@other.example", session_id="cs_dl")
+    sign_in(c, "buyer@example.com")
+    assert c.get(f"/download/{_order_row('cs_dl')['download_token']}").status_code == 200
+    assert "test-deck" in c.get("/api/me").json()["decks"]
+
+
+def test_product_page_asks_signed_out_visitors_to_sign_in_to_buy(study_client):
+    c, _ = study_client
+    page = c.get("/decks/test-deck").text
+    assert "Sign in to buy" in page and 'action="/checkout"' not in page
+    sign_in(c)
+    page = c.get("/decks/test-deck").text
+    assert 'action="/checkout"' in page and "buyer@example.com" in page
+
+
+def test_signed_in_checkout_tags_the_account(study_client, monkeypatch):
+    import stripe
+    c, _ = study_client
+    sign_in(c)
+    seen = {}
+
+    class S:
+        url = "https://checkout.stripe.com/x"
+
+    async def create(**k):
+        seen.update(k)
+        return S()
+    monkeypatch.setattr(stripe.checkout.Session, "create_async", create)
+    r = c.post("/checkout", data={"slug": "test-deck", "consent": "yes"}, follow_redirects=False)
+    assert r.status_code == 303
+    uid = c.get("/api/me").json()  # signed in
+    assert uid["signed_in"] and seen["client_reference_id"].isdigit()
+
+
+def test_owner_own_purchases_view_shows_only_bought_decks(study_client, monkeypatch):
+    c, _ = study_client
+    from app import config
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
+    sign_in(c, "ethan@example.com")
+    assert "soon-deck" in c.get("/api/me").json()["decks"]  # owner sees all
+    c.post("/owner/view", data={"view": "own"}, headers=ORIGIN)
+    assert c.get("/api/me").json()["decks"] == []
+    assert "only the decks this account bought" in c.get("/").text
+    give_order(email="ethan@example.com", session_id="cs_e")
+    sign_in(c, "ethan@example.com")  # files the order by verified email
+    c.post("/owner/view", data={"view": "own"}, headers=ORIGIN)
+    assert c.get("/api/me").json()["decks"] == ["test-deck"]
+
+
+def test_customer_lookup_is_owner_only(study_client):
+    c, _ = study_client
+    assert c.get("/owner/customers").status_code == 404
+    sign_in(c, "buyer@example.com")
+    assert c.get("/owner/customers", params={"q": "buyer"}).status_code == 404
+    assert c.post("/owner/orders/1/link", data={"user_id": "1"}, headers=ORIGIN).status_code == 404
+
+
+def test_customer_lookup_diagnoses_and_links_orders(study_client, monkeypatch):
+    c, _ = study_client
+    from app import config
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
+    sign_in(c, "buyer@gmail.example")  # the buyer's Google account
+    give_order(email="buyer@work.example", session_id="cs_w")  # paid with another email
+    sign_in(c, "ethan@example.com")
+    landing = c.get("/owner/customers").text
+    assert "Orders not in any account" in landing and "buyer@work.example" in landing
+    page = c.get("/owner/customers", params={"q": "buyer@work"}).text
+    assert "Nobody has signed in with buyer@work.example" in page
+    # Ethan files it in the buyer's Google account.
+    page = c.get("/owner/customers", params={"q": "buyer@"}).text
+    assert "buyer@gmail.example" in page and "No orders are filed in this account" in page
+    from app import storage
+    uid = run(storage.store.one("SELECT id FROM users WHERE email = 'buyer@gmail.example'"))["id"]
+    oid = _order_row("cs_w")["id"]
+    r = c.post(f"/owner/orders/{oid}/link", data={"user_id": str(uid), "q": "buyer@"},
+               headers=ORIGIN, follow_redirects=False)
+    assert r.status_code == 303 and "done=linked" in r.headers["location"]
+    assert _order_row("cs_w")["user_id"] == uid
+    page = c.get("/owner/customers", params={"q": "buyer@", "done": "linked"}).text
+    assert "Order filed in the account" in page and "Paid with buyer@work.example" in page
+    # The owner's own record shows real purchases, with the owner-access note.
+    page = c.get("/owner/customers", params={"q": "ethan@"}).text
+    assert "Owner account" in page
+    # Unlink
+    c.post(f"/owner/orders/{oid}/link", data={"user_id": "none"}, headers=ORIGIN)
+    assert _order_row("cs_w")["user_id"] is None
+    # Cross-site posts are refused.
+    assert c.post(f"/owner/orders/{oid}/link", data={"user_id": str(uid)},
+                  headers={"sec-fetch-site": "cross-site"}).status_code == 403

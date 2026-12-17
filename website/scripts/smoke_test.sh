@@ -33,7 +33,7 @@ check 200 GET /sitemap.xml '<urlset'
 check 200 GET /static/style.css ':root'
 check 200 GET /resend 'new download link'
 check 200 POST /resend 'download link'
-check 410 GET /download/not-a-real-token "isn't available"
+check 404 GET /download/not-a-real-token "isn't available"
 check 404 GET /admin
 check 404 GET /decks/not-a-deck
 check 200 GET /api/me '"signed_in":false'

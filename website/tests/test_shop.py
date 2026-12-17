@@ -67,7 +67,7 @@ def test_webhook_rejects_bad_signature(client):
     assert r.status_code == 400
 
 
-def test_webhook_fulfils_once_and_download_limit(client, monkeypatch):
+def test_webhook_fulfils_once_and_links_never_run_out(client, monkeypatch):
     c, main = client
     monkeypatch.setattr(stripe.checkout.Session, "retrieve_async", _async(lambda *a, **k: fake_session()))
 
@@ -81,9 +81,21 @@ def test_webhook_fulfils_once_and_download_limit(client, monkeypatch):
 
     r = c.get(f"/download/{token}")
     assert r.status_code == 200 and r.content == b"fake apkg"
+    for _ in range(12):  # no download cap
+        assert c.get(f"/download/{token}").status_code == 200
+    with main.db.connect() as conn:
+        row = conn.execute("SELECT download_count FROM orders").fetchone()
+    assert row[0] == 13  # still counted, for the owner tools
+    assert c.get("/download/not-a-token").status_code == 404
+
+
+def test_old_expired_links_still_work(client, monkeypatch):
+    c, main = client
+    _buy(c, monkeypatch)
+    with main.db.connect() as conn:
+        conn.execute("UPDATE orders SET expires_at = '2020-01-01T00:00:00+00:00', download_count = 99")
+        token = conn.execute("SELECT download_token FROM orders").fetchone()[0]
     assert c.get(f"/download/{token}").status_code == 200
-    assert c.get(f"/download/{token}").status_code == 410  # MAX_DOWNLOADS=2
-    assert c.get("/download/not-a-token").status_code == 410
 
 
 def test_unpaid_session_not_fulfilled(client, monkeypatch):
@@ -184,8 +196,6 @@ def test_resend_replaces_link_and_rate_limits(client, monkeypatch):
     _buy(c, monkeypatch)
     with main.db.connect() as conn:
         old = conn.execute("SELECT download_token FROM orders").fetchone()[0]
-    c.get(f"/download/{old}")
-    c.get(f"/download/{old}")  # used up (MAX_DOWNLOADS=2)
 
     sent = []
     monkeypatch.setattr(main.config, "RESEND_API_KEY", "re_test")
@@ -196,8 +206,8 @@ def test_resend_replaces_link_and_rate_limits(client, monkeypatch):
     new_url = sent[0][1][0][1]
     new = new_url.rsplit("/", 1)[1]
     assert new != old
-    assert c.get(f"/download/{old}").status_code == 410
-    assert c.get(f"/download/{new}").status_code == 200  # count was reset
+    assert c.get(f"/download/{old}").status_code == 404
+    assert c.get(f"/download/{new}").status_code == 200
 
     # A second request straight away sends nothing.
     c.post("/resend", data={"email": "buyer@example.com"})
@@ -460,11 +470,13 @@ def test_email_sent_through_net_request(client, monkeypatch):
     monkeypatch.setattr(net, "request", refused)
     assert not asyncio.run(emailer._send("a@example.com", "Hi", "Body"))
 def test_checkout_requires_delivery_consent(client, monkeypatch):
-    c, _ = client
+    c, main = client
     called = []
     monkeypatch.setattr(stripe.checkout.Session, "create_async", _async(lambda **k: called.append(k)))
     assert c.post("/checkout", data={"slug": "test-deck"}).status_code == 400
     assert not called
+    main.config.DEV_LOGIN = True
+    c.get("/auth/dev", params={"email": "buyer@example.com"})
     page = c.get("/decks/test-deck").text
     assert 'name="consent"' in page and "required" in page
 

@@ -29,7 +29,6 @@ def client(tmp_path, monkeypatch):
         "DB_PATH": str(tmp_path / "shop.db"),
         "FILES_DIR": str(files),
         "CATALOG_PATH": str(catalog),
-        "MAX_DOWNLOADS": "2",
         "RESEND_API_KEY": "",
     })
     # Re-import the app fresh so it picks up this test's settings.

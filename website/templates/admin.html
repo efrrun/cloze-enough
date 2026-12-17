@@ -8,7 +8,8 @@
 {% block content %}
 <section class="admin">
   <p class="fine">Newest first, up to 500. Amounts are what the buyer paid, including tax, before Stripe's fees.
-     Payouts and refunds are in the <a href="https://dashboard.stripe.com/payments">Stripe Dashboard</a>.</p>
+     Payouts and refunds are in the <a href="https://dashboard.stripe.com/payments">Stripe Dashboard</a>.
+     To check one buyer's purchases and access, sign in with your owner Google account and use <a href="/owner/customers">Customer lookup</a>.</p>
 
   <h2 class="small-heading">By deck</h2>
   <table>
@@ -26,7 +27,7 @@
   <h2 class="small-heading">All orders</h2>
   <div class="table-scroll">
   <table>
-    <thead><tr><th>#</th><th>Date (UTC)</th><th>Deck</th><th>Email</th><th>Paid</th><th>Downloads</th><th>Link expires</th><th>Emailed</th><th>Link</th></tr></thead>
+    <thead><tr><th>#</th><th>Date (UTC)</th><th>Deck</th><th>Email</th><th>Paid</th><th>Account</th><th>Downloads</th><th>Emailed</th><th>Link</th></tr></thead>
     <tbody>
     {% for o in orders %}
       <tr>
@@ -35,8 +36,8 @@
         <td>{{ catalog[o.product_slug].name if o.product_slug in catalog else o.product_slug }}</td>
         <td>{{ o.email or "" }}</td>
         <td>{{ "%.2f" | format((o.amount_total or 0) / 100) }} {{ (o.currency or "") | upper }}</td>
+        <td>{{ o.account_email or "not in an account" }}</td>
         <td>{{ o.download_count }}</td>
-        <td>{{ o.expires_at[:10] }}</td>
         <td>{{ "yes" if o.email_sent else "no" }}</td>
         <td><input class="copy-link" readonly value="{{ site_url }}/download/{{ o.download_token }}" aria-label="Download link for order {{ o.id }}" onfocus="this.select()"></td>
       </tr>

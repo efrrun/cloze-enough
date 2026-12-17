@@ -65,8 +65,5 @@ def load(env) -> None:
     # Local runs only: /auth/dev?email=... signs in without Google. Ignored on Workers.
     g["DEV_LOGIN"] = get("DEV_LOGIN") == "1"
 
-    g["DOWNLOAD_LINK_DAYS"] = int(get("DOWNLOAD_LINK_DAYS", "30"))
-    g["MAX_DOWNLOADS"] = int(get("MAX_DOWNLOADS", "10"))
-
 
 load(os.environ)

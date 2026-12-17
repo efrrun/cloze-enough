@@ -114,7 +114,10 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - **Study screen** (`/study/<deck>`, `templates/study.html`, `static/study.js`): on the felt, the deck name and
   today's New, Learning and Review counts, one tray with the card (tiles for Chinese, the missing word face down on
   Cloze cards), then one row that holds either "Show answer" or the four answer buttons (`.rate`, ivory outlines,
-  each with its FSRS interval), then the answer (`.study-answer`, fades up 6px). Keys: Space, 1 to 4, R.
+  each with its FSRS interval and its key, 1 to 4), then the answer (`.study-answer`, fades up 6px). Recordings never
+  play by themselves: the answer has "Play the word" and "Play the sentence" pills (keys W and S), and a Volume
+  range (`.study-volume`, ivory accent, kept per device) sits beside the counts. Keys: Space, 1 to 4, W, S; the
+  key labels hide under 40rem.
   Settings and help sit on the paper below.
 - **Your decks** (`/account`): ruled rows (`.library-row`) with the deck name and two quiet buttons; account
   actions in a three-column grid (`.account-grid`).
@@ -122,6 +125,11 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   visitor or a buyer; pill buttons for the two views (current one filled) and an Exit link. Started from the Public
   view block on Your decks; the `ce_view` cookie lasts a day.
 - **Skip link**: first tab stop, ivory pill on the felt.
+
+- **Customer lookup** (`/owner/customers`, owners only): a search row (44px field and quiet button), then each
+  account as a ruled block (display-face name, a fact grid of muted labels over values), problems as list items
+  on a 3px ink rule, notes on a green rule; orders in the `/admin` table with a sub-row for issues and the
+  "File order N in" account picker. No red.
 
 ## Motion
 
