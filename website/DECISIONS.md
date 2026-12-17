@@ -327,3 +327,12 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - **It never slows the switch:** the new deck loads underneath while it plays (about 2.3s), and the card is dealt
   as the layer fades. Reduced motion skips it.
 
+
+## 2026-12-17, the cradle keeps the tray; every word on a tile (Ethan's request)
+
+- **The tray stays; the tiles change.** Ethan wanted the feel of tiles being swapped on the table, not the whole
+  tray changing, so the new tiles slide in from the tray's right edge and knock the old ones out to the left.
+  Tiles collide and slide; they never turn over. Replaces the whole-tray swing from earlier today.
+- **Every word on a tile in the study tray,** whatever the script: CJK one character a tile as before, other
+  scripts one word a tile, punctuation left on the tray beside the words. The cloze blank is one face-down
+  word-wide tile in the same row. Deck pages and the home page keep typeset sentences for now.
