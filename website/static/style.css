@@ -106,6 +106,9 @@ main:focus { outline: none; }
 .site-header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2xs) var(--space-lg); font-size: var(--text-sm); }
 .site-header nav a { color: var(--color-felt-ink-2); white-space: nowrap; padding-block: var(--space-xs);
   text-decoration: underline; text-decoration-color: transparent; transition: color var(--dur-micro) ease, text-decoration-color var(--dur-micro) ease; }
+/* Signed in: the account's email sits where "Sign in" was, as plain text, long addresses cut short */
+.signed-in { display: inline-flex; align-items: baseline; gap: 0.3em; min-inline-size: 0; max-inline-size: 100%; padding-block: var(--space-xs); color: var(--color-felt-ink-2); white-space: nowrap; }
+.signed-in-email { color: var(--color-felt-ink); overflow: hidden; text-overflow: ellipsis; max-inline-size: 22ch; }
 .logo:focus-visible, .site-header nav a:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
 
 .hero, .product-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; padding-block: var(--space-2xl); }
@@ -568,6 +571,8 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .site-header { flex-wrap: wrap; padding-block: var(--space-sm); }
   .site-header nav { justify-content: flex-start; gap: 0 var(--space-md); }
   .site-header nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-block: 0; }
+  .signed-in { align-items: center; min-block-size: 44px; padding-block: 0; }
+  .signed-in-email { max-inline-size: 18ch; }
   .tray { padding: var(--space-lg) var(--space-md) var(--space-md); }
   /* phones: the tray needs the full width, so the arrows and the count sit in a row just above it */
   .felt-deck { row-gap: var(--space-sm); }

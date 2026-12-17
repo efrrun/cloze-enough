@@ -61,6 +61,7 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - Breakpoints: 60rem (hero and grids go to one column, deck rows stack), 40rem (phone header, tile size from the
   screen width so eight tiles always fit one row).
 - Touch targets: buttons 48px (52px large); phone nav links 44px.
+- Nav, signed in: "Your decks" then "Signed in as <email>" (`.signed-in`, plain text, email cut at 22ch, 18ch on phones).
 - Radii: `--radius-card` 10px, `--radius-tile` 8px, `--radius-tray` 14px, `--radius-pill`.
 
 ## Components

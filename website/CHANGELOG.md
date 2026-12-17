@@ -1,5 +1,13 @@
 # Changelog (design)
 
+## 2026-12-17, signed-in indicator in the nav
+
+- `templates/base.html`: "Lost your link?" removed from the nav; signed in, "Signed in as <email>" sits where
+  "Sign in" was, after "Your decks" (which now gets `aria-current` on /account).
+- `static/style.css`: `.signed-in`, `.signed-in-email` (plain text, long addresses cut with an ellipsis; 44px on phones).
+- `templates/signin.html`, `account.html`, `study.html`, `about.html`: no more links to /resend in their copy.
+- `tests/test_study.py`: `test_nav_shows_who_is_signed_in_and_no_lost_link_tab`.
+
 ## 2026-12-16, the flip on every card
 
 - `templates/_flip.html` (new): `word_tile()`, the face-down word tile for typeset sentences.
