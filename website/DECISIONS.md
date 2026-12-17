@@ -5,6 +5,20 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 17 Dec 2026, purchases tied to Google accounts (thread "Tie deck downloads to Google accounts")
+
+- **Ethan asked** for every purchase and download to belong to the buyer's Google account, no 30-day or
+  10-download limits, and owner tools to check one buyer's access (his own owner account sees every deck, so it
+  couldn't show whether his real CA$5.60 Japanese purchase was filed).
+- Buying now starts with Google sign-in on the deck page, so checkout always carries the account
+  (`client_reference_id`). `/checkout` still accepts a signed-out post (the deploy's live checkout check uses
+  one); such orders are filed by verified email at sign-in, or when the buyer opens the thank-you page or the
+  download link while signed in (holding either proves the purchase). An order is never moved out of an account
+  except by the owner.
+- Customer lookup is an app screen for one person, built from the `/admin` table styles; problems and notes
+  are told apart by the rule colour and a "Problem"/"Note" word, never red (red stays on prices, Buy and the
+  turned-over word). It lives behind the owner's Google sign-in rather than the `/admin` password.
+- New public view "Your own purchases": the owner's account with only what it really bought.
 ## 17 Dec 2026, study page open to everyone, locked decks (thread "Open study page to everyone with deck locks")
 
 - **Ethan asked** for the study tab to work signed out and signed in with or without decks, looking the same;

@@ -18,8 +18,8 @@ CREATE TABLE IF NOT EXISTS orders (
     amount_total    INTEGER,                -- in the smallest currency unit
     currency        TEXT,
     download_token  TEXT NOT NULL UNIQUE,
-    expires_at      TEXT NOT NULL,
-    download_count  INTEGER NOT NULL DEFAULT 0,
+    expires_at      TEXT NOT NULL,          -- unused: links no longer expire
+    download_count  INTEGER NOT NULL DEFAULT 0,  -- shown to the owner, never a cap
     email_sent      INTEGER NOT NULL DEFAULT 0,
     created_at      TEXT NOT NULL,
     last_resend_at  TEXT                    -- last "resend my link" email, for rate limiting
@@ -104,23 +104,17 @@ async def mark_email_sent(order_id: int) -> None:
 
 
 async def claim_download(token: str):
-    """Validate a download token and count the download atomically.
+    """Look up a download token and count the download.
 
-    Returns the order row if the download is allowed, or a string reason if not.
+    Links never expire and have no download cap (Ethan, Dec 2026): the count is
+    kept only so the owner tools can show whether a buyer has downloaded.
+    Returns the order row, or the string "not_found".
     """
     row = await _store().one("SELECT * FROM orders WHERE download_token = ?", (token,))
     if row is None:
         return "not_found"
-    if datetime.fromisoformat(row["expires_at"]) < _now():
-        return "expired"
-    # One conditional UPDATE, so two downloads at once can't both squeeze past the cap.
-    changed = await _store().run(
-        """UPDATE orders SET download_count = download_count + 1
-           WHERE id = ? AND download_count < ?""",
-        (row["id"], config.MAX_DOWNLOADS),
-    )
-    if changed == 0:
-        return "limit"
+    await _store().run(
+        "UPDATE orders SET download_count = download_count + 1 WHERE id = ?", (row["id"],))
     return row
 
 
@@ -141,10 +135,13 @@ def recently_resent(orders, cooldown: timedelta) -> bool:
     )
 
 
+# orders.expires_at is NOT NULL from the first schema; links no longer expire.
+NO_EXPIRY = "never"
+
+
 def new_link_values() -> tuple[str, str]:
-    """A fresh (download_token, expires_at) pair."""
-    expires = (_now() + timedelta(days=config.DOWNLOAD_LINK_DAYS)).isoformat()
-    return secrets.token_urlsafe(32), expires
+    """A fresh (download_token, expires_at) pair. Links don't expire."""
+    return secrets.token_urlsafe(32), NO_EXPIRY
 
 
 async def replace_links(new_links: dict[int, tuple[str, str]]) -> None:
@@ -163,5 +160,8 @@ async def replace_links(new_links: dict[int, tuple[str, str]]) -> None:
 
 
 async def all_orders(limit: int = 500):
-    """Most recent orders first, for the admin page."""
-    return await _store().all("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,))
+    """Most recent orders first, for the admin page, with the account each is in."""
+    return await _store().all(
+        """SELECT orders.*, users.email AS account_email FROM orders
+           LEFT JOIN users ON users.id = orders.user_id ORDER BY orders.id DESC LIMIT ?""",
+        (limit,))

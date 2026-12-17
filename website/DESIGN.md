@@ -123,6 +123,11 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   view block on Your decks; the `ce_view` cookie lasts a day.
 - **Skip link**: first tab stop, ivory pill on the felt.
 
+- **Customer lookup** (`/owner/customers`, owners only): a search row (44px field and quiet button), then each
+  account as a ruled block (display-face name, a fact grid of muted labels over values), problems as list items
+  on a 3px ink rule, notes on a green rule; orders in the `/admin` table with a sub-row for issues and the
+  "File order N in" account picker. No red.
+
 ## Motion
 
 Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier(0.65, 0, 0.35, 1);

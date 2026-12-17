@@ -6,10 +6,9 @@
 {% endblock %}
 {% block content %}
 <section class="notice">
-  {% if reason == "expired" %}<p>The link has expired.</p>
-  {% elif reason == "limit" %}<p>The link has reached its download limit.</p>
-  {% else %}<p>We couldn't find that link.</p>{% endif %}
-  <p><a class="btn" href="/resend">Get a new link</a></p>
-  <p class="fine">Or email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your receipt and we'll send a new one.</p>
+  <p>We couldn't find that link. Check that it was copied in full.</p>
+  <p>Every deck you've bought is in Your decks when you sign in with Google, ready to download again.</p>
+  <p class="notice-actions"><a class="btn-quiet" href="/account">Your decks</a></p>
+  <p class="fine">Bought it without signing in, or with another email address? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your receipt and we'll add it to your account.</p>
 </section>
 {% endblock %}
