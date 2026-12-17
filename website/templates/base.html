@@ -42,7 +42,7 @@
   <div class="felt">
     <header class="site-header wrap">
       <a class="logo" href="/" aria-label="{{ site_name }} home">Cloze <span class="logo-gap">Enough</span></a>
-      <nav aria-label="Main"><a href="/#decks">Decks</a>{% if request.state.user %}<a href="/study"{% if request.url.path.startswith("/study") %} aria-current="page"{% endif %}>Study</a>{% endif %}<a href="/about">About</a><a href="mailto:{{ support_email }}">Contact</a>{% if request.state.user %}<a href="/account"{% if request.url.path.startswith("/account") %} aria-current="page"{% endif %}>Your decks</a>{% if request.state.user.email %}<span class="signed-in">Signed in as <span class="signed-in-email" title="{{ request.state.user.email }}">{{ request.state.user.email }}</span></span>{% endif %}{% else %}<a href="/signin">Sign in</a>{% endif %}</nav>
+      <nav aria-label="Main"><a href="/#decks">Decks</a><a href="/study"{% if request.url.path.startswith("/study") %} aria-current="page"{% endif %}>Study</a><a href="/about">About</a><a href="mailto:{{ support_email }}">Contact</a>{% if request.state.user %}<a href="/account"{% if request.url.path.startswith("/account") %} aria-current="page"{% endif %}>Your decks</a>{% if request.state.user.email %}<span class="signed-in">Signed in as <span class="signed-in-email" title="{{ request.state.user.email }}">{{ request.state.user.email }}</span></span>{% endif %}{% else %}<a href="/signin">Sign in</a>{% endif %}</nav>
     </header>
     {% block band %}{% endblock %}
   </div>
