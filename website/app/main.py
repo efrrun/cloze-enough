@@ -52,11 +52,9 @@ def configure() -> None:
         support_email=config.SUPPORT_EMAIL,
         site_url=config.SITE_URL,
         business_location=config.BUSINESS_LOCATION,
-        link_days=config.DOWNLOAD_LINK_DAYS,
-        max_downloads=config.MAX_DOWNLOADS,
         can_email=bool(config.RESEND_API_KEY),
         public_views=accounts.VIEWS,
-        policies_updated="16 December 2026",
+        policies_updated="17 December 2026",
         pile_words=catalog.pile_words,
     )
 
@@ -129,7 +127,7 @@ async def security_headers(request: Request, call_next):
     # Success and download URLs act as bearer tokens; don't leak them via Referer.
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.url.path.startswith(("/success", "/download", "/account", "/api", "/auth", "/study")):
+    if request.url.path.startswith(("/success", "/download", "/account", "/api", "/auth", "/study", "/owner")):
         response.headers.setdefault("Cache-Control", "no-store")
     return response
 
@@ -193,7 +191,7 @@ async def robots():
     return (
         "User-agent: *\n"
         "Disallow: /checkout\nDisallow: /success\nDisallow: /download/\n"
-        "Disallow: /resend\nDisallow: /cancel\nDisallow: /webhooks/\nDisallow: /admin\n"
+        "Disallow: /resend\nDisallow: /cancel\nDisallow: /webhooks/\nDisallow: /admin\nDisallow: /owner/\n"
         f"Sitemap: {config.SITE_URL}/sitemap.xml\n"
     )
 
@@ -293,15 +291,18 @@ async def success(request: Request, session_id: str):
     except stripe.InvalidRequestError:
         raise HTTPException(404)
     product = CATALOG.get(order["product_slug"]) if order else None
+    # Signed in: file a guest order in this account (the session ID proves the purchase).
+    in_account = bool(order and request.state.user
+                      and await accounts.claim_order(order["id"], request.state.user["id"]))
     return templates.TemplateResponse(
         request,
         "success.html",
         {
             "order": order,
             "product": product,
+            "in_account": in_account,
             "download_url": f"/download/{order['download_token']}" if order else None,
-            "link_days": config.DOWNLOAD_LINK_DAYS,
-            "max_downloads": config.MAX_DOWNLOADS,
+            "signin_next": f"/success?session_id={session_id}",
         },
     )
 
@@ -407,8 +408,11 @@ async def download(request: Request, token: str):
     result = await db.claim_download(token)
     if isinstance(result, str):
         return templates.TemplateResponse(
-            request, "download_error.html", {"reason": result}, status_code=410
+            request, "download_error.html", {"reason": result}, status_code=404
         )
+    if request.state.user and result["user_id"] is None:
+        # Opened while signed in: the deck joins this account's Your decks.
+        await accounts.claim_order(result["id"], request.state.user["id"])
     product = CATALOG[result["product_slug"]]
     data = await storage.files.get(product.file)
     if data is None:

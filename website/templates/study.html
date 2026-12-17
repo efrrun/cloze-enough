@@ -34,6 +34,11 @@
         <span>Learning <b data-count="learning">{{ deck.counts.learning if ready else 0 }}</b></span>
         <span>Review <b data-count="review">{{ deck.counts.review if ready else 0 }}</b></span>
       </p>
+      <div class="study-volume" data-volume hidden>
+        <label for="study-volume">Volume</label>
+        <input id="study-volume" type="range" min="0" max="100" step="5" value="100" aria-valuetext="100%">
+        <output class="num" for="study-volume" data-volume-out>100%</output>
+      </div>
     </div>
 
     <div class="study-stage" aria-live="polite">
@@ -63,12 +68,12 @@
     </div>
 
     <div class="study-actions" hidden>
-      <button class="btn-ghost study-show" type="button" data-show>Show answer <kbd>Space</kbd></button>
+      <button class="btn-ghost study-show" type="button" data-show aria-keyshortcuts="Space">Show answer <kbd>Space</kbd></button>
       <div class="rate" role="group" aria-label="How well did you know it?" hidden>
-        <button type="button" class="rate-btn" data-rating="1">Again <span class="rate-when" data-when="1"></span></button>
-        <button type="button" class="rate-btn" data-rating="2">Hard <span class="rate-when" data-when="2"></span></button>
-        <button type="button" class="rate-btn" data-rating="3">Good <span class="rate-when" data-when="3"></span></button>
-        <button type="button" class="rate-btn" data-rating="4">Easy <span class="rate-when" data-when="4"></span></button>
+        <button type="button" class="rate-btn" data-rating="1" aria-keyshortcuts="1"><span class="rate-name">Again <kbd>1</kbd></span> <span class="rate-when" data-when="1"></span></button>
+        <button type="button" class="rate-btn" data-rating="2" aria-keyshortcuts="2"><span class="rate-name">Hard <kbd>2</kbd></span> <span class="rate-when" data-when="2"></span></button>
+        <button type="button" class="rate-btn" data-rating="3" aria-keyshortcuts="3"><span class="rate-name">Good <kbd>3</kbd></span> <span class="rate-when" data-when="3"></span></button>
+        <button type="button" class="rate-btn" data-rating="4" aria-keyshortcuts="4"><span class="rate-name">Easy <kbd>4</kbd></span> <span class="rate-when" data-when="4"></span></button>
       </div>
     </div>
     <div class="study-reveal" data-answer aria-live="polite"></div>
@@ -92,7 +97,7 @@
 <section class="study-more">
   <div class="study-help">
     <h2>Keys</h2>
-    <p><kbd>Space</kbd> shows the answer, then counts as Good. <kbd>1</kbd> to <kbd>4</kbd> answer Again, Hard, Good or Easy. <kbd>R</kbd> plays the audio again.</p>
+    <p><kbd>Space</kbd> shows the answer, then counts as Good. <kbd>1</kbd> to <kbd>4</kbd> answer Again, Hard, Good or Easy. Once the answer shows, <kbd>W</kbd> plays the word and <kbd>S</kbd> the sentence.</p>
     <p>Cards come back on a schedule worked out by <a href="https://github.com/open-spaced-repetition/fsrs4anki">FSRS</a>, the same scheduler Anki uses.
        Your progress here is saved to your account; it is separate from Anki on your computer.</p>
     <p>The page reads the same .apkg file you'd import into Anki. Each deck downloads once per device, then opens straight away.

@@ -31,7 +31,7 @@
   var current = null, shownAt = 0, revealed = false, loadToken = 0;
   var inFlight = {};        // "slug card" keys whose answers haven't reached the server yet
   var outbox = [];          // answers waiting to be sent, each with its deck (kept across errors)
-  var player = new Audio(), playlist = [], lastSounds = [];
+  var player = new Audio(), playlist = [];
   var sampling = false, sampleCards = [], sampleAt = 0;  // sample mode: the free cards, and how many answered
   var PUNCT = '，。？！、；：「」『』（）…—,.?!';
   var CACHE = 'ce-decks-v1';
@@ -150,7 +150,6 @@
       tray.appendChild(sent);
     }
   }
-  function soundsOf(note) { return [note.word_audio, note.sentence_audio].filter(Boolean); }
   function answerBlock(note, template) {
     var box = el('div', 'study-answer');
     var head = el('p', 'answer');
@@ -170,15 +169,18 @@
       box.appendChild(sent);
       if (note.english && template !== 1) box.appendChild(el('p', 'study-english', note.english));
     }
+    // Nothing plays by itself: the word and the sentence each have a button (and a key).
     var tools = el('p', 'study-tools');
-    if (note.word_audio) tools.appendChild(playButton('Play the word', [note.word_audio]));
-    if (note.sentence_audio) tools.appendChild(playButton('Play the sentence', [note.sentence_audio]));
+    if (note.word_audio) tools.appendChild(playButton('Play the word', 'W', [note.word_audio]));
+    if (note.sentence_audio) tools.appendChild(playButton('Play the sentence', 'S', [note.sentence_audio]));
     if (tools.childNodes.length) box.appendChild(tools);
     if (note.credit) box.appendChild(el('p', 'card-credit', 'Word ' + note.rank + '. Sentence: ' + note.credit + ', CC BY 2.0 FR'));
     return box;
   }
-  function playButton(label, sounds) {
-    var b = el('button', 'play', label); b.type = 'button';
+  function playButton(label, shortcut, sounds) {
+    var b = el('button', 'play', label + ' '); b.type = 'button';
+    b.setAttribute('aria-keyshortcuts', shortcut);
+    b.appendChild(el('kbd', null, shortcut));
     b.addEventListener('click', function () { play(sounds); });
     return b;
   }
@@ -245,9 +247,6 @@
     rateBox.querySelector('[data-rating="3"]').focus({ preventScroll: true });
     var note = card._note, tiles = card.classList.contains('has-tiles') && card.querySelector('.turn');
     if (tiles && typeof pong === 'function') pong(card, reduce.matches ? 0 : 0.33);
-    // Like Anki's answer side: the word's recording, then the sentence's.
-    var sounds = soundsOf(note);
-    if (sounds.length) setTimeout(function () { play(sounds); }, tiles ? 450 : 0);
   }
 
   // ---- Sample mode: the deck's free cards, as Cloze cards, answered but never saved ----
@@ -463,11 +462,47 @@
     stage.replaceChildren(box);
   }
 
-  // ---- Audio: sliced from the .apkg, played one after another ----
+  // ---- Audio: sliced from the .apkg, played one after another, only when asked ----
+  // One volume for every recording, kept per device. It goes through a Web Audio gain where there is one,
+  // because iOS ignores an <audio> element's own volume; elsewhere the element's volume is enough.
+  var volBox = root.querySelector('[data-volume]'), volIn = volBox.querySelector('input'), volOut = volBox.querySelector('[data-volume-out]');
+  var volume = 1, gain = null, actx = null;
+  try { var saved = localStorage.getItem('ce_volume'); if (saved !== null && isFinite(+saved)) volume = Math.min(1, Math.max(0, +saved)); } catch (e) {}
+  function applyVolume() {
+    if (gain) { gain.gain.value = volume; player.volume = 1; } else player.volume = volume;
+  }
+  function showVolume() {
+    var pct = Math.round(volume * 100) + '%';
+    volIn.value = Math.round(volume * 100); volOut.textContent = pct; volIn.setAttribute('aria-valuetext', pct);
+  }
+  function routeAudio() {  // called from a click or key press, so the browser lets the context start
+    if (gain === null) {
+      gain = false;
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          actx = new Ctx();
+          var src = actx.createMediaElementSource(player);
+          gain = actx.createGain();
+          src.connect(gain); gain.connect(actx.destination);
+        }
+      } catch (e) { gain = false; }
+      applyVolume();
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+  volIn.addEventListener('input', function () {
+    volume = +volIn.value / 100;
+    showVolume(); applyVolume();
+    try { localStorage.setItem('ce_volume', String(volume)); } catch (e) {}
+  });
+  showVolume(); applyVolume();
+  volBox.hidden = !(decks[slug] && decks[slug].owned);  // samples have no recordings
+
   function stopAudio() { playlist = []; player.pause(); }
   function play(sounds) {
     if (!deck || !sounds.length) return;
-    lastSounds = sounds.slice();
+    routeAudio();
     playlist = sounds.slice();
     player.pause();
     playNext();
@@ -626,7 +661,7 @@
     loadToken++; queue = []; current = null; revealed = false; deck = null;
     stopAudio(); status(''); endSample();
     root.classList.toggle('is-locked', !d.owned);
-    titleLock.hidden = d.owned; countsEl.hidden = !d.owned;
+    titleLock.hidden = d.owned; countsEl.hidden = !d.owned; volBox.hidden = !d.owned;
     titleEl.textContent = d.language + ': ' + d.product;
     document.title = 'Study ' + d.language + document.title.slice(document.title.indexOf(' |'));
     if (push) history.pushState({ slug: s }, '', '/study/' + s);
@@ -682,7 +717,12 @@
       if (e.target.closest && e.target.closest('a, .rate-btn, .play, .study-more button, .deck-rail button, [data-sample]')) return;  // let real buttons work
       e.preventDefault(); revealed ? rate(3) : reveal();
     } else if (/^[1-4]$/.test(e.key) && revealed) { e.preventDefault(); rate(+e.key); }
-    else if ((e.key === 'r' || e.key === 'R') && revealed && lastSounds.length) play(lastSounds);
+    else if (revealed && current && /^[wWsS]$/.test(e.key)) {
+      var card = stage.querySelector('.study-card'), note = card && card._note;
+      if (!note) return;
+      var which = /^[wW]$/.test(e.key) ? note.word_audio : note.sentence_audio;
+      if (which) { e.preventDefault(); play([which]); }
+    }
   });
 
   // ---- Settings (for the deck on screen) ----
