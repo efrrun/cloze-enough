@@ -8,9 +8,10 @@ fonts are self-hosted in `static/fonts/`.
 - **Payments:** Stripe Checkout with **Managed Payments** enabled. Stripe is the
   merchant of record, so it calculates, collects and remits sales tax / VAT / GST.
 - **Fulfilment:** a signed Stripe webhook creates the order (idempotently, since webhooks
-  can be delivered more than once) and emails the buyer a download link that expires.
-- **Downloads:** files stay private on the server. Each order gets a random token with an
-  expiry date and a download cap, enforced atomically in SQLite.
+  can be delivered more than once), files it in the buyer's Google account and emails a download link.
+- **Downloads:** files stay private on the server. Buyers download from Your decks while signed in
+  with Google; each order also has a random link token that doesn't expire and has no download cap.
+  Owners check a buyer's purchases and access at `/owner/customers`.
 - **Hosting:** Docker Compose plus Cloudflare Tunnel, so the site is public without opening
   router ports or exposing your home IP.
 

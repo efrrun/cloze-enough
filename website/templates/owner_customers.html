@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Customer lookup | {{ site_name }}{% endblock %}
+{% block band %}
+<div class="page-head wrap">
+  <h1>Customer lookup</h1>
+</div>
+{% endblock %}
+{% block content %}
+<section class="admin lookup">
+  <form class="lookup-form" method="get" action="/owner/customers" role="search">
+    <label for="lookup-q">Email, order number, account number or Stripe Checkout Session ID</label>
+    <div class="lookup-row">
+      <input id="lookup-q" name="q" value="{{ q }}" autocomplete="off" spellcheck="false" required maxlength="254">
+      <button class="btn-quiet" type="submit">Look up</button>
+    </div>
+    <p class="fine">Part of an email works too. Shows the real records: purchases, not the every-deck access owner accounts get.</p>
+  </form>
+
+  {% if done %}
+  <p class="lookup-done" role="status">{% if done == "linked" %}Order filed in the account.{% elif done == "unlinked" %}Order taken out of its account.{% else %}That didn't work: the order or account no longer exists.{% endif %}</p>
+  {% endif %}
+
+  {% if result %}
+    <h2 class="small-heading">Accounts</h2>
+    {% for a in result.accounts %}
+    <article class="lookup-account">
+      <h3>{{ a.user.email or a.user.name or "No email" }}</h3>
+      <dl class="lookup-facts">
+        <div><dt>Account</dt><dd>{{ a.user.id }}, {{ a.user.provider }}{% if a.is_owner %}, owner{% endif %}</dd></div>
+        <div><dt>Email verified by Google</dt><dd>{{ "yes" if a.user.email_verified else "no" }}</dd></div>
+        <div><dt>Created</dt><dd>{{ a.user.created_at[:16] | replace("T", " ") }}</dd></div>
+        <div><dt>Last sign-in</dt><dd>{{ (a.user.last_login_at or "")[:16] | replace("T", " ") or "never" }}</dd></div>
+        <div><dt>Signed-in devices</dt><dd>{{ a.sessions }}</dd></div>
+        <div><dt>Answers given</dt><dd>{{ a.reviews }}</dd></div>
+      </dl>
+      {% if a.decks %}
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Deck</th><th>Bought</th><th>Online</th><th>Cards studied</th><th>Last studied (UTC)</th></tr></thead>
+        <tbody>
+        {% for d in a.decks %}
+          <tr><td>{{ d.name }}</td><td>{{ "yes" if d.bought else "no" }}</td><td>{{ "yes" if d.online else "no" }}</td>
+              <td>{{ d.cards }}</td><td>{{ (d.last_review or "")[:16] | replace("T", " ") }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% endif %}
+      {% if a.issues %}
+      <ul class="lookup-issues" role="list">
+        {% for level, text in a.issues %}<li class="issue-{{ level }}"><strong>{{ "Problem" if level == "problem" else "Note" }}:</strong> {{ text }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="fine">Nothing wrong found.</p>
+      {% endif %}
+    </article>
+    {% else %}
+    <p>No account matches. If the buyer hasn't signed in with Google yet, their orders show below.</p>
+    {% endfor %}
+
+    <h2 class="small-heading">Orders</h2>
+    {% if result.orders %}
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>#</th><th>Date (UTC)</th><th>Deck</th><th>Checkout email</th><th>Paid</th><th>In account</th><th>Downloads</th><th>Emailed</th><th>Download link</th></tr></thead>
+      <tbody>
+      {% for row in result.orders %}{% set o = row.order %}
+        <tr>
+          <td>{{ o.id }}</td>
+          <td>{{ o.created_at[:16] | replace("T", " ") }}</td>
+          <td>{{ row.name }}</td>
+          <td>{{ o.email or "" }}</td>
+          <td>{{ "%.2f" | format((o.amount_total or 0) / 100) }} {{ (o.currency or "") | upper }}</td>
+          <td>{{ o.account_email or "none" }}</td>
+          <td>{{ o.download_count }}</td>
+          <td>{{ "yes" if o.email_sent else "no" }}</td>
+          <td><input class="copy-link" readonly value="{{ site_url }}/download/{{ o.download_token }}" aria-label="Download link for order {{ o.id }}" onfocus="this.select()"></td>
+        </tr>
+        <tr class="lookup-issue-row"><td></td><td colspan="8">
+          {% if row.issues %}
+          <ul class="lookup-issues" role="list">
+            {% for level, text in row.issues %}<li class="issue-{{ level }}"><strong>{{ "Problem" if level == "problem" else "Note" }}:</strong> {{ text }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          <form class="lookup-link" method="post" action="/owner/orders/{{ o.id }}/link">
+              <input type="hidden" name="q" value="{{ q }}">
+              <label for="link-{{ o.id }}">File order {{ o.id }} in</label>
+              <select id="link-{{ o.id }}" name="user_id">
+                {% for a in result.accounts %}<option value="{{ a.user.id }}"{% if a.user.id == o.user_id %} selected{% endif %}>{{ a.user.email or a.user.id }}</option>{% endfor %}
+                <option value="none"{% if o.user_id is none %} selected{% endif %}>No account</option>
+              </select>
+              <button class="btn-quiet" type="submit">Save</button>
+          </form>
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p>No orders match.</p>
+    {% endif %}
+  {% elif unlinked is not none %}
+    <h2 class="small-heading">Orders not in any account</h2>
+    <p class="fine">Each is filed automatically when its buyer signs in with Google using the checkout email, or opens the thank-you page or download link while signed in. Look one up to file it by hand.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>#</th><th>Date (UTC)</th><th>Deck</th><th>Checkout email</th><th>Paid</th></tr></thead>
+      <tbody>
+      {% for o in unlinked %}
+        <tr>
+          <td><a href="/owner/customers?q={{ o.id }}">{{ o.id }}</a></td>
+          <td>{{ o.created_at[:16] | replace("T", " ") }}</td>
+          <td>{{ catalog_names.get(o.product_slug, o.product_slug) }}</td>
+          <td>{% if o.email %}<a href="/owner/customers?q={{ o.email | urlencode }}">{{ o.email }}</a>{% endif %}</td>
+          <td>{{ "%.2f" | format((o.amount_total or 0) / 100) }} {{ (o.currency or "") | upper }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">Every order is in an account.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

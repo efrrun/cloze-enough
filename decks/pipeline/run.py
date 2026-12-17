@@ -42,9 +42,18 @@ def site_previews(cfg, path):
         slug = next(p["slug"] for p in products if p["file"] == cfg["file"])
     except (OSError, ValueError, KeyError, StopIteration):
         return
-    if os.path.exists(script):
-        subprocess.run([sys.executable, script, path, slug, "--out", os.path.dirname(path)],
-                       check=False, capture_output=True, timeout=300)
+    if not os.path.exists(script):
+        return
+    cmd = [sys.executable, script, path, slug, "--out", os.path.dirname(path)]
+    try:   # keep the cards the website already shows (its committed previews), so a rebuild only adds the sample
+        ranks = [c["rank"] for c in json.load(open(os.path.join(root, "website", "previews", f"{slug}.json"),
+                                                   encoding="utf-8"))["cards"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        ranks = []
+    if ranks and subprocess.run(cmd + ["--ranks", ",".join(map(str, ranks))],
+                                check=False, capture_output=True, timeout=300).returncode == 0:
+        return
+    subprocess.run(cmd, check=False, capture_output=True, timeout=300)
 
 
 if __name__ == "__main__":

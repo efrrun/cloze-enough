@@ -11,7 +11,7 @@ Everything for building decks lives in `decks/`. Other parts of the project (suc
 - `decks/pipeline/brand.py`: name, version, colours, fonts, deck naming, storefront link, and the seven script templates.
 - `decks/pipeline/common.py`: the shared note type, deck assembly, credits card, QA report and native-review sample.
 - `decks/pipeline/lang_*.py`: one builder per language family.
-- `website/`: the storefront (FastAPI, Stripe Checkout with Managed Payments, expiring download links). See `website/README.md`. Tests run in `.github/workflows/website-tests.yml`.
+- `website/`: the storefront (FastAPI, Stripe Checkout with Managed Payments, downloads tied to Google accounts). See `website/README.md`. Tests run in `.github/workflows/website-tests.yml`.
 - `.github/workflows/build-decks.yml`: run from the Actions tab (or `gh workflow run build-decks.yml -f languages="yue tgl vie"`). Built decks are paid content: they go to Google Drive (see `decks/README.md`), never to this public repo.
 
 ## Licence rules

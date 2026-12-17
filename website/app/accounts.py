@@ -16,10 +16,12 @@ from . import config, storage
 from .catalog import CATALOG
 
 COOKIE = "ce_session"
-# Owners can look at the site as a visitor would: "guest" (signed out) or "buyer"
-# (signed in, owning every listed deck, no owner extras). Only read for owners.
+# Owners can look at the site as a visitor would: "guest" (signed out), "buyer"
+# (signed in, owning every listed deck, no owner extras) or "own" (signed in,
+# owning only what this account really bought, to check a purchase went
+# through). Only read for owners.
 VIEW_COOKIE = "ce_view"
-VIEWS = {"guest": "Signed out", "buyer": "Signed in with decks"}
+VIEWS = {"guest": "Signed out", "buyer": "Signed in with decks", "own": "Your own purchases"}
 
 
 def _now() -> datetime:
@@ -76,6 +78,26 @@ async def attach_order(order_id: int, user_ref: str | None, email: str | None) -
                            (user["id"], order_id))
 
 
+async def claim_order(order_id: int, user_id: int) -> bool:
+    """Put an order that isn't in any account yet into this one.
+
+    Used when the buyer opens their thank-you page or download link while
+    signed in: holding the Checkout Session ID or download token shows they
+    bought it. Never moves an order out of another account. Returns True if
+    the order is now in this account."""
+    await _store().run("UPDATE orders SET user_id = ? WHERE id = ? AND user_id IS NULL",
+                       (user_id, order_id))
+    row = await _store().one("SELECT user_id FROM orders WHERE id = ?", (order_id,))
+    return bool(row) and row["user_id"] == user_id
+
+
+async def purchased_slugs(user_id: int) -> set[str]:
+    """Decks this account bought (orders filed in it), ignoring owner access."""
+    rows = await _store().all(
+        "SELECT DISTINCT product_slug FROM orders WHERE user_id = ?", (user_id,))
+    return {r["product_slug"] for r in rows}
+
+
 async def create_session(user_id: int) -> str:
     """Start a session; returns the raw token for the cookie."""
     token = secrets.token_urlsafe(32)
@@ -123,7 +145,7 @@ def apply_view(user: dict | None, view: str | None) -> tuple[dict | None, str | 
         return user, None
     if view == "guest":
         return None, view
-    return dict(user, preview="buyer"), view
+    return dict(user, preview=view), view
 
 
 async def owned_slugs(user: dict) -> set[str]:
@@ -133,9 +155,8 @@ async def owned_slugs(user: dict) -> set[str]:
         return {p.slug for p in CATALOG.values() if not p.hidden}
     if is_owner_account(user):
         return {p.slug for p in CATALOG.values()}
-    rows = await _store().all(
-        "SELECT DISTINCT product_slug FROM orders WHERE user_id = ?", (user["id"],))
-    return {r["product_slug"] for r in rows}
+    # Everyone else, and an owner in the "own" view: only decks bought on this account.
+    return await purchased_slugs(user["id"])
 
 
 async def owns(user: dict | None, slug: str) -> bool:
