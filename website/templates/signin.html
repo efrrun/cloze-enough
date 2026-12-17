@@ -12,7 +12,7 @@
   {% if google %}
   <a class="btn-quiet btn-wide" href="/auth/google?next={{ next | urlencode }}">Continue with Google</a>
   {% else %}
-  <p class="fine">Sign-in isn't switched on yet. Your download links still work, and <a href="/resend">you can get a new one here</a>.</p>
+  <p class="fine">Sign-in isn't switched on yet. If you need your deck in the meantime, <a href="mailto:{{ support_email }}">write to us</a>.</p>
   {% endif %}
   {% if dev %}
   <form class="resend-form" action="/auth/dev" method="get">
