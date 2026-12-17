@@ -1,5 +1,13 @@
 # Changelog (design)
 
+## 2026-12-17, the cradle keeps the tray; every word on a tile
+
+- `static/study.js`: `tilesFor(text, into, lang)` puts non-CJK text on one tile per word (`.tile-word`), with
+  edge punctuation as `.punct`; `faceDown()` makes one word-wide face-down tile for non-CJK; every card uses
+  `.tiles`. `cradle()` rewritten: the tray stays, old tiles are copied into `.knocked` over it and knocked out
+  left as the new tiles slide in from the tray's right edge. `isTiles()` removed.
+- `static/style.css`: `.tile-word`, `.knocked`, `.tray.swinging`; the stage-level cradle rules removed.
+
 ## 2026-12-17, the study cradle
 
 - `static/study.js`: `cradle(out, card)`; `rate()` hands the answered card to `render()`, which knocks it out as
