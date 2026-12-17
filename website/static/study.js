@@ -29,7 +29,7 @@
   var deck = null;          // the parsed .apkg of the deck on screen
   var queue = [];           // cards from the server, next first
   var current = null, shownAt = 0, revealed = false, loadToken = 0;
-  var swingFrom = null;     // the card just answered, knocked out by the next one (the cradle)
+  var swingFrom = null;     // the card just answered, whose tiles the next card knocks out (the cradle)
   var inFlight = {};        // "slug card" keys whose answers haven't reached the server yet
   var outbox = [];          // answers waiting to be sent, each with its deck (kept across errors)
   var player = new Audio(), playlist = [];
@@ -45,7 +45,6 @@
     return e;
   }
   function status(msg) { statusEl.textContent = msg || ''; }
-  function isTiles(note) { return /^(zh|yue|ja|ko)/i.test(note.lang || ''); }
   function splitSentence(s) {
     var m = /^([\s\S]*?)<b>([\s\S]*?)<\/b>([\s\S]*)$/.exec(s || '');
     return m ? { before: m[1], word: m[2], after: m[3] } : { before: s || '', word: '', after: '' };
@@ -99,14 +98,40 @@
   }
 
   // ---- Building the card ----
-  function tilesFor(text, into) {
-    Array.from(text).forEach(function (ch) {
-      if (PUNCT.indexOf(ch) >= 0) into.appendChild(el('span', 'punct', ch));
-      else if (ch === ' ') into.appendChild(el('span', 'sp'));
-      else if (ch.trim()) into.appendChild(el('span', 'tile', ch));
+  // Every script sits on tiles: Chinese, Japanese and Korean one character a tile, the rest one word a tile,
+  // with the punctuation around a word left on the tray beside it.
+  var EDGE_PUNCT = /^([\p{P}\p{S}]*)([\s\S]*?)([\p{P}\p{S}]*)$/u;
+  function tilesFor(text, into, lang) {
+    if (/^(zh|yue|ja|ko)/i.test(lang || '')) {
+      Array.from(text).forEach(function (ch) {
+        if (PUNCT.indexOf(ch) >= 0) into.appendChild(el('span', 'punct', ch));
+        else if (ch === ' ') into.appendChild(el('span', 'sp'));
+        else if (ch.trim()) into.appendChild(el('span', 'tile', ch));
+      });
+      return;
+    }
+    text.split(/(\s+)/).forEach(function (part) {
+      if (!part) return;
+      if (!part.trim()) { into.appendChild(el('span', 'sp')); return; }
+      var m = EDGE_PUNCT.exec(part);
+      if (m[1]) into.appendChild(el('span', 'punct', m[1]));
+      if (m[2]) into.appendChild(el('span', 'tile tile-word', m[2]));
+      if (m[3]) into.appendChild(el('span', 'punct', m[3]));
     });
   }
-  function faceDown(word, reading, into) {
+  function faceDown(word, reading, into, lang) {
+    if (!/^(zh|yue|ja|ko)/i.test(lang || '')) {   // one face-down tile as wide as the word
+      var c = el('span', 'col'), t = el('span', 'tile tile-word turn'), f = el('span', 'flip');
+      var sizer = el('span', 'sizer', word); sizer.setAttribute('aria-hidden', 'true');
+      var b = el('span', 'face back'); b.setAttribute('aria-hidden', 'true');
+      f.appendChild(b); f.appendChild(el('span', 'face front', word));
+      t.appendChild(sizer); t.appendChild(f); c.appendChild(t);
+      var d = el('span', 'dust'); d.setAttribute('aria-hidden', 'true');
+      for (var j = 0; j < 6; j++) d.appendChild(el('i'));
+      c.appendChild(d);
+      into.appendChild(c);
+      return;
+    }
     var rd = (reading || '').split(/\s+/).filter(Boolean), perTile = rd.length === Array.from(word).length;
     Array.from(word).forEach(function (ch, i) {
       var col = el('span', 'col'), tile = el('span', 'tile turn'), flip = el('span', 'flip');
@@ -136,20 +161,11 @@
     var s = splitSentence(note.sentence);
     var call = el('span', 'call', '碰'); call.lang = 'zh-HK'; call.setAttribute('aria-hidden', 'true');
     tray.appendChild(call);
-    if (isTiles(note)) {
-      var tiles = el('div', 'tiles'); tiles.lang = note.lang;
-      tilesFor(s.before, tiles);
-      if (blankIt) faceDown(s.word, note.reading, tiles); else tilesFor(s.word, tiles);
-      tilesFor(s.after, tiles);
-      tray.appendChild(tiles);
-    } else {
-      var sent = el('div', 'sent'); sent.lang = note.lang;
-      sent.appendChild(document.createTextNode(s.before));
-      if (blankIt) sent.appendChild(wordTile(s.word));
-      else sent.appendChild(el('strong', 'sent-word', s.word));
-      sent.appendChild(document.createTextNode(s.after));
-      tray.appendChild(sent);
-    }
+    var tiles = el('div', 'tiles'); tiles.lang = note.lang;
+    tilesFor(s.before, tiles, note.lang);
+    if (blankIt) faceDown(s.word, note.reading, tiles, note.lang); else tilesFor(s.word, tiles, note.lang);
+    tilesFor(s.after, tiles, note.lang);
+    tray.appendChild(tiles);
   }
   function answerBlock(note, template) {
     var box = el('div', 'study-answer');
@@ -196,8 +212,7 @@
     var tray = el('div', 'tray');
     var hint;
     if (template === 0) {          // Recognise: the word, what does it mean?
-      if (isTiles(note)) { var t = el('div', 'tiles'); t.lang = note.lang; tilesFor(note.word, t); tray.appendChild(t); }
-      else { var w = el('div', 'study-word', note.word); w.lang = note.lang; tray.appendChild(w); }
+      var t = el('div', 'tiles'); t.lang = note.lang; tilesFor(note.word, t, note.lang); tray.appendChild(t);
       hint = 'What does it mean?';
     } else if (template === 1) {   // Cloze: which word is missing?
       sentenceInTray(note, tray, true);
@@ -220,50 +235,90 @@
     if (out && out.parentNode === stage) cradle(out, card); else stage.replaceChildren(card);
   }
 
-  // ---- The cradle: after an answer, the next card swings in from the right and knocks the old one out ----
-  // Like the end balls of a Newton's cradle: the old card leaves fast to the left, rising on its arc, while the
-  // new one arrives from the right, rebounds a touch past its place and settles. The old card is always ahead,
-  // so the two never overlap. Reduced motion: a crossfade in place.
+  // ---- The cradle: after an answer, new tiles slide in from the tray's right edge and knock the old ones out ----
+  // The tray stays where it is. The old card's tiles are copied into it where they were; the new tiles come in
+  // from beyond the tray's right edge (the tray clips them, so they appear as they reach it), as one row
+  // with small gaps that close up as they slow. When the first new tile meets the last old one, the old tiles
+  // are knocked off to the left like the end balls of a Newton's cradle, one after another from the point of
+  // impact, each with a little skid and spin of its own (they slide, they never turn over), and the new
+  // tiles settle with a small rebound. Reduced motion: the old tiles fade and the new ones fade in.
   function token(name, fallback) {
     var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return v || fallback;
   }
   function ms(name, fallback) { return parseFloat(token(name, '')) || fallback; }
-  var swings = 0;
-  function cradle(out, card) {
-    Array.from(stage.children).forEach(function (n) { if (n !== out) n.remove(); });  // an earlier swing still going
-    out.classList.add('leaving'); out.inert = true; out.setAttribute('aria-hidden', 'true');
-    card.classList.add('swung');
-    stage.appendChild(card);
-    if (!card.animate) return out.remove();
-    var anims, ease = token('--ease-swing', 'ease-out'), id = ++swings;
-    stage.classList.add('swinging');
-    if (reduce.matches) {
-      anims = [out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms('--dur-micro', 120), easing: 'ease', fill: 'forwards' }),
-               card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-reveal', 200), easing: ease })];
-    } else {
-      var gap = token('--space-lg', '24px');
-      anims = [
-        out.animate([
-          { transform: 'none', opacity: 1 },
-          { transform: 'translate(calc(-60% - ' + gap + '), -12px) rotate(-2deg)', opacity: 1, offset: 0.55 },
-          { transform: 'translate(calc(-100% - ' + gap + '), -20px) rotate(-3deg)', opacity: 0 }
-        ], { duration: ms('--dur-knock', 420), easing: ease, fill: 'forwards' }),
-        card.animate([
-          { transform: 'translate(calc(100% + ' + gap + '), -16px) rotate(2deg)', easing: ease },
-          { transform: 'translate(-10px, 0) rotate(0)', offset: 0.72, easing: token('--ease-in-out', 'ease-in-out') },
-          { transform: 'none' }
-        ], { duration: ms('--dur-swing', 560) })
-      ];
-    }
-    var left = anims.length;
-    anims.forEach(function (a) {
-      a.onfinish = a.oncancel = function () {
-        if (--left) return;
-        out.remove();
-        if (id === swings) stage.classList.remove('swinging');
-      };
+  // The pieces that move: each tile (or punctuation mark) of a row, and anything else in the tray as one piece.
+  function pieces(tray) {
+    var list = [];
+    Array.from(tray.children).forEach(function (n) {
+      if (n.classList.contains('call') || n.classList.contains('knocked')) return;
+      if (n.classList.contains('tiles')) Array.from(n.children).forEach(function (c) { if (!c.classList.contains('sp')) list.push(c); });
+      else list.push(n);
     });
+    return list;
+  }
+  function cradle(out, card) {
+    var oldTray = out.querySelector('.tray');
+    card.classList.add('swung');
+    stage.replaceChildren(card);
+    var tray = card.querySelector('.tray');
+    if (!oldTray || !tray || !tray.animate) return;
+    // The old tiles, where they were, without the 碰 stamp or anything still moving from an earlier knock.
+    var knocked = el('div', 'knocked'); knocked.setAttribute('aria-hidden', 'true'); knocked.inert = true;
+    if (out.classList.contains('revealed')) knocked.classList.add('revealed');  // turned-over tiles stay face up
+    Array.from(oldTray.children).forEach(function (n) {
+      if (!n.classList.contains('call') && !n.classList.contains('knocked')) knocked.appendChild(n.cloneNode(true));
+    });
+    tray.appendChild(knocked);
+    tray.classList.add('swinging');
+    if (knocked.getAnimations) knocked.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
+    var anims = [], ease = token('--ease-swing', 'ease-out');
+    function done() {
+      if (anims.some(function (a) { return a.playState === 'running'; })) return;
+      knocked.remove(); tray.classList.remove('swinging');
+    }
+    if (reduce.matches) {
+      anims.push(knocked.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms('--dur-micro', 120), easing: 'ease', fill: 'forwards' }));
+      pieces(tray).forEach(function (p) { anims.push(p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-reveal', 200), easing: ease })); });
+      anims.forEach(function (a) { a.onfinish = a.oncancel = done; });
+      return;
+    }
+    var box = tray.getBoundingClientRect();
+    var olds = pieces(knocked), news = pieces(tray);
+    var oldRects = olds.map(function (p) { return p.getBoundingClientRect(); });
+    var newRects = news.map(function (p) { return p.getBoundingClientRect(); });
+    if (!news.length) return done();
+    var oldRight = olds.length ? Math.max.apply(null, oldRects.map(function (r) { return r.right; })) : box.left + box.width / 2;
+    var newLeft = Math.min.apply(null, newRects.map(function (r) { return r.left; }));
+    var spread = 10;                                         // extra gap between incoming tiles, closed as they slow
+    var startX = box.right - newLeft + 4;                    // the first new tile just past the tray's right edge
+    var hitX = Math.min(startX, Math.max(0, oldRight - newLeft + 2));  // where the first new tile meets the old row
+    var approach = olds.length ? Math.round(240 * (startX - hitX) / Math.max(1, startX)) : 0;
+    var settle = ms('--dur-swing', 560);
+    var total = approach + settle;
+    // New tiles: in from the right as a loose row, meet the old row, slow down, rebound a touch and settle.
+    news.forEach(function (p, i) {
+      var extra = i * spread, a = total ? approach / total : 0;
+      var keys = [{ offset: 0, transform: 'translateX(' + (startX + extra) + 'px)', easing: 'cubic-bezier(0.5, 0, 1, 1)' }];
+      if (approach) keys.push({ offset: a, transform: 'translateX(' + (hitX + extra * 0.7) + 'px)', easing: ease });
+      keys.push({ offset: a + (1 - a) * 0.72, transform: 'translateX(' + (-6 - Math.min(i, 4)) + 'px)', easing: token('--ease-in-out', 'ease-in-out') });
+      keys.push({ offset: 1, transform: 'none' });
+      anims.push(p.animate(keys, { duration: total, easing: 'linear' }));
+    });
+    // Old tiles: all knocked out to the left at the moment of impact, every one the same distance. As in a
+    // cradle the far end gets away fastest, so the row spreads apart as it goes instead of bunching up, and
+    // each tile skids and spins a little on its own (they slide; they never turn over).
+    var order = olds.map(function (p, i) { return i; }).sort(function (a, b) { return oldRects[a].left - oldRects[b].left; });
+    var dist = oldRight - box.left + 32, knock = ms('--dur-knock', 420);
+    order.forEach(function (i, k) {
+      var dy = (Math.random() - 0.5) * 18, spin = -(4 + Math.random() * 14) * (Math.random() < 0.8 ? 1 : -1);
+      anims.push(olds[i].animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(' + (-dist * 0.6) + 'px,' + (dy * 0.6) + 'px) rotate(' + (spin * 0.6) + 'deg)', opacity: 1, offset: 0.5 },
+        { transform: 'translate(' + (-dist) + 'px,' + dy + 'px) rotate(' + spin + 'deg)', opacity: 0 }
+      ], { duration: knock + k * 10, delay: approach, easing: ease, fill: 'both' }));
+    });
+    anims.forEach(function (a) { a.onfinish = a.oncancel = done; });
   }
 
   // ---- Flow ----
@@ -288,7 +343,7 @@
   function reveal() {
     if (!current || revealed || shuffling) return;
     revealed = true;
-    var card = stage.querySelector('.study-card:not(.leaving)');
+    var card = stage.querySelector('.study-card');
     card._answer();
     card.classList.add('revealed');
     showBtn.hidden = true; rateBox.hidden = false;
@@ -387,7 +442,7 @@
       stopAudio();
       if (rating === 1) sampleCards.push(current);  // Again: it comes back at the end of the sample
       else sampleAt++;
-      swingFrom = stage.querySelector('.study-card:not(.leaving)');
+      swingFrom = stage.querySelector('.study-card');
       return nextSample();
     }
     var answer = { slug: slug, card_id: current.id, rating: rating, duration_ms: Date.now() - shownAt };
@@ -398,7 +453,7 @@
     showCounts();
     stopAudio();
     flush();
-    swingFrom = stage.querySelector('.study-card:not(.leaving)');
+    swingFrom = stage.querySelector('.study-card');
     next();
   }
 
@@ -599,6 +654,7 @@
     var tray = card && card.querySelector('.tray'), out = [];
     if (!tray) return out;
     tray.querySelectorAll('.tiles .tile, .word-tile').forEach(function (t) {
+      if (t.closest('.knocked')) return;  // a card the cradle is still knocking out
       if (t.closest('.word-tile') && !t.classList.contains('word-tile')) return;  // the word tile is taken whole
       var src = t.classList.contains('word-tile') ? t.querySelector('.tile') : t;
       var wrap = el('div', (t.closest('.tiles') || {}).className || 'tiles');
@@ -718,7 +774,7 @@
     if (ghost) {
       if (tray) {
         fadeAllBut(ghost, tray, false);
-        tray.querySelectorAll('.tiles, .sent, .study-word, .word-tile').forEach(function (t) { t.style.visibility = 'hidden'; });
+        tray.querySelectorAll('.tiles, .sent, .study-word, .word-tile, .knocked').forEach(function (t) { t.style.visibility = 'hidden'; });
         Array.from(tray.children).forEach(function (c) {
           if (!c.matches('.tiles, .sent, .study-word')) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' });
         });
@@ -742,8 +798,12 @@
     var area = bodies.reduce(function (s, b) { return s + b.m; }, 0), k = 0, most = W < 420 ? 9 : 16;
     while (k < most && (area < W * H * 0.34 || k < 5)) {
       var p = others[k % others.length], word = pick(p.words), down = Math.random() < 0.35, t;
-      var box = el('div', 'tiles words'); box.lang = p.lang;
-      if (down) t = wordTile(word); else t = el('span', 'tile', word);
+      var box = el('div', 'tiles'); box.lang = p.lang;
+      if (down) {  // face down, like the card's blank: the green back, sized by the hidden word
+        t = el('span', 'tile tile-word turn'); var fl = el('span', 'flip');
+        t.appendChild(el('span', 'sizer', word)); fl.appendChild(el('span', 'face back')); fl.appendChild(el('span', 'face front', word));
+        t.appendChild(fl);
+      } else t = el('span', 'tile tile-word', word);
       box.appendChild(t);
       var side = k % 2 ? 1 : -1, y = R.t + H * (0.15 + Math.random() * 0.7);
       var b = add(box, side > 0 ? R.r + 80 + Math.random() * 60 : R.l - 80 - Math.random() * 60, y, null, null, (Math.random() - 0.5) * 1.2);
@@ -929,7 +989,7 @@
     var b = e.target.closest('[data-rating]');
     if (b) rate(+b.dataset.rating);
   });
-  stage.addEventListener('click', function (e) { if (!revealed && e.target.closest('.study-card:not(.leaving)')) reveal(); });
+  stage.addEventListener('click', function (e) { if (!revealed && e.target.closest('.study-card')) reveal(); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.key === 'Escape' && rail && rail.classList.contains('open')) { setRail(false); rail.querySelector('[data-switch]').focus(); return; }
