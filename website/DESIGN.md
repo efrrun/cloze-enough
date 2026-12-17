@@ -114,7 +114,10 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - **Study screen** (`/study/<deck>`, `templates/study.html`, `static/study.js`): on the felt, the deck name and
   today's New, Learning and Review counts, one tray with the card (tiles for Chinese, the missing word face down on
   Cloze cards), then one row that holds either "Show answer" or the four answer buttons (`.rate`, ivory outlines,
-  each with its FSRS interval), then the answer (`.study-answer`, fades up 6px). Keys: Space, 1 to 4, R.
+  each with its FSRS interval and its key, 1 to 4), then the answer (`.study-answer`, fades up 6px). Recordings never
+  play by themselves: the answer has "Play the word" and "Play the sentence" pills (keys W and S), and a Volume
+  range (`.study-volume`, ivory accent, kept per device) sits beside the counts. Keys: Space, 1 to 4, W, S; the
+  key labels hide under 40rem.
   Settings and help sit on the paper below.
 - **Your decks** (`/account`): ruled rows (`.library-row`) with the deck name and two quiet buttons; account
   actions in a three-column grid (`.account-grid`).
