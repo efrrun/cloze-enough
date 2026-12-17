@@ -127,6 +127,21 @@ def test_product(price_id: str) -> Product:
 CATALOG = load_catalog()
 
 
+# BCP 47 tags for each catalog language, so the study page's tiles pick the right font and voice.
+LANG_TAGS = {
+    "Cantonese": "zh-HK", "Mandarin": "zh-CN", "Japanese": "ja", "Korean": "ko", "Tagalog": "tl",
+    "Vietnamese": "vi", "Spanish": "es", "French": "fr", "German": "de", "Portuguese": "pt",
+    "Italian": "it", "Dutch": "nl", "Swedish": "sv", "Russian": "ru", "Ukrainian": "uk", "Polish": "pl",
+}
+
+
+def pile_words() -> list[dict]:
+    """The tiles shuffled on the study page when switching decks: every listed deck's language,
+    its BCP 47 tag and its home-page sample words (the same meanings in every language)."""
+    return [{"slug": p.slug, "language": p.language, "lang": LANG_TAGS.get(p.language, ""),
+             "words": [w for row in p.sample_words for w in row]}
+            for p in CATALOG.values() if not p.hidden and p.sample_words]
+
 def load_daily() -> list[dict]:
     """The rotating sentences on the felt at the top of the home page (previews/daily.json,
     written by scripts/make_daily.py). Empty if there is none."""

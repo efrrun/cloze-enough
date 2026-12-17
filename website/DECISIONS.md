@@ -305,3 +305,15 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
   Buyer, Exit).
 - Buyer view owns every non-hidden deck (none are on sale yet, so "only what was bought" would show nothing) and
   hides owner extras. Study answers in buyer view still save to the owner's own progress.
+
+## 2026-12-17, the deck-switch shuffle (Ethan's request)
+
+- **Switching decks washes the tiles,** as at a mahjong table: the card on screen becomes one tile in a pile of
+  word tiles from other languages, the pile swirls and closes up face down, and one tile turns face up on a word in
+  the new deck's language, named under it. The words are each deck's home-page sample words (`pile_words()` in
+  `app/catalog.py`), so the pile says the same few meanings in many languages.
+- **It reuses the card flip** (`wordTile()`, the same lift, dust and clack) so it reads as the same table, but the
+  faces are tile ink, not red: red stays on a card's turned-over word.
+- **It never slows the switch:** the new deck loads underneath while it plays (about 2.3s), and the card is dealt
+  as the layer fades. Reduced motion skips it.
+

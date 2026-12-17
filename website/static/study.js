@@ -238,7 +238,7 @@
   }
 
   function reveal() {
-    if (!current || revealed) return;
+    if (!current || revealed || shuffling) return;
     revealed = true;
     var card = stage.querySelector('.study-card');
     card._answer();
@@ -334,7 +334,7 @@
   }
 
   function rate(rating) {
-    if (!current || !revealed) return;
+    if (!current || !revealed || shuffling) return;
     if (sampling) {
       stopAudio();
       if (rating === 1) sampleCards.push(current);  // Again: it comes back at the end of the sample
@@ -520,6 +520,121 @@
   }
   player.addEventListener('ended', playNext);
 
+  // ---- The shuffle: switching decks washes the tiles like a mahjong table ----
+  // The card on screen shrinks into one tile (a word in the old deck's language), tiles with words
+  // in other languages slide in around it, the pile swirls and closes up face down, then every tile
+  // but one is pushed away and that one turns face up, with the same lift, dust and clack as a card,
+  // on a word in the new deck's language. Then the new deck's card is dealt. It plays over the stage
+  // (aria-hidden) while the new deck loads underneath, so it never slows the switch down. Reduced
+  // motion, or no Web Animations: no shuffle, the card simply changes in place.
+  var pile = [];
+  try { pile = JSON.parse(document.getElementById('study-pile').textContent); } catch (e) {}
+  var mainEl = root.querySelector('.study-main'), shuffling = null;
+  var T = { wash: 1440, burst: 1400, land: 1440, name: 1780, fade: 2150, end: 2350 };
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function langOf(s) { return pile.filter(function (p) { return p.slug === s; })[0]; }
+  function pileTile(word, lang) {
+    var t = wordTile(word);
+    t.classList.add('pile-tile', 'revealed');
+    if (lang) t.lang = lang;
+    return t;
+  }
+  function place(t, x, y, r, sc) {
+    return 'translate(' + (x - t._w / 2).toFixed(1) + 'px,' + (y - t._h / 2).toFixed(1) + 'px) rotate(' + r.toFixed(1) + 'deg) scale(' + (sc || 1) + ')';
+  }
+  function endShuffle() {
+    if (!shuffling) return;
+    var s = shuffling; shuffling = null;
+    s.timers.forEach(clearTimeout);
+    s.layer.remove();
+    stage.classList.remove('shuffling');
+    stage.style.minBlockSize = '';
+    stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' });
+    if (current && !revealed) { if (sampling) renderNote(current.note, 1); else render(current); showBtn.focus({ preventScroll: true }); }  // deal the new card now it can be seen
+  }
+
+  function shuffle(from, to) {
+    endShuffle();
+    var dest = langOf(to);
+    if (reduce.matches || !dest || pile.length < 3 || !stage.animate || !mainEl) return;
+    var W = stage.offsetWidth, H = Math.max(stage.offsetHeight, 240);
+    var layer = el('div', 'pile'); layer.setAttribute('aria-hidden', 'true');
+    layer.style.cssText = 'inset-block-start:' + stage.offsetTop + 'px;inset-inline-start:' + stage.offsetLeft + 'px;inline-size:' + W + 'px;block-size:' + H + 'px';
+    var timers = [];
+    shuffling = { layer: layer, timers: timers };
+
+    // The card that was on screen, copied into the layer so it can shrink away while the stage changes.
+    var old = stage.firstElementChild, ghost = null;
+    if (old) {
+      ghost = old.cloneNode(true); ghost.classList.add('pile-ghost');
+      ghost.style.inlineSize = old.offsetWidth + 'px';
+      layer.appendChild(ghost);
+    }
+
+    // The tiles: the old deck's word first, then other languages, the new deck's word last (on top).
+    var src = langOf(from), oldCard = stage.querySelector('.study-card'), shownWord = oldCard && oldCard._note && oldCard._note.word;
+    var mine = shownWord && Array.from(shownWord).length <= 12 ? shownWord : src ? pick(src.words) : pick(pile[0].words);
+    var others = pile.filter(function (p) { return p.slug !== to && p.slug !== from; }).sort(function () { return Math.random() - 0.5; });
+    var n = Math.min(others.length, W < 520 ? 7 : 11);
+    var tiles = [pileTile(mine, src && src.lang)];
+    others.slice(0, n).forEach(function (p) { tiles.push(pileTile(pick(p.words), p.lang)); });
+    var chosen = pileTile(pick(dest.words), dest.lang); chosen.classList.add('pile-chosen');
+    tiles.push(chosen);
+    tiles.forEach(function (t) { layer.appendChild(t); });
+    var name = el('p', 'pile-name', dest.language);
+    layer.appendChild(name);
+
+    mainEl.appendChild(layer);
+    stage.style.minBlockSize = H + 'px';
+    stage.classList.add('shuffling');
+    tiles.forEach(function (t) { t._w = t.offsetWidth; t._h = t.offsetHeight; });
+    // The copied card and the face-up tiles would replay their flip, dust and 碰 on insertion: skip to the end.
+    if (layer.getAnimations) layer.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
+    if (ghost) ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.86)' }],
+      { duration: 320, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
+
+    var cx = W / 2, cy = H / 2 - 8, rx = Math.min(W * 0.42, 300), ry = Math.min(H * 0.36, 110);
+    var far = Math.max(W, H) * 0.75;
+    name.style.insetBlockStart = (cy + chosen._h / 2 + 18) + 'px';
+    tiles.forEach(function (t, i) {
+      var a0 = Math.random() * Math.PI * 2;                       // where it sits in the pile
+      var rr = 0.45 + Math.random() * 0.55;
+      var px = cx + Math.cos(a0) * rx * rr, py = cy + Math.sin(a0) * ry * rr, pr = Math.random() * 50 - 25;
+      var spin = (i % 2 ? 1 : -1) * (0.6 + Math.random() * 0.5) * Math.PI;  // the wash: round and round
+      var a1 = a0 + spin, a2 = a0 + spin * 2;
+      var sx = cx + (Math.random() * 12 - 6), sy = cy + (Math.random() * 8 - 4), sr = Math.random() * 10 - 5;
+      var first = i === 0, last = t === chosen;
+      var start = first ? place(t, cx, cy, 0, 0.6)
+        : place(t, cx + Math.cos(a0) * far, cy + Math.sin(a0) * far, pr * 2, 1);
+      var keys = [
+        { offset: 0, transform: start, opacity: first ? 0 : 1, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        { offset: 0.34, transform: place(t, px, py, pr), opacity: 1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+        { offset: 0.6, transform: place(t, cx + Math.cos(a1) * rx * rr, cy + Math.sin(a1) * ry * rr, pr + spin * 20), opacity: 1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+        { offset: 0.82, transform: place(t, cx + Math.cos(a2) * rx * rr * 0.7, cy + Math.sin(a2) * ry * rr * 0.7, pr - spin * 10), opacity: 1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+        { offset: 1, transform: place(t, last ? cx : sx, last ? cy : sy, last ? 0 : sr), opacity: 1 }
+      ];
+      t.animate(keys, { duration: T.burst - (first ? 0 : 60 + i * 24), delay: first ? 0 : 60 + i * 24, fill: 'forwards' });
+      if (!last) {
+        // Pushed off the table once the pile has closed up.
+        var out = Math.atan2(sy - cy || Math.random() - 0.5, sx - cx || Math.random() - 0.5) + (Math.random() - 0.5);
+        t.animate([{ transform: place(t, sx, sy, sr), opacity: 1 },
+                   { transform: place(t, cx + Math.cos(out) * far, cy + Math.sin(out) * far * 0.6, sr + spin * 30), opacity: 0 }],
+          { duration: 420, delay: T.burst + i * 12, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
+      }
+    });
+    // Face down while the pile closes up, like a real wash; the chosen tile turns back up as it lands.
+    timers.push(setTimeout(function () { tiles.forEach(function (t) { t.classList.remove('revealed'); }); }, T.wash - 420));
+    timers.push(setTimeout(function () { chosen.classList.add('revealed', 'landed'); }, T.land));
+    if (typeof pong === 'function') pong(null, (T.land + 330) / 1000);
+    name.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 200, delay: T.name, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
+    timers.push(setTimeout(function () {
+      layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T.end - T.fade, easing: 'ease', fill: 'forwards' });
+    }, T.fade));
+    timers.push(setTimeout(endShuffle, T.end));
+  }
+
   // ---- The deck list ----
   function waitingCount(d) { return d.owned && d.counts ? d.counts.new + d.counts.learning + d.counts.review : 0; }
   function dueText(d) {
@@ -541,6 +656,7 @@
   function switchTo(s, push) {
     if (s === slug || !decks[s]) return;
     var d = decks[s], live = d.owned && d.ready;
+    shuffle(slug, s);
     slug = s; root.dataset.study = s; root.dataset.language = d.language;
     loadToken++; queue = []; current = null; revealed = false; deck = null;
     stopAudio(); status(''); endSample();
