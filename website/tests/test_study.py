@@ -236,20 +236,46 @@ def test_deck_list_counts_and_settings(study_client):
     assert d["settings"] == {"new_per_day": 5, "desired_retention": 0.85}
 
 
-def test_study_page_lists_owned_decks(study_client):
+def test_study_page_open_to_everyone_with_locked_decks(study_client):
     c, _ = study_client
-    r = c.get("/study", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/signin?next=/study"
-    sign_in(c, "other@example.com")
+    # Signed out: the page opens, every deck locked, with a sample button.
     page = c.get("/study").text
-    assert "Decks you buy show up here" in page and 'href="/study"' in page
+    assert 'data-study="test-deck"' in page and "is-locked" in page
+    assert "data-sample" in page and "Sample 1 cards" in page and "/static/study.js" in page
+    assert "Sign in if you bought it" in page and "data-settings" not in page
+    assert c.get("/study/soon-deck").status_code == 404  # no sample cards to show
+    # Signed in without the deck: the same page, still locked.
+    sign_in(c, "other@example.com")
+    page = c.get("/study/test-deck").text
+    assert "is-locked" in page and "Sign in if you bought it" not in page
     c.post("/auth/logout", headers=ORIGIN)
+    # Signed in with the deck: it opens unlocked, owned decks first, the rest locked below.
     give_order()
     sign_in(c)
     page = c.get("/study").text
-    assert 'data-study="test-deck"' in page and "/static/apkg.js" in page
-    assert "deck-rail" not in page  # one deck: no list to switch between
+    assert 'data-study="test-deck"' in page and "is-locked" not in page.split('data-study')[0][-200:]
+    assert "/static/apkg.js" in page and "data-settings" in page
+    decks = json.loads(page.split('id="study-decks">')[1].split("</script>")[0])
+    assert [(d["slug"], d["owned"]) for d in decks] == [("test-deck", True)]
     assert c.get("/study/nope").status_code == 404
+
+
+def test_sample_cards_for_anyone(study_client):
+    c, _ = study_client
+    cards = c.get("/api/study/test-deck/sample").json()["cards"]
+    assert len(cards) == 1 and cards[0]["blank"] == "word" and cards[0]["translation"] == "x"
+    assert c.get("/api/study/nope/sample").status_code == 404
+
+
+def test_real_decks_have_sample_cards():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for item in json.loads((root / "catalog.json").read_text())["products"]:
+        if item.get("hidden"):
+            continue
+        preview = json.loads((root / "previews" / f"{item['slug']}.json").read_text())
+        cards = preview.get("sample") or preview["cards"]
+        assert 1 <= len(cards[:10]) and all(c["blank"] and c["translation"] for c in cards), item["slug"]
 
 
 def test_short_interval_labels():
@@ -260,12 +286,10 @@ def test_short_interval_labels():
 
 def test_pages_need_sign_in_and_ownership(study_client):
     c, _ = study_client
-    r = c.get("/study/test-deck", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/signin?next=/study/test-deck"
+    assert c.get("/study/test-deck", follow_redirects=False).status_code == 200  # open to everyone, locked
     assert c.get("/account", follow_redirects=False).headers["location"] == "/signin?next=/account"
     assert "Sign in" in c.get("/signin").text
     sign_in(c, "other@example.com")
-    assert c.get("/study/test-deck", follow_redirects=False).headers["location"] == "/decks/test-deck"
     assert "No decks on this account yet" in c.get("/account").text
     assert c.get("/account/download/test-deck").status_code == 404
 
@@ -350,3 +374,13 @@ def test_form_posts_from_this_site_pass_with_null_origin(study_client):
     cross = {"origin": "null", "sec-fetch-site": "cross-site"}
     assert c.post("/auth/logout", headers=cross).status_code == 403
     assert c.post("/auth/logout", headers={"origin": "null"}).status_code == 403
+
+
+def test_nav_shows_who_is_signed_in_and_no_lost_link_tab(study_client):
+    c, _ = study_client
+    home = c.get("/").text
+    assert 'href="/signin">Sign in</a>' in home and "Lost your link" not in home and "Signed in as" not in home
+    sign_in(c, "buyer@example.com")
+    home = c.get("/").text
+    assert "Signed in as" in home and "buyer@example.com" in home
+    assert 'href="/signin">Sign in</a>' not in home and "Lost your link" not in home

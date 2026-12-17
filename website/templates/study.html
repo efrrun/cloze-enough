@@ -1,22 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{% if product %}Study {{ product.language }}{% else %}Study{% endif %} | {{ site_name }}{% endblock %}
+{% macro lock(cls) %}<svg class="{{ cls }}" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>{% endmacro %}
 {% block band %}
 {% if not decks %}
 <div class="page-head wrap">
   <h1>Study</h1>
 </div>
 {% else %}
-<div class="study wrap{% if decks | length > 1 %} has-rail{% endif %}" data-study="{{ product.slug }}" data-language="{{ product.language }}">
+<div class="study wrap{% if decks | length > 1 %} has-rail{% endif %}{% if not owned %} is-locked{% endif %}" data-study="{{ product.slug }}" data-language="{{ product.language }}"{% if signed_in %} data-signed-in{% endif %}>
   {% if decks | length > 1 %}
-  <nav class="deck-rail" aria-label="Your decks" data-rail>
+  <nav class="deck-rail" aria-label="Decks" data-rail>
     <button class="deck-switch" type="button" aria-expanded="false" aria-controls="deck-list" data-switch>
       <span>Switch deck</span> <span class="deck-switch-count num">{{ decks | length }} decks</span>
     </button>
     <ul class="deck-list" id="deck-list" role="list">
       {% for d in decks %}
-      <li><a class="deck-link" href="/study/{{ d.slug }}" data-deck="{{ d.slug }}"{% if d.slug == product.slug %} aria-current="page"{% endif %}>
-        <span class="deck-name">{{ d.language }}</span>
-        <span class="deck-due num" data-due>{% if not d.ready %}Not online yet{% elif d.counts.review + d.counts.learning + d.counts.new == 0 %}Done for today{% else %}{% if d.counts.review + d.counts.learning %}{{ d.counts.review + d.counts.learning }} due{% endif %}{% if (d.counts.review + d.counts.learning) and d.counts.new %}, {% endif %}{% if d.counts.new %}{{ d.counts.new }} new{% endif %}{% endif %}</span>
+      {% if not d.owned and (loop.first or loop.previtem.owned) %}<li class="deck-group">{% if owned_any %}Not yours yet: try a sample{% else %}Try a sample of any deck{% endif %}</li>{% endif %}
+      <li><a class="deck-link{% if not d.owned %} locked{% endif %}" href="/study/{{ d.slug }}" data-deck="{{ d.slug }}"{% if d.slug == product.slug %} aria-current="page"{% endif %}>
+        <span class="deck-name">{% if not d.owned %}{{ lock("deck-lock") }}{% endif %}{{ d.language }}</span>
+        <span class="deck-due num" data-due>{% if not d.owned %}Locked{% elif not d.ready %}Not online yet{% elif d.counts.review + d.counts.learning + d.counts.new == 0 %}Done for today{% else %}{% if d.counts.review + d.counts.learning %}{{ d.counts.review + d.counts.learning }} due{% endif %}{% if (d.counts.review + d.counts.learning) and d.counts.new %}, {% endif %}{% if d.counts.new %}{{ d.counts.new }} new{% endif %}{% endif %}</span>
       </a></li>
       {% endfor %}
     </ul>
@@ -25,19 +27,30 @@
 
   <div class="study-main">
     <div class="study-bar">
-      <h1 class="study-title" data-title>{{ product.language }}: {{ product.product }}</h1>
-      <p class="study-counts num" aria-label="Cards left today">
-        <span>New <b data-count="new">{{ deck.counts.new if deck.ready else 0 }}</b></span>
-        <span>Learning <b data-count="learning">{{ deck.counts.learning if deck.ready else 0 }}</b></span>
-        <span>Review <b data-count="review">{{ deck.counts.review if deck.ready else 0 }}</b></span>
+      <h1 class="study-title"><span class="study-lock" data-title-lock{% if owned %} hidden{% endif %}>{{ lock("title-lock") }}<span class="visually-hidden">Locked: </span></span><span data-title>{{ product.language }}: {{ product.product }}</span></h1>
+      <p class="study-sample-count num" data-sample-count hidden>Sample card <b data-sample-at>0</b> of <b data-sample-of>{{ deck.sample }}</b></p>
+      <p class="study-counts num" aria-label="Cards left today" data-counts{% if not owned %} hidden{% endif %}>
+        <span>New <b data-count="new">{{ deck.counts.new if ready else 0 }}</b></span>
+        <span>Learning <b data-count="learning">{{ deck.counts.learning if ready else 0 }}</b></span>
+        <span>Review <b data-count="review">{{ deck.counts.review if ready else 0 }}</b></span>
       </p>
     </div>
 
     <div class="study-stage" aria-live="polite">
-      {% if not ready %}
+      {% if not owned %}
+      <div class="study-state study-locked" data-locked>
+        <div class="tray tray-locked" aria-hidden="true">{{ lock("tray-lock") }}</div>
+        <p class="study-state-head">You don't own {{ product.language }} yet.</p>
+        <p>Try {{ deck.sample }} cards from it here, free. Answers in a sample aren't saved.</p>
+        <p class="study-state-actions"><button class="btn-ghost" type="button" data-sample>Sample {{ deck.sample }} cards</button>
+          <a href="/decks/{{ product.slug }}">See the deck</a>{% if not signed_in %} <a href="/signin?next=/study/{{ product.slug }}">Sign in if you bought it</a>{% endif %}</p>
+        <noscript><p>Sampling cards needs JavaScript.</p></noscript>
+      </div>
+      {% elif not ready %}
       <div class="study-state">
         <p class="study-state-head">This deck's online cards aren't ready yet.</p>
-        <p>You can still <a href="/account/download/{{ product.slug }}">download it for Anki</a>.</p>
+        <p>You can still <a href="/account/download/{{ product.slug }}">download it for Anki</a>{% if deck.sample %}, or try {{ deck.sample }} sample cards{% endif %}.</p>
+        {% if deck.sample %}<p class="study-state-actions"><button class="btn-ghost" type="button" data-sample>Sample {{ deck.sample }} cards</button></p>{% endif %}
       </div>
       {% else %}
       <div class="study-state" data-state="loading">
@@ -70,7 +83,7 @@
 <section class="library">
   <div class="library-empty">
     <p>Decks you buy show up here to study, with your progress saved to your account.
-       If you bought one with a different email address, <a href="/resend">get a new download link</a> or <a href="mailto:{{ support_email }}">write to us</a> and we'll move it over.</p>
+       If you bought one with a different email address, <a href="mailto:{{ support_email }}">write to us</a> and we'll move it over.</p>
     <a class="btn-quiet" href="/#decks">See the decks</a>
   </div>
 </section>
@@ -81,9 +94,11 @@
     <p><kbd>Space</kbd> shows the answer, then counts as Good. <kbd>1</kbd> to <kbd>4</kbd> answer Again, Hard, Good or Easy. <kbd>R</kbd> plays the audio again.</p>
     <p>Cards come back on a schedule worked out by <a href="https://github.com/open-spaced-repetition/fsrs4anki">FSRS</a>, the same scheduler Anki uses.
        Your progress here is saved to your account; it is separate from Anki on your computer.</p>
-    <p>The page reads the same .apkg file you'd import into Anki. Each deck downloads once per device, then opens straight away.</p>
+    <p>The page reads the same .apkg file you'd import into Anki. Each deck downloads once per device, then opens straight away.
+       A deck you don't own shows a lock. You can try its sample cards for free; answers to them aren't saved.</p>
   </div>
-  <form class="study-settings" data-settings>
+  {% if owned_any %}
+  <form class="study-settings" data-settings{% if not owned %} hidden{% endif %}>
     <h2>Settings for <span data-settings-deck>{{ product.language }}</span></h2>
     <label for="new-per-day">New cards a day</label>
     <input id="new-per-day" name="new_per_day" type="number" min="0" max="200" step="1" inputmode="numeric" value="{{ prefs.new_per_day }}">
@@ -95,7 +110,8 @@
     <button class="btn-quiet" type="submit">Save settings</button>
     <p class="fine" data-settings-status role="status"></p>
   </form>
-  <p class="study-links"><a href="/account">All your decks</a> <a href="/account/download/{{ product.slug }}" data-download>Download for Anki</a></p>
+  {% endif %}
+  <p class="study-links">{% if signed_in %}<a href="/account">All your decks</a> <a href="/account/download/{{ product.slug }}" data-download{% if not owned %} hidden{% endif %}>Download for Anki</a>{% else %}<a href="/signin?next=/study">Sign in to study the decks you own</a>{% endif %}</p>
 </section>
 <script src="/static/apkg.js" defer></script>
 <script src="/static/study.js" defer></script>

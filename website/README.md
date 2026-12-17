@@ -79,6 +79,9 @@ cp .env.example .env        # Windows: copy .env.example .env
    printing them so you can check them. Use `--ranks 276,234,...` to choose cards by hand (the
    first one becomes the tap-to-reveal card). A deck without a previews file falls back to
    `sample_sentence` in `catalog.json`.
+   The same file's "sample" (those cards plus more, 10 in all) is the free sample anyone can try
+   on the study page; without it the study page samples the 8 deck-page cards. To add it without
+   changing the deck page, pass the current cards back with `--ranks`.
    The home page's felt shows a daily puzzle instead: one Cantonese, Japanese or Korean
    sentence a day, eight characters on eight tiles, rotating through `previews/daily.json`
    (the day turns over at midnight Pacific; the server picks it, so the page stays static).

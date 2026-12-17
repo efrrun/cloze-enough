@@ -5,6 +5,30 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 17 Dec 2026, study page open to everyone, locked decks (thread "Open study page to everyone with deck locks")
+
+- **Ethan asked** for the study tab to work signed out and signed in with or without decks, looking the same;
+  decks not bought get a lock icon and a grey-out, and a button samples 10 cards.
+- /study lists every deck: the user's own first, then the rest under "Not yours yet: try a sample" (signed out,
+  "Try a sample of any deck"). Locked rows set the name in regular weight and the felt's second ink with a small
+  lock before it, and say "Locked" where an owned deck says "3 due". The grey is `--color-felt-ink-2`, never red.
+- A locked deck's stage is the tray greyed out (35% opacity, greyscale) with a lock on it, "You don't own X yet",
+  one ghost button "Sample N cards", and text links "See the deck" and, signed out, "Sign in if you bought it".
+  The title carries the same lock; the New/Learning/Review counts give way to "Sample card 3 of 10".
+- Sample cards are Cloze cards on the same tray and buttons; answers never reach the server, Again sends the card
+  to the end. They come from `previews/<slug>.json` ("sample", else the deck page's cards), never from the .apkg.
+- Rejected: a sign-in wall in front of the page (Ethan wants it open), and blurring real cards behind the lock
+  (would need the paid card text in the page).
+
+## 17 Dec 2026, signed-in indicator (thread "Replace lost-link tab with signed-in indicator")
+
+- **Ethan asked** for purchases to be tied to Google sign-in instead of the "Lost your link?" tab, and for
+  "Signed in as <email>" in place of the Sign in text. The tab is gone; /resend still answers so old emails work.
+- The indicator is plain text in the nav's own face and colour, the email one step brighter (felt ink), not a
+  link or a pill: "Your decks" stays the way into the account. Long addresses are cut with an ellipsis and the
+  full one is in its title. Hallmark was consulted; as a change to an existing design it followed the project's
+  own system rather than a new run.
+
 ## 16 Dec 2026, the flip on every card (thread "Make the tile flip consistent across languages")
 
 - **Ethan saw** today's Japanese card fade in with no dust and asked for absolutely everything to match. Deck
