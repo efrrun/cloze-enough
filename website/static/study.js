@@ -449,7 +449,7 @@
       if (token !== loadToken) return;
       var p = stage.querySelector('[data-progress]');
       if (!p) {
-        var box = el('div', 'study-state');
+        var box = el('div', 'study-state'); box.dataset.state = 'loading';
         box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
         p = el('p', 'num'); p.dataset.progress = '';
         box.appendChild(p);
@@ -506,7 +506,7 @@
   }
 
   function loading() {
-    var box = el('div', 'study-state');
+    var box = el('div', 'study-state'); box.dataset.state = 'loading';
     box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
     box.appendChild(el('p', null, 'Dealing your cards…'));
     stage.replaceChildren(box);
@@ -571,118 +571,288 @@
   player.addEventListener('ended', playNext);
 
   // ---- The shuffle: switching decks washes the tiles like a mahjong table ----
-  // The card on screen shrinks into one tile (a word in the old deck's language), tiles with words
-  // in other languages slide in around it, the pile swirls and closes up face down, then every tile
-  // but one is pushed away and that one turns face up, with the same lift, dust and clack as a card,
-  // on a word in the new deck's language. Then the new deck's card is dealt. It plays over the stage
-  // (aria-hidden) while the new deck loads underneath, so it never slows the switch down. Reduced
-  // motion, or no Web Animations: no shuffle, the card simply changes in place.
+  // The tray stays where it is. Its tiles (every word in it, in any script) come loose and are washed
+  // round the tray by two unseen hands together with tiles from other languages, some face down: they
+  // slide, knock into each other and spin, and never turn over. Once the new deck's card is ready the
+  // pile is swept off to the left and the new card's tiles slide in from the right into their places,
+  // pushing any stragglers aside. It runs over the stage (aria-hidden) while the new deck loads
+  // underneath, for at least 1.3s and at most 3.2s of washing. Reduced motion, or no Web Animations:
+  // no shuffle, the card changes in place.
   var pile = [];
   try { pile = JSON.parse(document.getElementById('study-pile').textContent); } catch (e) {}
   var mainEl = root.querySelector('.study-main'), shuffling = null;
-  var T = { wash: 1440, burst: 1400, land: 1440, name: 1780, fade: 2150, end: 2350 };
+  var WASH_MIN = 1300, WASH_MAX = 3200, SETTLE_MAX = 1800;
 
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function langOf(s) { return pile.filter(function (p) { return p.slug === s; })[0]; }
-  function pileTile(word, lang) {
-    var t = wordTile(word);
-    t.classList.add('pile-tile', 'revealed');
-    if (lang) t.lang = lang;
-    return t;
+  function fadeAllBut(box, keep, to) {  // fades every part of box that isn't keep (or holding it)
+    Array.from(box.children).forEach(function (c) {
+      if (c === keep) return;
+      if (c.contains(keep)) return fadeAllBut(c, keep, to);
+      c.animate(to ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 200, easing: 'ease', fill: to ? 'backwards' : 'forwards' });
+    });
   }
-  function place(t, x, y, r, sc) {
-    return 'translate(' + (x - t._w / 2).toFixed(1) + 'px,' + (y - t._h / 2).toFixed(1) + 'px) rotate(' + r.toFixed(1) + 'deg) scale(' + (sc || 1) + ')';
+  // The tiles in a card's tray, as {el, rect}: real tiles (CJK, and the face-down word tile), plus a
+  // tile for each typeset word, so every word in every script can be washed.
+  function trayTiles(card) {
+    var tray = card && card.querySelector('.tray'), out = [];
+    if (!tray) return out;
+    tray.querySelectorAll('.tiles .tile, .word-tile').forEach(function (t) {
+      if (t.closest('.word-tile') && !t.classList.contains('word-tile')) return;  // the word tile is taken whole
+      var src = t.classList.contains('word-tile') ? t.querySelector('.tile') : t;
+      var wrap = el('div', (t.closest('.tiles') || {}).className || 'tiles');
+      var copy = t.cloneNode(true);
+      if (t.closest('.revealed')) { var r = el('span', 'revealed'); r.appendChild(copy); copy = r; }
+      wrap.appendChild(copy); wrap.lang = (t.closest('[lang]') || {}).lang || '';
+      out.push({ el: wrap, rect: src.getBoundingClientRect(), hide: t });
+    });
+    tray.querySelectorAll('.sent, .study-word').forEach(function (box) {
+      var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), node, range = document.createRange();
+      while ((node = walk.nextNode())) {
+        if (node.parentNode.closest('.word-tile')) continue;
+        var re = /\S+/g, m;
+        while ((m = re.exec(node.data))) {
+          range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+          var rc = range.getBoundingClientRect();
+          if (!rc.width) continue;
+          var w = el('div', 'tiles words pile-typeset'); w.lang = box.lang || '';
+          w.appendChild(el('span', 'tile', m[0]));
+          out.push({ el: w, rect: rc, typeset: true });
+        }
+      }
+    });
+    return out;
   }
+
+  // ---- A little 2D physics: tiles are boxes that slide on the felt, collide and spin ----
+  function Body(elm, x, y, w, h, a) {
+    this.el = elm; this.x = x; this.y = y; this.w = w; this.h = h; this.a = a || 0;
+    this.vx = 0; this.vy = 0; this.va = 0; this.m = w * h; this.im = 1 / this.m;
+    this.ii = 12 / (this.m * (w * w + h * h)); this.op = 1; this.inside = true;
+  }
+  Body.prototype.draw = function () {
+    this.el.style.transform = 'translate(' + (this.x - this.w / 2).toFixed(1) + 'px,' + (this.y - this.h / 2).toFixed(1) + 'px) rotate(' + this.a.toFixed(3) + 'rad)';
+    this.el.style.opacity = this.op < 1 ? Math.max(0, this.op).toFixed(2) : '';
+  };
+  Body.prototype.axes = function () {
+    var c = Math.cos(this.a), s = Math.sin(this.a);
+    return [[c, s], [-s, c]];
+  };
+  Body.prototype.extent = function (ax) {  // half the box's length along a unit axis
+    var u = this.axes();
+    return Math.abs(ax[0] * u[0][0] + ax[1] * u[0][1]) * this.w / 2 + Math.abs(ax[0] * u[1][0] + ax[1] * u[1][1]) * this.h / 2;
+  };
+  function collide(A, B) {
+    var dx = B.x - A.x, dy = B.y - A.y;
+    if (Math.abs(dx) > (A.w + A.h + B.w + B.h) / 2 || Math.abs(dy) > (A.w + A.h + B.w + B.h) / 2) return;
+    var best = null, axes = A.axes().concat(B.axes());
+    for (var i = 0; i < 4; i++) {
+      var ax = axes[i], d = dx * ax[0] + dy * ax[1];
+      var o = A.extent(ax) + B.extent(ax) - Math.abs(d);
+      if (o <= 0) return;  // a gap on this axis: no contact
+      if (!best || o < best.o) best = { o: o, nx: d < 0 ? -ax[0] : ax[0], ny: d < 0 ? -ax[1] : ax[1] };
+    }
+    var n = best, sum = A.im + B.im;
+    if (!sum) return;
+    A.x -= n.nx * n.o * A.im / sum * 0.8; A.y -= n.ny * n.o * A.im / sum * 0.8;
+    B.x += n.nx * n.o * B.im / sum * 0.8; B.y += n.ny * n.o * B.im / sum * 0.8;
+    // Contact point: B's corner deepest into A (or A's into B), else halfway
+    var px = (A.x + B.x) / 2, py = (A.y + B.y) / 2;
+    var ra = [px - A.x, py - A.y], rb = [px - B.x, py - B.y];
+    var vax = A.vx - A.va * ra[1], vay = A.vy + A.va * ra[0], vbx = B.vx - B.va * rb[1], vby = B.vy + B.va * rb[0];
+    var vn = (vbx - vax) * n.nx + (vby - vay) * n.ny;
+    if (vn >= 0) return;
+    var ca = ra[0] * n.ny - ra[1] * n.nx, cb = rb[0] * n.ny - rb[1] * n.nx;
+    var j = -(1 + 0.3) * vn / (sum + ca * ca * A.ii + cb * cb * B.ii);
+    A.vx -= j * n.nx * A.im; A.vy -= j * n.ny * A.im; A.va -= j * ca * A.ii;
+    B.vx += j * n.nx * B.im; B.vy += j * n.ny * B.im; B.va += j * cb * B.ii;
+    // a glancing knock also sets them turning
+    var tx = -n.ny, ty = n.nx, vt = (vbx - vax) * tx + (vby - vay) * ty;
+    A.va += vt * 0.0009 * (B.im ? 1 : 0) * Math.sign(ca || 1); B.va -= vt * 0.0009 * (A.im ? 1 : 0) * Math.sign(cb || 1);
+  }
+
   function endShuffle() {
     if (!shuffling) return;
     var s = shuffling; shuffling = null;
-    s.timers.forEach(clearTimeout);
+    cancelAnimationFrame(s.raf); s.watch.disconnect();
     s.layer.remove();
     stage.classList.remove('shuffling');
     stage.style.minBlockSize = '';
-    stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' });
-    if (current && !revealed) { if (sampling) renderNote(current.note, 1); else render(current); showBtn.focus({ preventScroll: true }); }  // deal the new card now it can be seen
+    var card = stage.querySelector('.study-card'), tray = card && card.querySelector('.tray');
+    if (s.arrived && card) {
+      fadeAllBut(card, tray, true);
+      Array.from(tray.children).forEach(function (c) { if (!c.classList.contains('tiles')) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' }); });
+      if (s.typeset) tray.querySelectorAll('.sent, .study-word').forEach(function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease' }); });
+    } else {
+      stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' });
+    }
+    if (current && !revealed) showBtn.focus({ preventScroll: true });
   }
 
   function shuffle(from, to) {
     endShuffle();
-    var dest = langOf(to);
-    if (reduce.matches || !dest || pile.length < 3 || !stage.animate || !mainEl) return;
-    var W = stage.offsetWidth, H = Math.max(stage.offsetHeight, 240);
+    if (reduce.matches || !langOf(to) || pile.length < 3 || !stage.animate || !mainEl) return;
+    var sr = stage.getBoundingClientRect(), mr = mainEl.getBoundingClientRect();
+    var ox = sr.left - mr.left, oy = sr.top - mr.top;  // the layer's origin in .study-main
     var layer = el('div', 'pile'); layer.setAttribute('aria-hidden', 'true');
-    layer.style.cssText = 'inset-block-start:' + stage.offsetTop + 'px;inset-inline-start:' + stage.offsetLeft + 'px;inline-size:' + W + 'px;block-size:' + H + 'px';
-    var timers = [];
-    shuffling = { layer: layer, timers: timers };
+    layer.style.cssText = 'inset-block-start:' + oy + 'px;inset-inline-start:' + ox + 'px;inline-size:' + sr.width + 'px;block-size:' + Math.max(sr.height, 240) + 'px';
 
-    // The card that was on screen, copied into the layer so it can shrink away while the stage changes.
-    var old = stage.firstElementChild, ghost = null;
-    if (old) {
-      ghost = old.cloneNode(true); ghost.classList.add('pile-ghost');
+    // The card on screen, copied into the layer: its tray stays, everything else fades.
+    var old = stage.querySelector('.study-card:not(.leaving)') || stage.firstElementChild;
+    var ghost = old ? old.cloneNode(true) : null, tray = null, units = old ? trayTiles(old) : [];
+    if (ghost) {
+      ghost.classList.add('pile-ghost'); ghost.classList.remove('leaving', 'swung');
       ghost.style.inlineSize = old.offsetWidth + 'px';
+      var or = old.getBoundingClientRect();
+      ghost.style.insetBlockStart = (or.top - sr.top) + 'px'; ghost.style.insetInlineStart = (or.left - sr.left) + 'px';
       layer.appendChild(ghost);
+      tray = ghost.querySelector('.tray');
     }
-
-    // The tiles: the old deck's word first, then other languages, the new deck's word last (on top).
-    var src = langOf(from), oldCard = stage.querySelector('.study-card'), shownWord = oldCard && oldCard._note && oldCard._note.word;
-    var mine = shownWord && Array.from(shownWord).length <= 12 ? shownWord : src ? pick(src.words) : pick(pile[0].words);
-    var others = pile.filter(function (p) { return p.slug !== to && p.slug !== from; }).sort(function () { return Math.random() - 0.5; });
-    var n = Math.min(others.length, W < 520 ? 7 : 11);
-    var tiles = [pileTile(mine, src && src.lang)];
-    others.slice(0, n).forEach(function (p) { tiles.push(pileTile(pick(p.words), p.lang)); });
-    var chosen = pileTile(pick(dest.words), dest.lang); chosen.classList.add('pile-chosen');
-    tiles.push(chosen);
-    tiles.forEach(function (t) { layer.appendChild(t); });
-    var name = el('p', 'pile-name', dest.language);
-    layer.appendChild(name);
+    var rr = tray ? old.querySelector('.tray').getBoundingClientRect() : sr;
+    var R = { l: rr.left - sr.left + 8, t: rr.top - sr.top + 8, r: rr.right - sr.left - 8, b: Math.max(rr.bottom - sr.top, rr.top - sr.top + 200) - 8 };
+    var W = R.r - R.l, H = R.b - R.t, cx = (R.l + R.r) / 2, cy = (R.t + R.b) / 2;
 
     mainEl.appendChild(layer);
-    stage.style.minBlockSize = H + 'px';
+    if (layer.getAnimations) layer.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });  // no replayed flips or deals
+    if (ghost) {
+      if (tray) {
+        fadeAllBut(ghost, tray, false);
+        tray.querySelectorAll('.tiles, .sent, .study-word, .word-tile').forEach(function (t) { t.style.visibility = 'hidden'; });
+        Array.from(tray.children).forEach(function (c) {
+          if (!c.matches('.tiles, .sent, .study-word')) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' });
+        });
+      } else ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' });
+    }
+    stage.style.minBlockSize = sr.height + 'px';
     stage.classList.add('shuffling');
-    tiles.forEach(function (t) { t._w = t.offsetWidth; t._h = t.offsetHeight; });
-    // The copied card and the face-up tiles would replay their flip, dust and 碰 on insertion: skip to the end.
-    if (layer.getAnimations) layer.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
-    if (ghost) ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.86)' }],
-      { duration: 320, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
 
-    var cx = W / 2, cy = H / 2 - 8, rx = Math.min(W * 0.42, 300), ry = Math.min(H * 0.36, 110);
-    var far = Math.max(W, H) * 0.75;
-    name.style.insetBlockStart = (cy + chosen._h / 2 + 18) + 'px';
-    tiles.forEach(function (t, i) {
-      var a0 = Math.random() * Math.PI * 2;                       // where it sits in the pile
-      var rr = 0.45 + Math.random() * 0.55;
-      var px = cx + Math.cos(a0) * rx * rr, py = cy + Math.sin(a0) * ry * rr, pr = Math.random() * 50 - 25;
-      var spin = (i % 2 ? 1 : -1) * (0.6 + Math.random() * 0.5) * Math.PI;  // the wash: round and round
-      var a1 = a0 + spin, a2 = a0 + spin * 2;
-      var sx = cx + (Math.random() * 12 - 6), sy = cy + (Math.random() * 8 - 4), sr = Math.random() * 10 - 5;
-      var first = i === 0, last = t === chosen;
-      var start = first ? place(t, cx, cy, 0, 0.6)
-        : place(t, cx + Math.cos(a0) * far, cy + Math.sin(a0) * far, pr * 2, 1);
-      var keys = [
-        { offset: 0, transform: start, opacity: first ? 0 : 1, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-        { offset: 0.34, transform: place(t, px, py, pr), opacity: 1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
-        { offset: 0.6, transform: place(t, cx + Math.cos(a1) * rx * rr, cy + Math.sin(a1) * ry * rr, pr + spin * 20), opacity: 1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
-        { offset: 0.82, transform: place(t, cx + Math.cos(a2) * rx * rr * 0.7, cy + Math.sin(a2) * ry * rr * 0.7, pr - spin * 10), opacity: 1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
-        { offset: 1, transform: place(t, last ? cx : sx, last ? cy : sy, last ? 0 : sr), opacity: 1 }
-      ];
-      t.animate(keys, { duration: T.burst - (first ? 0 : 60 + i * 24), delay: first ? 0 : 60 + i * 24, fill: 'forwards' });
-      if (!last) {
-        // Pushed off the table once the pile has closed up.
-        var out = Math.atan2(sy - cy || Math.random() - 0.5, sx - cx || Math.random() - 0.5) + (Math.random() - 0.5);
-        t.animate([{ transform: place(t, sx, sy, sr), opacity: 1 },
-                   { transform: place(t, cx + Math.cos(out) * far, cy + Math.sin(out) * far * 0.6, sr + spin * 30), opacity: 0 }],
-          { duration: 420, delay: T.burst + i * 12, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
-      }
+    var bodies = [];
+    function add(elm, x, y, w, h, a) {
+      elm.classList.add('pile-body'); layer.appendChild(elm);
+      if (w == null) { w = elm.firstElementChild.offsetWidth; h = elm.firstElementChild.offsetHeight; }
+      var b = new Body(elm, x, y, w, h, a); bodies.push(b); b.draw(); return b;
+    }
+    // The tray's own tiles come loose where they lie.
+    units.forEach(function (u) {
+      add(u.el, u.rect.left - sr.left + u.rect.width / 2, u.rect.top - sr.top + u.rect.height / 2, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height);
     });
-    // Face down while the pile closes up, like a real wash; the chosen tile turns back up as it lands.
-    timers.push(setTimeout(function () { tiles.forEach(function (t) { t.classList.remove('revealed'); }); }, T.wash - 420));
-    timers.push(setTimeout(function () { chosen.classList.add('revealed', 'landed'); }, T.land));
-    if (typeof pong === 'function') pong(null, (T.land + 330) / 1000);
-    name.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 200, delay: T.name, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
-    timers.push(setTimeout(function () {
-      layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T.end - T.fade, easing: 'ease', fill: 'forwards' });
-    }, T.fade));
-    timers.push(setTimeout(endShuffle, T.end));
+    // Tiles from other languages slide in from both sides until the pile fills about a third of the tray.
+    var others = pile.filter(function (p) { return p.slug !== from; }).sort(function () { return Math.random() - 0.5; });
+    var area = bodies.reduce(function (s, b) { return s + b.m; }, 0), k = 0, most = W < 420 ? 9 : 16;
+    while (k < most && (area < W * H * 0.34 || k < 5)) {
+      var p = others[k % others.length], word = pick(p.words), down = Math.random() < 0.35, t;
+      var box = el('div', 'tiles words'); box.lang = p.lang;
+      if (down) t = wordTile(word); else t = el('span', 'tile', word);
+      box.appendChild(t);
+      var side = k % 2 ? 1 : -1, y = R.t + H * (0.15 + Math.random() * 0.7);
+      var b = add(box, side > 0 ? R.r + 80 + Math.random() * 60 : R.l - 80 - Math.random() * 60, y, null, null, (Math.random() - 0.5) * 1.2);
+      b.vx = -side * (520 + Math.random() * 260); b.vy = (cy - y) * (0.6 + Math.random() * 0.6); b.va = (Math.random() - 0.5) * 6;
+      b.inside = false; b.delay = k * 0.05;
+      area += b.m; k++;
+    }
+
+    var state = { layer: layer, raf: 0, arrived: false, typeset: false, watch: null };
+    shuffling = state;
+    var t0 = performance.now(), last = t0, settleAt = 0, incoming = [], ready = null;
+
+    // The new deck's content arrives in the hidden stage; when it is more than a loading line, it's ready.
+    function check() {
+      var c = stage.firstElementChild;
+      if (!c || c.closest('.pile') || c.matches('[data-state="loading"]')) return;
+      ready = c;
+    }
+    state.watch = new MutationObserver(check);
+    state.watch.observe(stage, { childList: true });
+    check();
+
+    function settle(now) {
+      settleAt = now;
+      var card = ready && ready.matches('.study-card') ? ready : null;
+      if (!card) return;
+      if (card.getAnimations) card.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
+      var nu = trayTiles(card), dx = W + 120;
+      state.typeset = nu.some(function (u) { return u.typeset; });
+      nu.forEach(function (u, i) {
+        var tx = u.rect.left - sr.left + u.rect.width / 2, ty = u.rect.top - sr.top + u.rect.height / 2;
+        var b = add(u.el, tx + dx + (ty - R.t) * 0.15, ty + (Math.random() - 0.5) * 10, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height, (Math.random() - 0.5) * 0.3);
+        b.tx = tx; b.ty = ty; b.im = 0; b.ii = 0; b.kin = true; b.delay = (now - t0) / 1000 + (ty - R.t) / 900;
+        incoming.push(b);
+      });
+    }
+
+    function step(now) {
+      var dt = Math.min(0.033, (now - last) / 1000), el0 = (now - t0) / 1000; last = now;
+      if (!settleAt && ((ready && now - t0 > WASH_MIN) || now - t0 > WASH_MAX)) settle(now);
+      var settling = !!settleAt, ts = settling ? (now - settleAt) / 1000 : 0;
+      var n = 4, h = dt / n;
+      // two hands circling the tray in the same direction, half a turn apart
+      var om = Math.PI * 2 / 2.2, hands = [];
+      if (!settling) for (var q = 0; q < 2; q++) {
+        var ang = el0 * om + q * Math.PI, hx = cx + Math.cos(ang) * W * 0.28, hy = cy + Math.sin(ang) * H * 0.3;
+        hands.push({ x: hx, y: hy, vx: -Math.sin(ang) * om * W * 0.28, vy: Math.cos(ang) * om * H * 0.3 });
+      }
+      var reach = Math.max(70, Math.min(150, W * 0.22));
+      for (var s = 0; s < n; s++) {
+        bodies.forEach(function (b) {
+          if (b.gone) return;
+          if (b.kin) {
+            if (el0 < b.delay) return;
+            var w = 16;  // a firm slide into its place, no overshoot
+            b.vx += (w * w * (b.tx - b.x) - 2 * w * b.vx) * h; b.vy += (w * w * (b.ty - b.y) - 2 * w * b.vy) * h;
+            b.va += (w * w * (0 - b.a) - 2 * w * b.va) * h;
+          } else if (b.delay && el0 < b.delay) return;
+          else if (!settling) {
+            hands.forEach(function (hd) {
+              var ex = b.x - hd.x, ey = b.y - hd.y, d = Math.sqrt(ex * ex + ey * ey);
+              if (d > reach) return;
+              var f = (1 - d / reach) * 7 * h;
+              b.vx += (hd.vx - b.vx) * f; b.vy += (hd.vy - b.vy) * f;
+              b.va += (ex * hd.vy - ey * hd.vx) / (reach * reach) * f * 1.5;
+            });
+            b.vx += (cx - b.x) * 1.2 * h; b.vy += (cy - b.y) * 1.2 * h;  // the pile keeps to the middle
+          } else {
+            b.vx -= 3400 * h * Math.min(1, ts * 4);  // swept off to the left
+          }
+          var damp = Math.exp(-(b.kin ? 0 : settling ? 1 : 2.2) * h), spin = Math.exp(-3 * h);
+          b.vx *= damp; b.vy *= damp; b.va *= spin;
+          b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h;
+          if (!b.kin) {  // the tray's rim (open on the left once the pile is swept off)
+            var ex2 = b.extent([1, 0]), ey2 = b.extent([0, 1]);
+            if (!b.inside && b.x - ex2 > R.l && b.x + ex2 < R.r) b.inside = true;
+            if (b.inside) {
+              if (b.x - ex2 < R.l && !settling) { b.x = R.l + ex2; b.vx = Math.abs(b.vx) * 0.35; }
+              if (b.x + ex2 > R.r) { b.x = R.r - ex2; b.vx = -Math.abs(b.vx) * 0.35; }
+            }
+            if (b.y - ey2 < R.t) { b.y = R.t + ey2; b.vy = Math.abs(b.vy) * 0.35; }
+            if (b.y + ey2 > R.b) { b.y = R.b - ey2; b.vy = -Math.abs(b.vy) * 0.35; }
+          }
+          if (settling && !b.kin) {
+            b.op = 1 - Math.max(0, R.l - (b.x + b.w / 2)) / 60;
+            if (b.op <= 0) { b.gone = true; b.el.remove(); }
+          }
+        });
+        for (var it = 0; it < 2; it++)
+          for (var i = 0; i < bodies.length; i++)
+            for (var j = i + 1; j < bodies.length; j++) {
+              var A = bodies[i], B = bodies[j];
+              if (A.gone || B.gone || (A.kin && B.kin) || (A.delay > el0) || (B.delay > el0)) continue;
+              collide(A, B);
+            }
+      }
+      bodies.forEach(function (b) { if (!b.gone) b.draw(); });
+      if (settling) {
+        var left = bodies.filter(function (b) { return !b.gone && !b.kin; }).length;
+        var home = incoming.every(function (b) { return Math.abs(b.x - b.tx) < 0.6 && Math.abs(b.y - b.ty) < 0.6 && Math.abs(b.vx) + Math.abs(b.vy) < 12 && el0 > b.delay; });
+        if ((!left && home) || now - settleAt > SETTLE_MAX) {
+          if (incoming.length) state.arrived = true;
+          if (!incoming.length && ghost) ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease', fill: 'forwards' });
+          return endShuffle();
+        }
+      }
+      state.raf = requestAnimationFrame(step);
+    }
+    state.raf = requestAnimationFrame(step);
   }
 
   // ---- The deck list ----

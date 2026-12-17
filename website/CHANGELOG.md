@@ -1,5 +1,12 @@
 # Changelog (design)
 
+## 2026-12-17, deck-switch shuffle reworked
+
+- `static/study.js`: `shuffle()` rewritten: the tray stays, tiles come loose and are washed with a small 2D
+  physics loop (boxes that collide, spin, never flip; some start face down); `trayTiles()` turns a card's tiles
+  and typeset words into bodies; the new card's tiles slide into place. Loading boxes carry `data-state="loading"`.
+- `static/style.css`: `.pile*` rules replaced (`.pile-body`, `.pile .words`); stamp line updated.
+
 ## 2026-12-17, the study cradle
 
 - `static/study.js`: `cradle(out, card)`; `rate()` hands the answered card to `render()`, which knocks it out as
