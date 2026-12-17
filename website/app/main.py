@@ -57,6 +57,7 @@ def configure() -> None:
         can_email=bool(config.RESEND_API_KEY),
         public_views=accounts.VIEWS,
         policies_updated="16 December 2026",
+        pile_words=catalog.pile_words,
     )
 
 
