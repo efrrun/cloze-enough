@@ -17,6 +17,7 @@
 /* Hallmark · dropped the dark colour scheme · the felt band is the site's dark surface now, and Ethan asked for an ivory ground */
 /* Hallmark · answered · study and account screens (16 Dec 2026), shape: app screen: /study/<deck> keeps the felt as the work surface, one tray holding the card (tiles for Chinese with the answer face down, typeset otherwise), four ivory-outline answer buttons Again, Hard, Good, Easy with their FSRS intervals, the answer set under the buttons so they never move; states: loading, not uploaded, no script, done for today, failed with retry, answer not saved and retrying. /account lists owned decks as ruled rows with Study online and Download for Anki; red stays off both screens except the turned-over tile */
 /* Hallmark · answered · revision page (16 Dec 2026), shape: app screen: /study is one page for every deck the user owns; with two or more, a deck list sits beside the tray on the felt, like Anki's deck list (deck name, then "3 due, 20 new" or "Done for today"), the open deck marked by a felt-deep fill and an ivory bar, never red; under 60rem it folds into a "Switch deck" button over the card; switching swaps the card in place and the URL follows; the deck is read from its .apkg in the browser, so a first open shows a download line and a thin ivory progress bar; states: loading, downloading, not online yet, no decks, done for today (offers the next deck with cards waiting), failed with retry */
+/* Hallmark · answered · deck-switch shuffle (17 Dec 2026): switching decks on /study washes the tiles like a mahjong table: the card shrinks away, word tiles in up to twelve languages slide in around the old deck's word, swirl, close up face down and are pushed off, and one tile in the new deck's language turns face up with the card flip's lift, dust and clack, named under it; tile ink, never red; about 2.3s over the stage while the deck loads underneath; reduced motion skips it */
 /* Hallmark · answered · customer lookup (17 Dec 2026), shape: app screen for the owner: a search row, accounts as ruled blocks with a fact grid, problems on an ink rule and notes on a green rule, orders in the /admin table with a "File order N in" picker under each; no red */
 /* Hallmark · answered · study page open to everyone (17 Dec 2026): every deck in the list, decks not owned greyed in the felt's second ink with a lock and "Locked"; a locked deck's tray is greyed with a lock on it and one ghost button, "Sample N cards", deals up to ten free cards on the same tray and buttons, nothing saved; no new motion */
 /* fonts.css is linked from base.html, with the two Latin files preloaded, so fonts start loading with the CSS */
@@ -467,6 +468,21 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .study-card .hint { font-size: var(--text-sm); color: var(--color-felt-ink-2); }
 .js .study-card.revealed .hint { visibility: hidden; }
 .study-actions { display: grid; }
+/* The shuffle (switching decks): a layer over the stage where the old card shrinks into one tile, word tiles in
+   other languages slide in, swirl, close up face down and are pushed away, and one tile in the new deck's
+   language turns face up with the card flip's lift, dust and clack. Driven by study.js (Web Animations). */
+.study-main { position: relative; }
+.study-stage.shuffling { visibility: hidden; }
+.pile { position: absolute; z-index: var(--z-raised); overflow: clip; pointer-events: none; font: 700 var(--text-xl)/1.2 var(--font-display); }
+.pile-ghost { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 50% 40%; }
+.pile-tile { position: absolute; inset-block-start: 0; inset-inline-start: 0; margin: 0; white-space: nowrap; }
+.pile-tile:lang(zh) { font-family: var(--font-outlier); }
+.pile-tile:lang(ja) { font-family: var(--font-outlier-ja); }
+.pile-tile:lang(ko) { font-family: var(--font-outlier-ko); }
+.pile .turn .front { color: var(--color-tile-ink); }  /* red stays on a card's turned-over word */
+.pile-tile:not(.landed) .dust { display: none; }
+.pile-chosen { z-index: 1; }
+.pile-name { position: absolute; inset-inline: 0; text-align: center; font: 600 var(--text-sm)/1.2 var(--font-body); color: var(--color-felt-ink-2); opacity: 0; }
 .study-actions > * { grid-area: 1 / 1; }
 .study-show { justify-self: start; gap: var(--space-sm); }
 kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var(--space-2xs); border: 1px solid currentColor; border-radius: 4px; opacity: 0.8; }
@@ -687,6 +703,7 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .study-card:not(.revealed):hover .turn .back { transform: none; }
   .study-progress span { transition: none; }  /* the download bar jumps to each new length */
   /* the cradle: study.js crossfades the answered card into the next one in place, no swing */
+  .pile { display: none; }  /* the script never starts the deck-switch shuffle; the card changes in place */
 }
 @keyframes answer-fade { from { opacity: 0; } }
 @keyframes call-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }

@@ -376,6 +376,27 @@ def test_form_posts_from_this_site_pass_with_null_origin(study_client):
     assert c.post("/auth/logout", headers={"origin": "null"}).status_code == 403
 
 
+def test_deck_switch_shuffle_has_words_in_every_language(study_client):
+    """The tiles shuffled when switching decks: each listed deck's language, its tag and its sample words."""
+    import re
+    from app.catalog import CATALOG, LANG_TAGS, pile_words
+    pile = pile_words()
+    listed = [p for p in CATALOG.values() if not p.hidden and p.sample_words]
+    assert [p["slug"] for p in pile] == [p.slug for p in listed]
+    for p in pile:
+        assert p["lang"] == LANG_TAGS[p["language"]] and p["words"] and all(p["words"])
+    c, _ = study_client
+    give_order()
+    sign_in(c)
+    page = c.get("/study").text
+    m = re.search(r'<script type="application/json" id="study-pile">(.*?)</script>', page, re.S)
+    assert m and len(json.loads(m.group(1))) == len(pile)
+    from app import config
+    js = (config.BASE_DIR / "static" / "study.js").read_text(encoding="utf-8")
+    assert "function shuffle(" in js and "if (reduce.matches" in js  # reduced motion: no shuffle
+    assert ".pile { display: none; }" in (config.BASE_DIR / "static" / "style.css").read_text(encoding="utf-8")
+
+
 def test_study_audio_plays_only_when_asked_and_keys_are_labelled():
     """Recordings never play on reveal; play buttons and a volume slider instead; answer buttons show their keys."""
     from pathlib import Path

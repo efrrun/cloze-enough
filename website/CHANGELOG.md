@@ -8,6 +8,15 @@
   clips horizontally while a swing runs and has 12px of side room for the tray's shadow and the rebound; swung
   cards' tiles aren't dealt again.
 
+## 2026-12-17, deck-switch shuffle
+
+- `static/study.js`: `shuffle()` runs on every in-page deck switch (Web Animations); answering waits for it.
+- `static/style.css`: `.pile`, `.pile-ghost`, `.pile-tile`, `.pile-chosen`, `.pile-name`, `.study-stage.shuffling`;
+  reduced-motion line.
+- `app/catalog.py`: `LANG_TAGS`, `pile_words()`; `app/main.py`: `pile_words` template global;
+  `templates/study.html`: `#study-pile` JSON.
+- `tests/test_study.py`: `test_deck_switch_shuffle_has_words_in_every_language`.
+
 ## 2026-12-17, study audio on request, volume, shortcut labels
 
 - `static/study.js`: the word and sentence recordings no longer play when the answer shows; "Play the word" (`W`)

@@ -80,6 +80,7 @@
     <p class="study-status" data-status role="status"></p>
   </div>
   <script type="application/json" id="study-decks">{{ decks | tojson }}</script>
+  <script type="application/json" id="study-pile">{{ pile_words() | tojson }}</script>
 </div>
 {% endif %}
 {% endblock %}
