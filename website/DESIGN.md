@@ -135,13 +135,15 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 
 Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier(0.65, 0, 0.35, 1);
 `--dur-micro` 120ms, `--dur-press` 160ms, `--dur-reveal` 200ms, `--dur-deal` 260ms, `--deal-step` 40ms,
-`--dur-flip` 420ms, `--land` 330ms, `--dur-dust` 520ms, `--dur-call` 1100ms.
+`--dur-flip` 420ms, `--land` 330ms, `--dur-dust` 520ms, `--dur-call` 1100ms, `--dur-knock` 420ms, `--dur-swing` 560ms,
+`--ease-swing` cubic-bezier(0.3, 0.8, 0.4, 1).
 
 | Moment | What moves | Timing |
 |---|---|---|
 | The deal (on load, once) | Tray tiles drop 12px and fade in, left to right | 260ms ease-out, 40ms apart |
 | The flip (the signature) | On every card, in every script (CJK: one tile per character; other scripts: one word-wide tile; the "More cards" list too). Face-down tiles lift, turn over in 3D and land together, the same for every language and word length; dust; 碰 stamp at a random clear spot in the tray with a random tilt (seen, never spoken); one clack, the same sound every time | 420ms ease-in-out; landing at 330ms |
 | The answer | Hint fades out, answer fades in as the tile lands (other cards: right after the hint goes) | 120ms out, 200ms in |
+| The cradle (study page) | After an answer, the next card swings in from the right and knocks the answered one out, like a Newton's cradle: the old card leaves left, rising 20px on its arc, tilting 3° and fading; the new one arrives dropping 16px on its arc, rebounds 10px past its place and settles. The old one always leads, so they never overlap; the stage clips them at its edges while they move. The new card's tiles arrive whole, not dealt | 420ms out, 560ms in, `--ease-swing`, starting together |
 | Hover (mouse only) | Face-down tile rises 3px; buttons fill; link underlines fade in | 120-160ms |
 | Press | Buttons scale to 0.97 | 160ms ease-out |
 | The deck reel (home) | The deck list steps up one row, holds, loops; pauses on hover, focus, a touch (8s) or a hidden tab; a deck reached by Tab is brought into view | 900ms ease-in-out (`--dur-reel`), 2.56s hold (`--reel-hold`) |
@@ -151,7 +153,7 @@ Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier
 
 Rules: transform and opacity only; hover never moves the hovered element itself (a child moves); every hover
 style sits inside `@media (hover: hover) and (pointer: fine)`. **Reduced motion** keeps every state change but
-no movement: the deck reel never starts (every deck is listed, first word set only), the tile crossfades face down to face up in place, the 碰 stamp fades, nothing is dealt, buttons don't
+no movement: the deck reel never starts (every deck is listed, first word set only), the tile crossfades face down to face up in place, the study cradle crossfades the next card in place, the 碰 stamp fades, nothing is dealt, buttons don't
 shrink, smooth scrolling is off. Sound plays only when a tile turns face up.
 
 ## Checking

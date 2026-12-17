@@ -29,6 +29,7 @@
   var deck = null;          // the parsed .apkg of the deck on screen
   var queue = [];           // cards from the server, next first
   var current = null, shownAt = 0, revealed = false, loadToken = 0;
+  var swingFrom = null;     // the card just answered, knocked out by the next one (the cradle)
   var inFlight = {};        // "slug card" keys whose answers haven't reached the server yet
   var outbox = [];          // answers waiting to be sent, each with its deck (kept across errors)
   var player = new Audio(), playlist = [];
@@ -215,7 +216,54 @@
     answerEl.replaceChildren();
     card._answer = function () { answerEl.replaceChildren(answerBlock(note, template)); };
     card._note = note;
-    stage.replaceChildren(card);
+    var out = swingFrom; swingFrom = null;
+    if (out && out.parentNode === stage) cradle(out, card); else stage.replaceChildren(card);
+  }
+
+  // ---- The cradle: after an answer, the next card swings in from the right and knocks the old one out ----
+  // Like the end balls of a Newton's cradle: the old card leaves fast to the left, rising on its arc, while the
+  // new one arrives from the right, rebounds a touch past its place and settles. The old card is always ahead,
+  // so the two never overlap. Reduced motion: a crossfade in place.
+  function token(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  function ms(name, fallback) { return parseFloat(token(name, '')) || fallback; }
+  var swings = 0;
+  function cradle(out, card) {
+    Array.from(stage.children).forEach(function (n) { if (n !== out) n.remove(); });  // an earlier swing still going
+    out.classList.add('leaving'); out.inert = true; out.setAttribute('aria-hidden', 'true');
+    card.classList.add('swung');
+    stage.appendChild(card);
+    if (!card.animate) return out.remove();
+    var anims, ease = token('--ease-swing', 'ease-out'), id = ++swings;
+    stage.classList.add('swinging');
+    if (reduce.matches) {
+      anims = [out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms('--dur-micro', 120), easing: 'ease', fill: 'forwards' }),
+               card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-reveal', 200), easing: ease })];
+    } else {
+      var gap = token('--space-lg', '24px');
+      anims = [
+        out.animate([
+          { transform: 'none', opacity: 1 },
+          { transform: 'translate(calc(-60% - ' + gap + '), -12px) rotate(-2deg)', opacity: 1, offset: 0.55 },
+          { transform: 'translate(calc(-100% - ' + gap + '), -20px) rotate(-3deg)', opacity: 0 }
+        ], { duration: ms('--dur-knock', 420), easing: ease, fill: 'forwards' }),
+        card.animate([
+          { transform: 'translate(calc(100% + ' + gap + '), -16px) rotate(2deg)', easing: ease },
+          { transform: 'translate(-10px, 0) rotate(0)', offset: 0.72, easing: token('--ease-in-out', 'ease-in-out') },
+          { transform: 'none' }
+        ], { duration: ms('--dur-swing', 560) })
+      ];
+    }
+    var left = anims.length;
+    anims.forEach(function (a) {
+      a.onfinish = a.oncancel = function () {
+        if (--left) return;
+        out.remove();
+        if (id === swings) stage.classList.remove('swinging');
+      };
+    });
   }
 
   // ---- Flow ----
@@ -240,7 +288,7 @@
   function reveal() {
     if (!current || revealed || shuffling) return;
     revealed = true;
-    var card = stage.querySelector('.study-card');
+    var card = stage.querySelector('.study-card:not(.leaving)');
     card._answer();
     card.classList.add('revealed');
     showBtn.hidden = true; rateBox.hidden = false;
@@ -339,6 +387,7 @@
       stopAudio();
       if (rating === 1) sampleCards.push(current);  // Again: it comes back at the end of the sample
       else sampleAt++;
+      swingFrom = stage.querySelector('.study-card:not(.leaving)');
       return nextSample();
     }
     var answer = { slug: slug, card_id: current.id, rating: rating, duration_ms: Date.now() - shownAt };
@@ -349,6 +398,7 @@
     showCounts();
     stopAudio();
     flush();
+    swingFrom = stage.querySelector('.study-card:not(.leaving)');
     next();
   }
 
@@ -658,7 +708,7 @@
     var d = decks[s], live = d.owned && d.ready;
     shuffle(slug, s);
     slug = s; root.dataset.study = s; root.dataset.language = d.language;
-    loadToken++; queue = []; current = null; revealed = false; deck = null;
+    loadToken++; queue = []; current = null; revealed = false; deck = null; swingFrom = null;
     stopAudio(); status(''); endSample();
     root.classList.toggle('is-locked', !d.owned);
     titleLock.hidden = d.owned; countsEl.hidden = !d.owned; volBox.hidden = !d.owned;
@@ -709,7 +759,7 @@
     var b = e.target.closest('[data-rating]');
     if (b) rate(+b.dataset.rating);
   });
-  stage.addEventListener('click', function (e) { if (!revealed && e.target.closest('.study-card')) reveal(); });
+  stage.addEventListener('click', function (e) { if (!revealed && e.target.closest('.study-card:not(.leaving)')) reveal(); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.key === 'Escape' && rail && rail.classList.contains('open')) { setRail(false); rail.querySelector('[data-switch]').focus(); return; }

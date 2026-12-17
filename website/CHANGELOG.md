@@ -1,5 +1,13 @@
 # Changelog (design)
 
+## 2026-12-17, the study cradle
+
+- `static/study.js`: `cradle(out, card)`; `rate()` hands the answered card to `render()`, which knocks it out as
+  the next card swings in (Web Animations, transform and opacity only); crossfade under reduced motion.
+- `static/style.css`: `--dur-knock`, `--dur-swing`, `--ease-swing`; cards share the stage's one cell; the stage
+  clips horizontally while a swing runs and has 12px of side room for the tray's shadow and the rebound; swung
+  cards' tiles aren't dealt again.
+
 ## 2026-12-17, deck-switch shuffle
 
 - `static/study.js`: `shuffle()` runs on every in-page deck switch (Web Animations); answering waits for it.
