@@ -62,7 +62,7 @@
     {% if result.orders %}
     <div class="table-scroll">
     <table>
-      <thead><tr><th>#</th><th>Date (UTC)</th><th>Deck</th><th>Checkout email</th><th>Paid</th><th>In account</th><th>Downloads</th><th>Emailed</th><th>Download link</th><th>File in account</th></tr></thead>
+      <thead><tr><th>#</th><th>Date (UTC)</th><th>Deck</th><th>Checkout email</th><th>Paid</th><th>In account</th><th>Downloads</th><th>Emailed</th><th>Download link</th></tr></thead>
       <tbody>
       {% for row in result.orders %}{% set o = row.order %}
         <tr>
@@ -75,25 +75,23 @@
           <td>{{ o.download_count }}</td>
           <td>{{ "yes" if o.email_sent else "no" }}</td>
           <td><input class="copy-link" readonly value="{{ site_url }}/download/{{ o.download_token }}" aria-label="Download link for order {{ o.id }}" onfocus="this.select()"></td>
-          <td>
-            <form class="lookup-link" method="post" action="/owner/orders/{{ o.id }}/link">
+        </tr>
+        <tr class="lookup-issue-row"><td></td><td colspan="8">
+          {% if row.issues %}
+          <ul class="lookup-issues" role="list">
+            {% for level, text in row.issues %}<li class="issue-{{ level }}"><strong>{{ "Problem" if level == "problem" else "Note" }}:</strong> {{ text }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          <form class="lookup-link" method="post" action="/owner/orders/{{ o.id }}/link">
               <input type="hidden" name="q" value="{{ q }}">
-              <label class="visually-hidden" for="link-{{ o.id }}">Account for order {{ o.id }}</label>
+              <label for="link-{{ o.id }}">File order {{ o.id }} in</label>
               <select id="link-{{ o.id }}" name="user_id">
                 {% for a in result.accounts %}<option value="{{ a.user.id }}"{% if a.user.id == o.user_id %} selected{% endif %}>{{ a.user.email or a.user.id }}</option>{% endfor %}
                 <option value="none"{% if o.user_id is none %} selected{% endif %}>No account</option>
               </select>
               <button class="btn-quiet" type="submit">Save</button>
-            </form>
-          </td>
-        </tr>
-        {% if row.issues %}
-        <tr class="lookup-issue-row"><td></td><td colspan="9">
-          <ul class="lookup-issues" role="list">
-            {% for level, text in row.issues %}<li class="issue-{{ level }}"><strong>{{ "Problem" if level == "problem" else "Note" }}:</strong> {{ text }}</li>{% endfor %}
-          </ul>
+          </form>
         </td></tr>
-        {% endif %}
       {% endfor %}
       </tbody>
     </table>

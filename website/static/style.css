@@ -17,6 +17,7 @@
 /* Hallmark · dropped the dark colour scheme · the felt band is the site's dark surface now, and Ethan asked for an ivory ground */
 /* Hallmark · answered · study and account screens (16 Dec 2026), shape: app screen: /study/<deck> keeps the felt as the work surface, one tray holding the card (tiles for Chinese with the answer face down, typeset otherwise), four ivory-outline answer buttons Again, Hard, Good, Easy with their FSRS intervals, the answer set under the buttons so they never move; states: loading, not uploaded, no script, done for today, failed with retry, answer not saved and retrying. /account lists owned decks as ruled rows with Study online and Download for Anki; red stays off both screens except the turned-over tile */
 /* Hallmark · answered · revision page (16 Dec 2026), shape: app screen: /study is one page for every deck the user owns; with two or more, a deck list sits beside the tray on the felt, like Anki's deck list (deck name, then "3 due, 20 new" or "Done for today"), the open deck marked by a felt-deep fill and an ivory bar, never red; under 60rem it folds into a "Switch deck" button over the card; switching swaps the card in place and the URL follows; the deck is read from its .apkg in the browser, so a first open shows a download line and a thin ivory progress bar; states: loading, downloading, not online yet, no decks, done for today (offers the next deck with cards waiting), failed with retry */
+/* Hallmark · answered · customer lookup (17 Dec 2026), shape: app screen for the owner: a search row, accounts as ruled blocks with a fact grid, problems on an ink rule and notes on a green rule, orders in the /admin table with a "File order N in" picker under each; no red */
 /* fonts.css is linked from base.html, with the two Latin files preloaded, so fonts start loading with the CSS */
 
 /* Tokens */
@@ -417,7 +418,9 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .lookup-issues li { padding-left: var(--space-sm); border-left: 3px solid var(--color-ink-2); white-space: normal; }
 .lookup-issues li.issue-note { border-left-color: var(--color-green); color: var(--color-ink-2); }
 .admin .lookup-issue-row td { white-space: normal; padding-top: 0; }
-.lookup-link { display: flex; gap: var(--space-xs); align-items: center; }
+.admin tr:has(+ .lookup-issue-row) td { border-bottom: 0; }
+.lookup-link { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; margin-top: var(--space-sm); }
+.lookup-link label { font-size: var(--text-sm); color: var(--color-muted); }
 .lookup-link select { font: inherit; font-size: var(--text-sm); min-block-size: 36px; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-muted); border-radius: 6px; background: var(--color-field); color: var(--color-ink); max-inline-size: 16rem; }
 .lookup-link .btn-quiet:not(.btn) { min-block-size: 36px; padding-inline: var(--space-md); }
 

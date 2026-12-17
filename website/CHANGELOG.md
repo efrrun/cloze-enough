@@ -1,5 +1,21 @@
 # Changelog (design)
 
+## 2026-12-17, purchases kept with Google accounts, customer lookup
+
+- `templates/product.html`: signed out, the buy area is one red "Sign in to buy for $5" button to `/signin`; signed
+  in, the usual consent and Buy form, with "kept with <email>" in the fine print.
+- `templates/success.html`: "The link doesn't expire and has no download limit"; signed in, the order is filed in
+  the account and the page says so; signed out, "Sign in with Google" returns to the same page and files it.
+- `templates/download_error.html`, `terms.html`: no expiry or cap wording, no /resend links; points to Your decks.
+- `templates/owner_customers.html` (new, `/owner/customers`): search row, ruled account blocks with a fact grid,
+  problems on an ink rule and notes on a green rule, the orders table with an "File order N in" picker under each
+  order. Reuses the `/admin` table styles.
+- `templates/admin.html`: "Account" column instead of "Link expires"; link to Customer lookup.
+- `templates/account.html`: owners get a Customer lookup block.
+- `templates/base.html`: third public view, "Your own purchases" (short label "Mine").
+- `static/style.css`: `.lookup-*` styles.
+- Screenshot: project files `redesign-previews/customer-lookup/lookup-pat.png`.
+
 ## 2026-12-17, signed-in indicator in the nav
 
 - `templates/base.html`: "Lost your link?" removed from the nav; signed in, "Signed in as <email>" sits where
