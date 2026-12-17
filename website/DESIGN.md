@@ -61,6 +61,7 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - Breakpoints: 60rem (hero and grids go to one column, deck rows stack), 40rem (phone header, tile size from the
   screen width so eight tiles always fit one row).
 - Touch targets: buttons 48px (52px large); phone nav links 44px.
+- Nav, signed in: "Your decks" then "Signed in as <email>" (`.signed-in`, plain text, email cut at 22ch, 18ch on phones).
 - Radii: `--radius-card` 10px, `--radius-tile` 8px, `--radius-tray` 14px, `--radius-pill`.
 
 ## Components
@@ -104,6 +105,12 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   folds under a full-width "Switch deck" outline button above the deck name; without JS it is always open. A
   deck's first open shows "Getting your deck, 4.1 of 18.9 MB. Only the first time." over a 4px ivory progress
   bar (`.study-progress`, scaleX). "That's everything for today" offers the next deck with cards waiting.
+  The list holds every deck, open to everyone (signed out too): owned decks first, then the rest locked under a
+  sentence-case group line, each locked row greyed (felt second ink, regular weight) with a small lock and "Locked".
+- **Locked deck** (`/study/<deck>` for a deck the user doesn't own): the same felt and title with a lock before it;
+  the stage is the tray greyed out with a lock on it, "You don't own X yet", a ghost "Sample N cards" button and
+  text links. Sampling deals the deck's free sample (`previews/<slug>.json`, up to 10) as Cloze cards on the same
+  tray and answer buttons, with "Sample card 3 of 10" in place of the counts; nothing is saved.
 - **Study screen** (`/study/<deck>`, `templates/study.html`, `static/study.js`): on the felt, the deck name and
   today's New, Learning and Review counts, one tray with the card (tiles for Chinese, the missing word face down on
   Cloze cards), then one row that holds either "Show answer" or the four answer buttons (`.rate`, ivory outlines,
