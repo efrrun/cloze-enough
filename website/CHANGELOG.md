@@ -1,5 +1,19 @@
 # Changelog (design)
 
+## 2026-12-17, study page open to everyone, locked decks and samples
+
+- `app/account_routes.py`: /study and /study/<deck> no longer need sign-in; `_study_decks()` lists owned decks then
+  every other public deck (locked, with its sample size); new public `GET /api/study/<deck>/sample`.
+- `app/catalog.py`: `STUDY_SAMPLE = 10`, `Product.sample_cards` (previews "sample") and `Product.study_sample`.
+- `scripts/make_previews.py`: also writes "sample", the deck page's cards plus more up to 10.
+- `templates/study.html`: lock macro; locked rail rows and group line; locked stage with "Sample N cards";
+  sample counter; settings and download link only for owned decks. `templates/base.html`: Study in the nav for everyone.
+- `static/study.js`: sample mode (`startSample`, `nextSample`, `sampleDone`), `showLocked()` when switching to a
+  locked deck in place, no deck download or server calls for decks the user doesn't own.
+- `static/style.css`: `.deck-group`, `.deck-link.locked`, `.deck-lock`, `.title-lock`, `.tray-locked`, `.tray-lock`,
+  `.study-sample-count`, `.study-state-actions`.
+- `tests/test_study.py`: the page opens signed out and unowned (locked), sample endpoint, every deck has samples.
+
 ## 2026-12-17, signed-in indicator in the nav
 
 - `templates/base.html`: "Lost your link?" removed from the nav; signed in, "Signed in as <email>" sits where
