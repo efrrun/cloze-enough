@@ -105,5 +105,137 @@
    "credit": "Tatoeba #333218 (fucongcong) / #285120 (CK)",
    "lang": "zh-CN"
   }
+ ],
+ "sample": [
+  {
+   "rank": 502,
+   "word": "鱼",
+   "reading": "yú",
+   "pos": "",
+   "meaning": "fish",
+   "before": "不只吃",
+   "blank": "鱼",
+   "after": "，也吃肉。",
+   "translation": "Eat not only fish, but also meat.",
+   "credit": "Tatoeba #3962565 (JSakuragi) / #19364 (JSakuragi)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 259,
+   "word": "父母",
+   "reading": "fù mǔ",
+   "pos": "",
+   "meaning": "parents; father and mother",
+   "before": "你给你",
+   "blank": "父母",
+   "after": "看了吗？",
+   "translation": "Did you show it to your parents?",
+   "credit": "Tatoeba #871087 (Martha) / #41920 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1113,
+   "word": "笑话",
+   "reading": "xiào hua",
+   "pos": "",
+   "meaning": "joke; to laugh at",
+   "before": "他的",
+   "blank": "笑话",
+   "after": "笑死我了。",
+   "translation": "His joke killed me.",
+   "credit": "Tatoeba #834563 (Martha) / #285345 (\\N)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 12,
+   "word": "有",
+   "reading": "yǒu",
+   "pos": "verb",
+   "meaning": "to have; there is / are",
+   "before": "你的袜子上",
+   "blank": "有",
+   "after": "个洞。",
+   "translation": "There is a hole in your sock.",
+   "credit": "Tatoeba #1878281 (sadhen) / #18089 (Zifre)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 806,
+   "word": "同样",
+   "reading": "tóng yàng",
+   "pos": "",
+   "meaning": "same; similar",
+   "before": "请给我",
+   "blank": "同样",
+   "after": "的东西。",
+   "translation": "Give me the same, please.",
+   "credit": "Tatoeba #787608 (fucongcong) / #250028 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1400,
+   "word": "秘书",
+   "reading": "mì shū",
+   "pos": "",
+   "meaning": "secretary",
+   "before": "他把信交给了",
+   "blank": "秘书",
+   "after": "。",
+   "translation": "He handed the letter to the secretary.",
+   "credit": "Tatoeba #338968 (nickyeow) / #299233 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 1721,
+   "word": "不在乎",
+   "reading": "bù zài hu",
+   "pos": "",
+   "meaning": "not to care",
+   "before": "我",
+   "blank": "不在乎",
+   "after": "他做什么。",
+   "translation": "I don't care what he does.",
+   "credit": "Tatoeba #846264 (Martha) / #283422 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 36,
+   "word": "对",
+   "reading": "duì",
+   "pos": "adjective",
+   "meaning": "right, correct; to, towards",
+   "before": "我",
+   "blank": "对",
+   "after": "他的态度变了。",
+   "translation": "My attitude towards him changed.",
+   "credit": "Tatoeba #333218 (fucongcong) / #285120 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 38,
+   "word": "来",
+   "reading": "lái",
+   "pos": "verb",
+   "meaning": "to come",
+   "before": "我很希望你会再",
+   "blank": "来",
+   "after": "。",
+   "translation": "I do hope you'll come again.",
+   "credit": "Tatoeba #745923 (fucongcong) / #51301 (CK)",
+   "lang": "zh-CN"
+  },
+  {
+   "rank": 504,
+   "word": "关系",
+   "reading": "guān xi",
+   "pos": "",
+   "meaning": "relationship; relation",
+   "before": "我和朋友",
+   "blank": "关系",
+   "after": "很好。",
+   "translation": "I have a good relationship with my friends.",
+   "credit": "Tatoeba #13519456 (LeviHighway) / #13237782 (atitarev)",
+   "lang": "zh-CN"
+  }
  ]
 }

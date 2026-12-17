@@ -105,5 +105,137 @@
    "credit": "Tatoeba #4451344 (richke) / #3426393 (CK)",
    "lang": "sv"
   }
+ ],
+ "sample": [
+  {
+   "rank": 239,
+   "word": "hår",
+   "reading": "/hoːr/",
+   "pos": "noun",
+   "meaning": "hair",
+   "before": "Jag gillar att kamma mitt ",
+   "blank": "hår",
+   "after": ".",
+   "translation": "I like to comb my hair.",
+   "credit": "Tatoeba #10664900 (Pineapple) / #1762511 (Amastan)",
+   "lang": "sv"
+  },
+  {
+   "rank": 803,
+   "word": "känsla",
+   "reading": "/ˈɕɛnsˌla/",
+   "pos": "noun",
+   "meaning": "feeling; (romantic) feelings",
+   "before": "Det här var en skön ",
+   "blank": "känsla",
+   "after": ".",
+   "translation": "This was a good feeling.",
+   "credit": "Tatoeba #2265420 (herrsilen) / #619882 (ulyssemc1)",
+   "lang": "sv"
+  },
+  {
+   "rank": 529,
+   "word": "lyckas",
+   "reading": "",
+   "pos": "verb",
+   "meaning": "to succeed; to manage",
+   "before": "Hur ",
+   "blank": "lyckas",
+   "after": " folk sova på planet?",
+   "translation": "How do people manage to sleep on the plane?",
+   "credit": "Tatoeba #2280764 (Tximist) / #425113 (FeuDRenais)",
+   "lang": "sv"
+  },
+  {
+   "rank": 252,
+   "word": "kanske",
+   "reading": "/²kanːˌɧɛ/",
+   "pos": "adverb",
+   "meaning": "maybe, perhaps, possibly",
+   "before": "Jag ",
+   "blank": "kanske",
+   "after": " inte är nog snygg.",
+   "translation": "Maybe I'm not pretty enough.",
+   "credit": "Tatoeba #6363933 (SilasNordgren) / #6325495 (OsoHombre)",
+   "lang": "sv"
+  },
+  {
+   "rank": 1102,
+   "word": "soldat",
+   "reading": "",
+   "pos": "noun",
+   "meaning": "a soldier",
+   "before": "Den där mannen är en ",
+   "blank": "soldat",
+   "after": ".",
+   "translation": "That man is a soldier.",
+   "credit": "Tatoeba #4328575 (richke) / #2163147 (Source_VOA)",
+   "lang": "sv"
+  },
+  {
+   "rank": 1713,
+   "word": "titt",
+   "reading": "",
+   "pos": "noun",
+   "meaning": "look, gander",
+   "before": "Ta en ",
+   "blank": "titt",
+   "after": " på de här.",
+   "translation": "Take a look at these.",
+   "credit": "Tatoeba #4317022 (richke) / #3408767 (CK)",
+   "lang": "sv"
+  },
+  {
+   "rank": 112,
+   "word": "över",
+   "reading": "/ˈøːvɛr/",
+   "pos": "adverb",
+   "meaning": "over; above; more than; across",
+   "before": "Jag tror att det är ",
+   "blank": "över",
+   "after": ".",
+   "translation": "I think it's over.",
+   "credit": "Tatoeba #3713698 (herrsilen) / #2549155 (CK)",
+   "lang": "sv"
+  },
+  {
+   "rank": 1403,
+   "word": "undantag",
+   "reading": "",
+   "pos": "noun",
+   "meaning": "an exception; a granny flat",
+   "before": "Det här kan vara ett ",
+   "blank": "undantag",
+   "after": ".",
+   "translation": "This may be an exception.",
+   "credit": "Tatoeba #4451344 (richke) / #3426393 (CK)",
+   "lang": "sv"
+  },
+  {
+   "rank": 275,
+   "word": "falla",
+   "reading": "/²falːa/",
+   "pos": "verb",
+   "meaning": "to fall",
+   "before": "Jag skulle kunna ",
+   "blank": "falla",
+   "after": " för dig.",
+   "translation": "I could fall in love with you.",
+   "credit": "Tatoeba #8442558 (nickrobson) / #2308089 (CK)",
+   "lang": "sv"
+  },
+  {
+   "rank": 535,
+   "word": "härifrån",
+   "reading": "",
+   "pos": "adverb",
+   "meaning": "from here; herefrom",
+   "before": "Kan du få ut mig ",
+   "blank": "härifrån",
+   "after": "?",
+   "translation": "Can you get me out of here?",
+   "credit": "Tatoeba #4350271 (herrsilen) / #3328528 (CK)",
+   "lang": "sv"
+  }
  ]
 }

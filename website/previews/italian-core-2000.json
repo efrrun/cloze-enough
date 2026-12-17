@@ -105,5 +105,137 @@
    "credit": "Tatoeba #1424476 (Guybrush88) / #1110403 (frpzzd)",
    "lang": "it"
   }
+ ],
+ "sample": [
+  {
+   "rank": 258,
+   "word": "porta",
+   "reading": "/ˈpɔr.ta/",
+   "pos": "noun",
+   "meaning": "door; gate",
+   "before": "Possiamo chiudere a chiave questa ",
+   "blank": "porta",
+   "after": "?",
+   "translation": "Can we lock this door?",
+   "credit": "Tatoeba #3533183 (Vallysing) / #3327801 (CK)",
+   "lang": "it"
+  },
+  {
+   "rank": 826,
+   "word": "sedia",
+   "reading": "/ˈsɛ.dja/",
+   "pos": "noun",
+   "meaning": "chair",
+   "before": "Non c'è nulla sotto la ",
+   "blank": "sedia",
+   "after": ".",
+   "translation": "There's nothing under the chair.",
+   "credit": "Tatoeba #11677770 (Guybrush88) / #6029652 (CK)",
+   "lang": "it"
+  },
+  {
+   "rank": 519,
+   "word": "interessante",
+   "reading": "/in.te.resˈsan.te/",
+   "pos": "adjective",
+   "meaning": "interesting",
+   "before": "Non c'è nulla che sia ",
+   "blank": "interessante",
+   "after": ".",
+   "translation": "There is nothing that is interesting.",
+   "credit": "Tatoeba #2838826 (Guybrush88) / #12182401 (gcaplan)",
+   "lang": "it"
+  },
+  {
+   "rank": 42,
+   "word": "come",
+   "reading": "/ˈko.me/",
+   "pos": "adverb",
+   "meaning": "how; as, like",
+   "before": "Così è ",
+   "blank": "come",
+   "after": " ci siamo conosciuti.",
+   "translation": "That's how we met.",
+   "credit": "Tatoeba #1038810 (riccioberto) / #3728088 (CM)",
+   "lang": "it"
+  },
+  {
+   "rank": 48,
+   "word": "mai",
+   "reading": "/ˈma.i/",
+   "pos": "adverb",
+   "meaning": "never; ever, always",
+   "before": "Non ho ",
+   "blank": "mai",
+   "after": " giocato a golf.",
+   "translation": "I've never played golf.",
+   "credit": "Tatoeba #1265834 (rado) / #253776 (CK)",
+   "lang": "it"
+  },
+  {
+   "rank": 1111,
+   "word": "capace",
+   "reading": "/kaˈpa.t͡ʃe/",
+   "pos": "adjective",
+   "meaning": "able, capable, clever",
+   "before": "È un uomo d'affari molto ",
+   "blank": "capace",
+   "after": ".",
+   "translation": "He's a very capable business man.",
+   "credit": "Tatoeba #2932670 (Guybrush88) / #2258581 (_undertoad)",
+   "lang": "it"
+  },
+  {
+   "rank": 1411,
+   "word": "belga",
+   "reading": "/ˈbɛl.ɡa/",
+   "pos": "adjective",
+   "meaning": "Belgian",
+   "before": "Preferite la birra ",
+   "blank": "belga",
+   "after": " o tedesca?",
+   "translation": "Do you prefer Belgian or German beer?",
+   "credit": "Tatoeba #11800040 (Guybrush88) / #2665028 (Hybrid)",
+   "lang": "it"
+  },
+  {
+   "rank": 1701,
+   "word": "uruguaiano",
+   "reading": "/u.ru.ɡwaˈja.no/",
+   "pos": "adjective",
+   "meaning": "Uruguayan",
+   "before": "Matías viene dall'Uruguay. Lui è ",
+   "blank": "uruguaiano",
+   "after": ".",
+   "translation": "Matías is from Uruguay. He is Uruguayan.",
+   "credit": "Tatoeba #1424476 (Guybrush88) / #1110403 (frpzzd)",
+   "lang": "it"
+  },
+  {
+   "rank": 60,
+   "word": "ancora",
+   "reading": "/anˈko.ra/",
+   "pos": "adverb",
+   "meaning": "still; yet, not yet",
+   "before": "Il braccio mi fa ",
+   "blank": "ancora",
+   "after": " male.",
+   "translation": "My arm still hurts.",
+   "credit": "Tatoeba #585930 (bruno_b) / #252109 (CK)",
+   "lang": "it"
+  },
+  {
+   "rank": 544,
+   "word": "parco",
+   "reading": "/ˈpar.ko/",
+   "pos": "noun",
+   "meaning": "park, garden",
+   "before": "Dopo il cinema c'è un ",
+   "blank": "parco",
+   "after": ".",
+   "translation": "Behind the movie theater, there's a park.",
+   "credit": "Tatoeba #12090400 (Rovo) / #12090566 (shekitten)",
+   "lang": "it"
+  }
  ]
 }

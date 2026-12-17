@@ -105,5 +105,137 @@
    "credit": "Tatoeba #424951 (phiz) / #285912 (CK)",
    "lang": "nl"
   }
+ ],
+ "sample": [
+  {
+   "rank": 253,
+   "word": "zwemmen",
+   "reading": "/ˈzʋɛ.mə(n)/",
+   "pos": "verb",
+   "meaning": "to swim",
+   "before": "Hij was te oud om te ",
+   "blank": "zwemmen",
+   "after": ".",
+   "translation": "He was too old to swim.",
+   "credit": "Tatoeba #5241929 (PaulP) / #428888 (dominiko)",
+   "lang": "nl"
+  },
+  {
+   "rank": 1114,
+   "word": "rusten",
+   "reading": "/ˈrʏstə(n)/",
+   "pos": "verb",
+   "meaning": "to rest",
+   "before": "U bent ziek. U moet ",
+   "blank": "rusten",
+   "after": ".",
+   "translation": "You're sick. You have to rest.",
+   "credit": "Tatoeba #4273977 (PaulP) / #2092 (Swift)",
+   "lang": "nl"
+  },
+  {
+   "rank": 1419,
+   "word": "eeuwig",
+   "reading": "/ˈeːu̯.əx/",
+   "pos": "adverb",
+   "meaning": "forever",
+   "before": "Ik kan hier niet ",
+   "blank": "eeuwig",
+   "after": " blijven.",
+   "translation": "I can't stay here forever.",
+   "credit": "Tatoeba #12203671 (PaulP) / #373287 (CK)",
+   "lang": "nl"
+  },
+  {
+   "rank": 847,
+   "word": "voegen",
+   "reading": "/ˈvu.ɣə(n)/",
+   "pos": "verb",
+   "meaning": "to add",
+   "before": "Heb je iets toe te ",
+   "blank": "voegen",
+   "after": "?",
+   "translation": "Do you have something to add?",
+   "credit": "Tatoeba #10650707 (rose_d) / #3737662 (CK)",
+   "lang": "nl"
+  },
+  {
+   "rank": 46,
+   "word": "nog",
+   "reading": "/nɔx/",
+   "pos": "adverb",
+   "meaning": "still, as before; yet",
+   "before": "Je hebt ",
+   "blank": "nog",
+   "after": " zo veel te leren.",
+   "translation": "You still have so much to learn.",
+   "credit": "Tatoeba #8981029 (doemaar14) / #3390620 (CK)",
+   "lang": "nl"
+  },
+  {
+   "rank": 590,
+   "word": "enkel",
+   "reading": "/ˈɛŋ.kəl/",
+   "pos": "adjective",
+   "meaning": "only, sole; single",
+   "before": "Ik wilde ",
+   "blank": "enkel",
+   "after": " met je praten.",
+   "translation": "I only wanted to talk to you.",
+   "credit": "Tatoeba #8434843 (doemaar14) / #3906343 (CK)",
+   "lang": "nl"
+  },
+  {
+   "rank": 1709,
+   "word": "journalist",
+   "reading": "/ʒurnaːˈlɪst/",
+   "pos": "noun",
+   "meaning": "press journalist",
+   "before": "De ",
+   "blank": "journalist",
+   "after": " werd door terroristen ontvoerd.",
+   "translation": "The journalist was kidnapped by terrorists.",
+   "credit": "Tatoeba #3348450 (PaulP) / #681294 (Source_VOA)",
+   "lang": "nl"
+  },
+  {
+   "rank": 2,
+   "word": "zijn",
+   "reading": "/zɛi̯n/",
+   "pos": "verb",
+   "meaning": "to be; his",
+   "before": "Er zit een gat in ",
+   "blank": "zijn",
+   "after": " sok.",
+   "translation": "There is a hole in his sock.",
+   "credit": "Tatoeba #424951 (phiz) / #285912 (CK)",
+   "lang": "nl"
+  },
+  {
+   "rank": 12,
+   "word": "te",
+   "reading": "/tə/",
+   "pos": "adverb",
+   "meaning": "to (before verbs); too",
+   "before": "Ik ben ",
+   "blank": "te",
+   "after": " moe om te lopen.",
+   "translation": "I'm too tired to walk.",
+   "credit": "Tatoeba #1023450 (simonbr) / #252981 (CK)",
+   "lang": "nl"
+  },
+  {
+   "rank": 595,
+   "word": "dank",
+   "reading": "/dɑŋk/",
+   "pos": "noun",
+   "meaning": "gratitude, thanks",
+   "before": "Ik had toch geen ",
+   "blank": "dank",
+   "after": " verwacht.",
+   "translation": "I didn't expect thanks anyway.",
+   "credit": "Tatoeba #10731468 (megamanenm) / #5733126 (CM)",
+   "lang": "nl"
+  }
  ]
 }

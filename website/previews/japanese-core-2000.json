@@ -105,5 +105,137 @@
    "credit": "Tatoeba #10802288 (small_snow) / #8913141 (CK)",
    "lang": "ja"
   }
+ ],
+ "sample": [
+  {
+   "rank": 18,
+   "word": "人",
+   "reading": "ひと",
+   "pos": "noun",
+   "meaning": "person; people",
+   "before": "月には",
+   "blank": "人",
+   "after": "がいない。",
+   "translation": "There are no people on the moon.",
+   "credit": "Tatoeba #6828194 (D0UG) / #7924218 (AlanF_US)",
+   "lang": "ja"
+  },
+  {
+   "rank": 809,
+   "word": "腕",
+   "reading": "うで",
+   "pos": "noun",
+   "meaning": "arm; ability; skill; talent",
+   "before": "私は",
+   "blank": "腕",
+   "after": "を骨折した。",
+   "translation": "I broke my arm.",
+   "credit": "Tatoeba #152235 (\\N) / #262315 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 258,
+   "word": "質問",
+   "reading": "しつもん",
+   "pos": "noun",
+   "meaning": "question; inquiry; enquiry",
+   "before": "彼は私に",
+   "blank": "質問",
+   "after": "した。",
+   "translation": "He asked me a question.",
+   "credit": "Tatoeba #106060 (\\N) / #297626 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 537,
+   "word": "今朝",
+   "reading": "けさ",
+   "pos": "noun",
+   "meaning": "this morning",
+   "before": "",
+   "blank": "今朝",
+   "after": "は何をしたの？",
+   "translation": "What did you do this morning?",
+   "credit": "Tatoeba #172280 (bunbuku) / #371902 (saeb)",
+   "lang": "ja"
+  },
+  {
+   "rank": 49,
+   "word": "時間",
+   "reading": "じかん",
+   "pos": "noun",
+   "meaning": "time; hour",
+   "before": "１",
+   "blank": "時間",
+   "after": "前に出たよ。",
+   "translation": "He left an hour ago.",
+   "credit": "Tatoeba #235771 (e4zh1nmcz) / #73151 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1271,
+   "word": "案",
+   "reading": "あん",
+   "pos": "noun",
+   "meaning": "idea; plan; proposal",
+   "before": "いい",
+   "blank": "案",
+   "after": "があるかも。",
+   "translation": "I think I have a pretty good idea.",
+   "credit": "Tatoeba #3430692 (Hikaru) / #3430544 (freddy1)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1471,
+   "word": "運",
+   "reading": "うん",
+   "pos": "noun",
+   "meaning": "fortune; luck; chance",
+   "before": "俺は",
+   "blank": "運",
+   "after": "が悪いんだ。",
+   "translation": "Luck is against me.",
+   "credit": "Tatoeba #10198196 (bunbuku) / #255042 (CM)",
+   "lang": "ja"
+  },
+  {
+   "rank": 1739,
+   "word": "ベル",
+   "reading": "",
+   "pos": "noun",
+   "meaning": "bell",
+   "before": "",
+   "blank": "ベル",
+   "after": "の音がしたよ。",
+   "translation": "I heard a bell ringing.",
+   "credit": "Tatoeba #10802288 (small_snow) / #8913141 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 65,
+   "word": "年",
+   "reading": "とし",
+   "pos": "noun",
+   "meaning": "year; age; years",
+   "before": "車の営業は何",
+   "blank": "年",
+   "after": "目？",
+   "translation": "How many years have you been selling cars?",
+   "credit": "Tatoeba #11559608 (small_snow) / #11559657 (CK)",
+   "lang": "ja"
+  },
+  {
+   "rank": 541,
+   "word": "庭",
+   "reading": "にわ",
+   "pos": "noun",
+   "meaning": "garden; yard; courtyard",
+   "before": "",
+   "blank": "庭",
+   "after": "に犬はいないよ。",
+   "translation": "There's no dog in the yard.",
+   "credit": "Tatoeba #9703388 (small_snow) / #9703374 (DJ_Saidez)",
+   "lang": "ja"
+  }
  ]
 }

@@ -105,5 +105,137 @@
    "credit": "Tatoeba #7743419 (Oleksandr_Tahayev) / #32930 (CN)",
    "lang": "uk"
   }
+ ],
+ "sample": [
+  {
+   "rank": 501,
+   "word": "одяг",
+   "reading": "[ˈɔdʲɐɦ]",
+   "pos": "noun",
+   "meaning": "clothes, clothing, garments",
+   "before": "Мені потрібен твій ",
+   "blank": "одяг",
+   "after": " і мотоцикл.",
+   "translation": "I need your clothes and bike.",
+   "credit": "Tatoeba #505186 (deniko) / #467674 (DJ_Saidez)",
+   "lang": "uk"
+  },
+  {
+   "rank": 255,
+   "word": "ідея",
+   "reading": "[iˈdɛjɐ]",
+   "pos": "noun",
+   "meaning": "idea, notion, concept",
+   "before": "Мені цікаво, чия це була ",
+   "blank": "ідея",
+   "after": ".",
+   "translation": "I wonder whose idea this was.",
+   "credit": "Tatoeba #6957658 (deniko) / #2543145 (CK)",
+   "lang": "uk"
+  },
+  {
+   "rank": 1125,
+   "word": "перелік",
+   "reading": "[peˈrɛlʲik]",
+   "pos": "noun",
+   "meaning": "list",
+   "before": "Ось ",
+   "blank": "перелік",
+   "after": " того, що нам потрібно.",
+   "translation": "This is a list of what we need.",
+   "credit": "Tatoeba #6306715 (deniko) / #5004815 (CK)",
+   "lang": "uk"
+  },
+  {
+   "rank": 810,
+   "word": "щоранку",
+   "reading": "[ʃt͡ʃɔˈrankʊ]",
+   "pos": "adverb",
+   "meaning": "every morning, each morning",
+   "before": "Еймі ",
+   "blank": "щоранку",
+   "after": " йде пішки на вокзал.",
+   "translation": "Amy walks to the station every morning.",
+   "credit": "Tatoeba #586637 (aandrusiak) / #65377 (CN)",
+   "lang": "uk"
+  },
+  {
+   "rank": 111,
+   "word": "часто",
+   "reading": "[ˈt͡ʃastɔ]",
+   "pos": "adverb",
+   "meaning": "frequently, often",
+   "before": "Я ",
+   "blank": "часто",
+   "after": " не сплю всю ніч.",
+   "translation": "I often stay up all night.",
+   "credit": "Tatoeba #6924385 (deniko) / #252208 (CK)",
+   "lang": "uk"
+  },
+  {
+   "rank": 42,
+   "word": "де",
+   "reading": "[dɛ]",
+   "pos": "adverb",
+   "meaning": "where (in what place?)",
+   "before": "Та й ",
+   "blank": "де",
+   "after": " ж ви були?",
+   "translation": "And where were you?",
+   "credit": "Tatoeba #3080041 (shanghainese) / #3134058 (Serhiy)",
+   "lang": "uk"
+  },
+  {
+   "rank": 1440,
+   "word": "ворота",
+   "reading": "[wɔˈrɔtɐ]",
+   "pos": "noun",
+   "meaning": "gate; portal of entry",
+   "before": "Я пофарбував ",
+   "blank": "ворота",
+   "after": " у синій колір.",
+   "translation": "I painted the gate blue.",
+   "credit": "Tatoeba #6924362 (deniko) / #321971 (CK)",
+   "lang": "uk"
+  },
+  {
+   "rank": 1711,
+   "word": "щовечора",
+   "reading": "[ʃt͡ʃɔˈʋɛt͡ʃɔrɐ]",
+   "pos": "adverb",
+   "meaning": "every evening, each evening",
+   "before": "Майже ",
+   "blank": "щовечора",
+   "after": " Майк їсть не вдома.",
+   "translation": "Mike eats out almost every night.",
+   "credit": "Tatoeba #7743419 (Oleksandr_Tahayev) / #32930 (CN)",
+   "lang": "uk"
+  },
+  {
+   "rank": 118,
+   "word": "теж",
+   "reading": "[tɛʒ]",
+   "pos": "adverb",
+   "meaning": "also, too, as well, likewise",
+   "before": "У мене ",
+   "blank": "теж",
+   "after": " усе гаразд, дякую.",
+   "translation": "I'm fine, too, thank you.",
+   "credit": "Tatoeba #8401989 (deniko) / #67371 (CM)",
+   "lang": "uk"
+  },
+  {
+   "rank": 508,
+   "word": "вільний",
+   "reading": "[ˈʋʲilʲnei̯]",
+   "pos": "adjective",
+   "meaning": "free",
+   "before": "Хіба ти не ",
+   "blank": "вільний",
+   "after": " у понеділок?",
+   "translation": "Aren't you free on Monday?",
+   "credit": "Tatoeba #6104768 (deniko) / #6104588 (CK)",
+   "lang": "uk"
+  }
  ]
 }

@@ -105,5 +105,137 @@
    "credit": "Tatoeba #3549731 (odexed) / #3133108 (Hybrid)",
    "lang": "ru"
   }
+ ],
+ "sample": [
+  {
+   "rank": 282,
+   "word": "муж",
+   "reading": "[muʂ]",
+   "pos": "noun",
+   "meaning": "husband",
+   "before": "Он - идеальный ",
+   "blank": "муж",
+   "after": " для меня.",
+   "translation": "He is an ideal husband for me.",
+   "credit": "Tatoeba #6553360 (fjay69) / #297524 (CK)",
+   "lang": "ru"
+  },
+  {
+   "rank": 1113,
+   "word": "театр",
+   "reading": "[tʲɪˈat(ə)r]",
+   "pos": "noun",
+   "meaning": "theatre/theater",
+   "before": "Вы не идёте вечером в ",
+   "blank": "театр",
+   "after": "?",
+   "translation": "Aren't you going to the theater tonight?",
+   "credit": "Tatoeba #7263759 (marafon) / #6097578 (CK)",
+   "lang": "ru"
+  },
+  {
+   "rank": 815,
+   "word": "актёр",
+   "reading": "[ɐkˈtʲɵr]",
+   "pos": "noun",
+   "meaning": "actor, player, performer",
+   "before": "Кстати, он не певец, а ",
+   "blank": "актёр",
+   "after": ".",
+   "translation": "By the way, he's not a singer. He's an actor.",
+   "credit": "Tatoeba #11841084 (marafon) / #11774359 (sundown)",
+   "lang": "ru"
+  },
+  {
+   "rank": 507,
+   "word": "пальто",
+   "reading": "[pɐlʲˈto]",
+   "pos": "noun",
+   "meaning": "overcoat, greatcoat, carrick",
+   "before": "Поскольку холодно, ",
+   "blank": "пальто",
+   "after": " можешь не снимать.",
+   "translation": "As it is cold, you may keep your overcoat on.",
+   "credit": "Tatoeba #447978 (Hellerick) / #21178 (Hellerick)",
+   "lang": "ru"
+  },
+  {
+   "rank": 1703,
+   "word": "честный",
+   "reading": "[ˈt͡ɕesnɨj]",
+   "pos": "adjective",
+   "meaning": "honest, upright, fair",
+   "before": "Насколько я знаю, он ",
+   "blank": "честный",
+   "after": " человек.",
+   "translation": "So far as I know, he is an honest man.",
+   "credit": "Tatoeba #416402 (Hellerick) / #251432 (\\N)",
+   "lang": "ru"
+  },
+  {
+   "rank": 31,
+   "word": "очень",
+   "reading": "[ˈot͡ɕɪnʲ]",
+   "pos": "adverb",
+   "meaning": "very, really, much, very much",
+   "before": "Я ",
+   "blank": "очень",
+   "after": " рад, что пришёл сюда.",
+   "translation": "I'm really glad I came here.",
+   "credit": "Tatoeba #8050849 (fjay69) / #2543494 (CK)",
+   "lang": "ru"
+  },
+  {
+   "rank": 17,
+   "word": "как",
+   "reading": "[kək]",
+   "pos": "adverb",
+   "meaning": "how; as, however, however much",
+   "before": "Никто не знает, ",
+   "blank": "как",
+   "after": " это сделать.",
+   "translation": "Nobody knows how to do that.",
+   "credit": "Tatoeba #6689551 (fjay69) / #3563096 (CK)",
+   "lang": "ru"
+  },
+  {
+   "rank": 1408,
+   "word": "называть",
+   "reading": "[nəzɨˈvatʲ]",
+   "pos": "verb",
+   "meaning": "to call; to name, to specify",
+   "before": "Ты можешь перестать ",
+   "blank": "называть",
+   "after": " меня так?",
+   "translation": "Can you stop calling me that?",
+   "credit": "Tatoeba #3549731 (odexed) / #3133108 (Hybrid)",
+   "lang": "ru"
+  },
+  {
+   "rank": 33,
+   "word": "ещё",
+   "reading": "[(j)ɪˈɕːɵ]",
+   "pos": "adverb",
+   "meaning": "still; yet, more",
+   "before": "Ты мне ",
+   "blank": "ещё",
+   "after": " ничего не дала.",
+   "translation": "You haven't given me anything yet.",
+   "credit": "Tatoeba #4798403 (Wezel) / #3152232 (CK)",
+   "lang": "ru"
+  },
+  {
+   "rank": 516,
+   "word": "второй",
+   "reading": "[ftɐˈroj]",
+   "pos": "adjective",
+   "meaning": "second",
+   "before": "Я ",
+   "blank": "второй",
+   "after": " раз говорить не буду.",
+   "translation": "I won't say it a second time.",
+   "credit": "Tatoeba #12988297 (marafon) / #12988277 (Nuel)",
+   "lang": "ru"
+  }
  ]
 }
