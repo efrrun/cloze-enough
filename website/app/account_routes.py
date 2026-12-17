@@ -100,7 +100,30 @@ async def study_decks(tz: int = 0, user: dict = Depends(require_user)):
 async def _deck_list(user: dict, tz: int = 0) -> list[dict]:
     slugs = [p.slug for p in CATALOG.values() if p.slug in await accounts.owned_slugs(user)]
     info = await study.overview(user["id"], slugs, tz_offset_minutes=tz)
-    return [{"slug": s, "language": CATALOG[s].language, "product": CATALOG[s].product, **info[s]} for s in slugs]
+    return [{"slug": s, "language": CATALOG[s].language, "product": CATALOG[s].product, "owned": True,
+             "sample": len(CATALOG[s].study_sample), **info[s]} for s in slugs]
+
+
+async def _study_decks(user: dict | None, tz: int = 0) -> list[dict]:
+    """Every deck for the study page's list: the user's own first, then the rest locked,
+    each with a free sample. Signed out, every deck is locked."""
+    owned = await _deck_list(user, tz) if user else []
+    mine = {d["slug"] for d in owned}
+    locked = [{"slug": p.slug, "language": p.language, "product": p.product, "owned": False,
+               "ready": False, "sample": len(p.study_sample)}
+              for p in CATALOG.values() if p.slug not in mine and not p.hidden and p.study_sample]
+    return owned + locked
+
+
+@router.get("/api/study/{slug}/sample")
+async def study_sample(slug: str):
+    """A few cards from the deck that anyone can try, signed in or not. They come from the
+    public previews file (the same cards as the deck page), never from the .apkg."""
+    product = CATALOG.get(slug)
+    if product is None or product.hidden or not product.study_sample:
+        raise HTTPException(404)
+    keys = ("rank", "word", "reading", "pos", "meaning", "before", "blank", "after", "translation", "credit", "lang")
+    return {"cards": [{k: c.get(k, "") for k in keys} for c in product.study_sample]}
 
 
 @router.get("/api/study/{slug}/deck.apkg")
@@ -263,23 +286,25 @@ async def study_page(request: Request, slug: str):
 
 async def _study_page(request: Request, slug: str | None):
     user = await current_user(request)
-    if user is None:
-        return _signin_redirect(f"/study/{slug}" if slug else "/study")
     tz = request.cookies.get("ce_tz", "0")
-    decks = await _deck_list(user, int(tz) if tz.lstrip("-").isdigit() else 0)
+    decks = await _study_decks(user, int(tz) if tz.lstrip("-").isdigit() else 0)
     if slug is not None and slug not in {d["slug"] for d in decks}:
-        return RedirectResponse(f"/decks/{slug}", status_code=303)
+        raise HTTPException(404)  # a hidden deck, or one with no sample cards
     if slug is None and decks:
         # With no deck named, open the first one with cards waiting, else the first ready one.
         def waiting(d):
-            return d["ready"] and any(d["counts"].values())
-        pick = next((d for d in decks if waiting(d)), None) or next((d for d in decks if d["ready"]), decks[0])
+            return d["owned"] and d["ready"] and any(d["counts"].values())
+        pick = (next((d for d in decks if waiting(d)), None) or next((d for d in decks if d["ready"]), None)
+                or next((d for d in decks if d["owned"]), decks[0]))
         slug = pick["slug"]
     current = next((d for d in decks if d["slug"] == slug), None)
     return _templates().TemplateResponse(request, "study.html", {
         "product": CATALOG[slug] if slug else None,
         "deck": current,
         "decks": decks,
-        "prefs": current["settings"] if current else None,
-        "ready": bool(current and current["ready"]),
+        "owned_any": any(d["owned"] for d in decks),
+        "owned": bool(current and current["owned"]),
+        "signed_in": user is not None,
+        "prefs": current.get("settings") if current else None,
+        "ready": bool(current and current["owned"] and current["ready"]),
     })

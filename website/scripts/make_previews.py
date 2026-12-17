@@ -8,6 +8,11 @@ the felt at the top of the page (stepped through with arrows; HERO_CARDS in
 app/catalog.py); the rest are shown below as a sample spread across the deck's
 frequency range. Pass --ranks 120,450,... to choose cards by hand instead.
 
+It also writes "sample": the cards above plus a few more, SAMPLE_CARDS in all, which
+anyone can try on the study page (/study/<slug>, "Sample 10 cards") without owning
+the deck. To add the sample without changing the deck page's cards, pass their
+ranks back with --ranks.
+
 Re-run this after every rebuild that a deck page should reflect, and after
 native review, so the website never shows a card the deck no longer has.
 """
@@ -23,6 +28,9 @@ from pathlib import Path
 VOCAB_MODEL = "Cloze Enough: Vocab"
 # Rank bands to sample from, so buyers see easy and hard words alike.
 BANDS = [(30, 300), (1, 250), (250, 500), (500, 800), (800, 1100), (1100, 1400), (1400, 1700), (1700, 2000)]
+# Extra bands for the study page's sample, once the cards above are in it.
+SAMPLE_BANDS = [(1, 500), (500, 2000)]
+SAMPLE_CARDS = 10
 CONTENT_POS = {"noun", "verb", "adjective", "adverb"}
 BOLD = re.compile(r"<b>(.*?)</b>", re.S)
 TAG = re.compile(r"<[^>]+>")
@@ -95,6 +103,19 @@ def pick(cards: list[dict], ranks: list[int] | None) -> list[dict]:
     return chosen
 
 
+def sample(cards: list[dict], chosen: list[dict]) -> list[dict]:
+    """The study page's free sample: the deck page's cards, then the best of each extra band."""
+    cjk = any("㐀" <= ch <= "鿿" for c in cards[:50] for ch in c["word"])
+    out = list(chosen[:SAMPLE_CARDS])
+    for lo, hi in SAMPLE_BANDS * SAMPLE_CARDS:
+        if len(out) >= SAMPLE_CARDS:
+            break
+        pool = [c for c in cards if lo <= c["rank"] <= hi and c not in out]
+        if pool:
+            out.append(min(pool, key=lambda c: (score(c, cjk), c["rank"])))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("apkg", type=Path)
@@ -108,7 +129,7 @@ def main():
     chosen = pick(cards, ranks)
     args.out.mkdir(parents=True, exist_ok=True)
     out = args.out / f"{args.slug}.json"
-    out.write_text(json.dumps({"source": args.apkg.name, "cards": chosen}, ensure_ascii=False, indent=1) + "\n",
+    out.write_text(json.dumps({"source": args.apkg.name, "cards": chosen, "sample": sample(cards, chosen)}, ensure_ascii=False, indent=1) + "\n",
                    encoding="utf-8")
     print(f"Wrote {len(chosen)} cards to {out}")
     for c in chosen:

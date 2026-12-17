@@ -18,6 +18,7 @@
 /* Hallmark · answered · study and account screens (16 Dec 2026), shape: app screen: /study/<deck> keeps the felt as the work surface, one tray holding the card (tiles for Chinese with the answer face down, typeset otherwise), four ivory-outline answer buttons Again, Hard, Good, Easy with their FSRS intervals, the answer set under the buttons so they never move; states: loading, not uploaded, no script, done for today, failed with retry, answer not saved and retrying. /account lists owned decks as ruled rows with Study online and Download for Anki; red stays off both screens except the turned-over tile */
 /* Hallmark · answered · revision page (16 Dec 2026), shape: app screen: /study is one page for every deck the user owns; with two or more, a deck list sits beside the tray on the felt, like Anki's deck list (deck name, then "3 due, 20 new" or "Done for today"), the open deck marked by a felt-deep fill and an ivory bar, never red; under 60rem it folds into a "Switch deck" button over the card; switching swaps the card in place and the URL follows; the deck is read from its .apkg in the browser, so a first open shows a download line and a thin ivory progress bar; states: loading, downloading, not online yet, no decks, done for today (offers the next deck with cards waiting), failed with retry */
 /* Hallmark · answered · deck-switch shuffle (17 Dec 2026): switching decks on /study washes the tiles like a mahjong table: the card shrinks away, word tiles in up to twelve languages slide in around the old deck's word, swirl, close up face down and are pushed off, and one tile in the new deck's language turns face up with the card flip's lift, dust and clack, named under it; tile ink, never red; about 2.3s over the stage while the deck loads underneath; reduced motion skips it */
+/* Hallmark · answered · study page open to everyone (17 Dec 2026): every deck in the list, decks not owned greyed in the felt's second ink with a lock and "Locked"; a locked deck's tray is greyed with a lock on it and one ghost button, "Sample N cards", deals up to ten free cards on the same tray and buttons, nothing saved; no new motion */
 /* fonts.css is linked from base.html, with the two Latin files preloaded, so fonts start loading with the CSS */
 
 /* Tokens */
@@ -107,6 +108,9 @@ main:focus { outline: none; }
 .site-header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2xs) var(--space-lg); font-size: var(--text-sm); }
 .site-header nav a { color: var(--color-felt-ink-2); white-space: nowrap; padding-block: var(--space-xs);
   text-decoration: underline; text-decoration-color: transparent; transition: color var(--dur-micro) ease, text-decoration-color var(--dur-micro) ease; }
+/* Signed in: the account's email sits where "Sign in" was, as plain text, long addresses cut short */
+.signed-in { display: inline-flex; align-items: baseline; gap: 0.3em; min-inline-size: 0; max-inline-size: 100%; padding-block: var(--space-xs); color: var(--color-felt-ink-2); white-space: nowrap; }
+.signed-in-email { color: var(--color-felt-ink); overflow: hidden; text-overflow: ellipsis; max-inline-size: 22ch; }
 .logo:focus-visible, .site-header nav a:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
 
 .hero, .product-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; padding-block: var(--space-2xl); }
@@ -483,6 +487,22 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 .study-state-head { font: 700 var(--text-2xl)/1.15 var(--font-display); }
 .study-state p:not(.study-state-head) { color: var(--color-felt-ink-2); }
 .tray-skeleton { inline-size: 100%; min-block-size: 200px; opacity: 0.35; }
+/* Locked decks (not owned, or signed out): greyed in the list with a lock, a greyed tray with a lock in the stage,
+   and "Sample 10 cards" to try the deck's free sample cards. Grey is the felt's second ink, never red. */
+.deck-group { padding: var(--space-md) var(--space-md) var(--space-2xs); font-size: var(--text-sm); color: var(--color-felt-ink-2); }
+.deck-link.locked .deck-name, .deck-link.locked .deck-due { color: var(--color-felt-ink-2); }
+.deck-link.locked .deck-name { font-weight: 400; }
+.deck-lock, .title-lock { display: inline-block; }
+.deck-lock { inline-size: 0.8em; block-size: 0.8em; margin-inline-end: var(--space-xs); vertical-align: -0.02em; opacity: 0.8; }
+.study-lock { color: var(--color-felt-ink-2); }
+.title-lock { inline-size: 0.62em; block-size: 0.62em; margin-inline-end: var(--space-xs); vertical-align: 0.02em; }
+.tray-locked { inline-size: 100%; min-block-size: 200px; margin-bottom: 0; display: grid; place-items: center; opacity: 0.35; filter: grayscale(1); }
+.tray-lock { inline-size: 3.5rem; block-size: 3.5rem; color: var(--color-muted); }
+.study-sample-count { font-size: var(--text-sm); color: var(--color-felt-ink-2); }
+.study-sample-count b { font-size: var(--text-lg); color: var(--color-felt-ink); }
+.study-state-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
+.study-state-actions a { color: var(--color-felt-ink); }
+.study-state-actions a:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 2px; }
 @keyframes answer-in { from { opacity: 0; transform: translateY(6px); } }
 .study-more { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2xl); padding-top: var(--space-2xl); }
 .study-more h2, .library-name, .account-grid h3 { font: 700 var(--text-xl)/1.2 var(--font-display); color: var(--color-green); margin-bottom: var(--space-sm); }
@@ -565,6 +585,8 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .site-header { flex-wrap: wrap; padding-block: var(--space-sm); }
   .site-header nav { justify-content: flex-start; gap: 0 var(--space-md); }
   .site-header nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-block: 0; }
+  .signed-in { align-items: center; min-block-size: 44px; padding-block: 0; }
+  .signed-in-email { max-inline-size: 18ch; }
   .tray { padding: var(--space-lg) var(--space-md) var(--space-md); }
   /* phones: the tray needs the full width, so the arrows and the count sit in a row just above it */
   .felt-deck { row-gap: var(--space-sm); }
