@@ -327,6 +327,14 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - **It never slows the switch:** the new deck loads underneath while it plays (about 2.3s), and the card is dealt
   as the layer fades. Reduced motion skips it.
 
+## 2026-12-17, the shuffle reworked (Ethan's feedback)
+
+- **The tray stays and its own tiles are washed away,** so it reads as swapping the tiles in the tray for new
+  ones, not swapping cards. Tiles collide like real ones (a small rigid-box physics loop, transform only) and never
+  flip; some of the incoming tiles are face down from the start. The new card's tiles slide into their places.
+- Words in every script are tiles in the wash. Typeset words in the tray (until the tray itself puts every word on
+  a tile) become tiles at the spot where each word sat.
+
 
 ## 2026-12-17, the cradle keeps the tray; every word on a tile (Ethan's request)
 
