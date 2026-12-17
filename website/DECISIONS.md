@@ -253,3 +253,13 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
   Buyer, Exit).
 - Buyer view owns every non-hidden deck (none are on sale yet, so "only what was bought" would show nothing) and
   hides owner extras. Study answers in buyer view still save to the owner's own progress.
+
+## 2026-12-17, the study cradle (Ethan's request)
+
+- After each answer the next card swings in from the right and knocks the answered one out to the left, like the
+  end balls of a Newton's cradle, so answering feels like a hit, not a page swap. Both start together and the old
+  card always leads, so they never overlap; the stage clips them at its edges.
+- The arcs are small (20px up, 3° tilt) so the tray still reads as resting on the felt; the incoming card
+  rebounds 10px once and settles, no spring.
+- Show answer appears at once; the swing never delays the next answer. Answering mid-swing cuts the old swing.
+- Reduced motion: a crossfade in place.
