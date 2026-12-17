@@ -350,3 +350,18 @@ def test_form_posts_from_this_site_pass_with_null_origin(study_client):
     cross = {"origin": "null", "sec-fetch-site": "cross-site"}
     assert c.post("/auth/logout", headers=cross).status_code == 403
     assert c.post("/auth/logout", headers={"origin": "null"}).status_code == 403
+
+
+def test_study_audio_plays_only_when_asked_and_keys_are_labelled():
+    """Recordings never play on reveal; play buttons and a volume slider instead; answer buttons show their keys."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    js = (root / "static" / "study.js").read_text()
+    reveal = js[js.index("function reveal()"):js.index("function rate(")]
+    assert "play(" not in reveal and "setTimeout" not in reveal
+    assert "playButton('Play the word', 'W'" in js and "playButton('Play the sentence', 'S'" in js
+    assert "ce_volume" in js and "createGain" in js
+    html = (root / "templates" / "study.html").read_text()
+    for n, name in enumerate(("Again", "Hard", "Good", "Easy"), 1):
+        assert f'{name} <kbd>{n}</kbd>' in html
+    assert 'type="range"' in html and "data-volume" in html

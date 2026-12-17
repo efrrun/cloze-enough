@@ -445,6 +445,8 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 .rate-btn:active { transform: scale(0.97); }
 .rate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .rate-btn:focus-visible, .play:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
+.rate-name { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.rate-btn kbd, .play kbd { font-weight: 500; opacity: 0.7; }
 .rate-when { font: 400 var(--text-xs)/1 var(--font-body); color: var(--color-felt-reading); font-variant-numeric: tabular-nums; }
 .study-reveal:empty { display: none; }
 .study-answer { display: grid; gap: var(--space-xs); border-top: var(--rule-hair) solid var(--color-felt-line); padding-top: var(--space-lg);
@@ -462,6 +464,12 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
 .play { min-block-size: 40px; padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); background: transparent; color: var(--color-felt-ink);
   border: 1px solid var(--color-felt-line); font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro) ease, border-color var(--dur-micro) ease; }
 .play:active { background: var(--color-felt-deep); }
+.play { display: inline-flex; align-items: center; gap: var(--space-xs); }
+/* One volume for every recording: a quiet ivory range on the felt, beside today's counts */
+.study-volume { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-felt-ink-2); }
+.study-volume input { inline-size: 8rem; min-block-size: 24px; accent-color: var(--color-felt-ink); cursor: pointer; }
+.study-volume input:focus-visible { outline: 3px solid var(--color-focus-felt); outline-offset: 3px; }
+.study-volume output { min-inline-size: 3.5ch; text-align: end; font-variant-numeric: tabular-nums; color: var(--color-felt-ink); }
 .study-status { font-size: var(--text-sm); color: var(--color-felt-reading); min-block-size: 1.4em; }
 .study-state { display: grid; gap: var(--space-sm); justify-items: start; padding-block: var(--space-lg); }
 .study-state-head { font: 700 var(--text-2xl)/1.15 var(--font-display); }
@@ -566,7 +574,9 @@ kbd { font: 600 var(--text-xs)/1 var(--font-body); padding: var(--space-3xs) var
   .study { padding-block: var(--space-lg) var(--space-xl); }
   .rate { gap: var(--space-2xs); }
   .rate-btn { padding-inline: var(--space-2xs); }
-  .study-show kbd { display: none; }
+  .study-show kbd, .rate-btn kbd, .play kbd { display: none; }  /* phones have no keys to press */
+  .study-volume { flex-basis: 100%; }
+  .study-volume input { flex: 1; }
   .view-bar-desc { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .view-bar-inner { flex-wrap: nowrap; gap: var(--space-xs); }
   .view-bar-actions { flex-wrap: nowrap; }

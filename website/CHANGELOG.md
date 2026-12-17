@@ -1,5 +1,14 @@
 # Changelog (design)
 
+## 2026-12-17, study audio on request, volume, shortcut labels
+
+- `static/study.js`: the word and sentence recordings no longer play when the answer shows; "Play the word" (`W`)
+  and "Play the sentence" (`S`) buttons carry their key; one volume (`ce_volume` in localStorage) through a Web
+  Audio gain where there is one; `R` replaced by `W` and `S`.
+- `templates/study.html`: `.study-volume` range beside today's counts; `<kbd>` 1 to 4 on Again, Hard, Good, Easy;
+  `aria-keyshortcuts` on the show, answer and play buttons; keys help updated.
+- `static/style.css`: `.rate-name`, `.study-volume`, `kbd` in `.rate-btn` and `.play`; keys hidden under 40rem.
+
 ## 2026-12-16, the flip on every card
 
 - `templates/_flip.html` (new): `word_tile()`, the face-down word tile for typeset sentences.

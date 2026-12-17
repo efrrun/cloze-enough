@@ -5,6 +5,19 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+## 17 Dec 2026, study audio on request (thread "Add audio controls and shortcut labels to study")
+
+- **Ethan asked** that the back of the card and the example sentence stop playing by themselves, with buttons to
+  play them, one volume slider for every recording, and the shortcut keys written on Again, Hard, Good and Easy.
+- **Nothing plays on reveal.** The existing "Play the word" and "Play the sentence" pills stay and now show their
+  keys (`W`, `S`); `R` (replay what last played) went, since nothing plays first. The clack stays: it is the
+  tile landing, not a recording, and the slider leaves it alone.
+- **The slider sits beside today's counts**, not in the answer, so it stays put while cards change. It runs the
+  recordings through a Web Audio gain, because iPhones ignore an audio element's own volume.
+- **Key labels are small outlined `kbd`s** after each button's name, the same as "Show answer Space", and hide
+  under 40rem where there is no keyboard. Rejected: a separate legend row under the buttons (one more line on
+  the felt for something the buttons can say themselves).
+
 ## 16 Dec 2026, the flip on every card (thread "Make the tile flip consistent across languages")
 
 - **Ethan saw** today's Japanese card fade in with no dust and asked for absolutely everything to match. Deck
