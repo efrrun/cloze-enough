@@ -10,10 +10,10 @@
 {% if order %}
   <p>Your copy of <strong>{{ product.language }}: {{ product.product }}</strong> is ready.</p>
   <a class="btn btn-lg" href="{{ download_url }}">Download the deck</a>
-  <p class="fine">The file is <span class="file-name">{{ product.file }}</span>. This link works for {{ link_days }} days and up to {{ max_downloads }} downloads.
+  <p class="fine">The file is <span class="file-name">{{ product.file }}</span>. The link doesn't expire and has no download limit.
     {% if order.email_sent %}We've also emailed it to {{ order.email }}.{% endif %}
-    {% if request.state.user %}It's also in <a href="/account">Your decks</a>, where you can study it online and download it again any time.
-    {% else %}Lost it later? <a href="/resend">Get a new link</a>, or <a href="/signin?next=/account">sign in</a> with this email address to keep it in Your decks.{% endif %}</p>
+    {% if in_account %}It's in <a href="/account">Your decks</a> for {{ request.state.user.email }}, where you can study it online and download it again any time.
+    {% else %}<a href="/signin?next={{ signin_next | urlencode }}">Sign in with Google</a> to keep it in Your decks, where you can study it online and download it again any time.{% endif %}</p>
   <h2>Installing the deck</h2>
   <ol>
     <li>Open Anki on your computer.</li>

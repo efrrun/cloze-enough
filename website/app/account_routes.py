@@ -283,3 +283,45 @@ async def _study_page(request: Request, slug: str | None):
         "prefs": current["settings"] if current else None,
         "ready": bool(current and current["ready"]),
     })
+
+
+# ---------- Owner tools ----------
+
+def require_owner(request: Request) -> dict:
+    """Owner pages answer 404 to everyone else, like a missing page."""
+    if getattr(request.state, "owner", None) is None:
+        raise HTTPException(404)
+    return request.state.owner
+
+
+@router.get("/owner/customers", response_class=HTMLResponse)
+async def owner_customers(request: Request, q: str = "", owner: dict = Depends(require_owner)):
+    """Look up one buyer: their accounts, orders, decks and what's stopping access."""
+    from . import owner as tools
+
+    q = q.strip()[:254]
+    result = await tools.lookup(q) if q else None
+    response = _templates().TemplateResponse(request, "owner_customers.html", {
+        "q": q, "result": result,
+        "unlinked": None if q else await tools.unlinked_orders(),
+        "site_url": config.SITE_URL, "done": request.query_params.get("done"),
+        "catalog_names": {slug: p.name for slug, p in CATALOG.items()},
+    })
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@router.post("/owner/orders/{order_id}/link", dependencies=[Depends(same_origin)])
+async def owner_link_order(order_id: int, user_id: str = Form(""), q: str = Form(""),
+                           owner: dict = Depends(require_owner)):
+    from urllib.parse import quote
+
+    from . import owner as tools
+
+    if user_id == "none":
+        ok = await tools.unlink_order(order_id)
+    else:
+        ok = user_id.isdigit() and await tools.link_order(order_id, int(user_id))
+    done = "linked" if ok and user_id != "none" else "unlinked" if ok else "failed"
+    return RedirectResponse(f"/owner/customers?q={quote(q.strip()[:254])}&done={done}", status_code=303)

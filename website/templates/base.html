@@ -30,10 +30,10 @@
   {% if request.state.owner and request.state.view %}
   <div class="view-bar" role="region" aria-label="Public view">
     <div class="wrap view-bar-inner">
-      <p><strong>Public view.</strong> <span class="view-bar-desc">{% if request.state.view == "guest" %}This is the site for someone who isn't signed in.{% else %}This is the site for a signed-in buyer who owns every deck.{% endif %}</span></p>
+      <p><strong>Public view.</strong> <span class="view-bar-desc">{% if request.state.view == "guest" %}This is the site for someone who isn't signed in.{% elif request.state.view == "own" %}This is the site with only the decks this account bought.{% else %}This is the site for a signed-in buyer who owns every deck.{% endif %}</span></p>
       <form class="view-bar-actions" method="post" action="/owner/view">
         <input type="hidden" name="next" value="{{ request.url.path }}">
-        {% for key, label in public_views.items() %}<button class="view-btn" type="submit" name="view" value="{{ key }}" aria-pressed="{{ 'true' if key == request.state.view else 'false' }}">{% if key == "buyer" %}<span class="view-long">{{ label }}</span><span class="view-short" aria-hidden="true">Buyer</span>{% else %}{{ label }}{% endif %}</button>{% endfor %}
+        {% for key, label in public_views.items() %}<button class="view-btn" type="submit" name="view" value="{{ key }}" aria-pressed="{{ 'true' if key == request.state.view else 'false' }}">{% if key == "buyer" %}<span class="view-long">{{ label }}</span><span class="view-short" aria-hidden="true">Buyer</span>{% elif key == "own" %}<span class="view-long">{{ label }}</span><span class="view-short" aria-hidden="true">Mine</span>{% else %}{{ label }}{% endif %}</button>{% endfor %}
         <button class="view-btn view-exit" type="submit" name="view" value="off"><span class="view-long">Exit public view</span><span class="view-short" aria-hidden="true">Exit</span></button>
       </form>
     </div>

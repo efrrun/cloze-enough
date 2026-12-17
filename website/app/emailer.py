@@ -14,14 +14,17 @@ INSTALL_TEXT = (
 
 
 def _limits() -> str:
-    return f"valid for {config.DOWNLOAD_LINK_DAYS} days, up to {config.MAX_DOWNLOADS} downloads"
+    return "it doesn't expire and has no download limit"
 
 
 async def send_download_email(to: str, product_name: str, download_url: str) -> bool:
     subject = f"Your download: {product_name}"
     text = (
         f"Thanks for buying {product_name}!\n\n"
-        f"Download it here (link {_limits()}):\n{download_url}\n\n"
+        f"Download it here ({_limits()}):\n{download_url}\n\n"
+        f"It's also in Your decks at {config.SITE_URL}/account when you sign in with Google "
+        "(the account you bought with, or one using this email address), where you can "
+        "study it online and download it again any time.\n\n"
         + INSTALL_TEXT
         + f"Questions? Reply to {config.SUPPORT_EMAIL}.\n"
     )
@@ -32,7 +35,7 @@ async def send_relink_email(to: str, links: list[tuple[str, str]]) -> bool:
     """Email fresh download links. links is a list of (product name, url)."""
     lines = "\n\n".join(f"{name}:\n{url}" for name, url in links)
     text = (
-        f"Here are new download links for your decks (each link {_limits()}). "
+        f"Here are new download links for your decks (each link: {_limits()}). "
         "Any older links for these decks no longer work.\n\n"
         f"{lines}\n\n"
         + INSTALL_TEXT

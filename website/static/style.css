@@ -398,6 +398,25 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .table-scroll { overflow-x: auto; }
 .copy-link { font: inherit; font-size: var(--text-xs); inline-size: 16em; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-muted); border-radius: 6px; background: var(--color-field); color: var(--color-ink); }
 .copy-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+/* Owner customer lookup (/owner/customers): the orders page's tables, a search row, ruled account blocks, problems in ink with a green rule for notes; red stays off */
+.lookup-form { display: grid; gap: var(--space-xs); max-width: 44rem; }
+.lookup-form label { font-weight: 600; }
+.lookup-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.lookup-row input { flex: 1 1 18rem; min-width: 0; min-block-size: 44px; font: inherit; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-card); background: var(--color-field); color: var(--color-ink); }
+.lookup-row input:focus-visible, .lookup-link select:focus-visible, .lookup a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+.lookup-done { margin-top: var(--space-lg); font-weight: 600; color: var(--color-green); }
+.lookup-account { border-top: 1px solid var(--color-rule); padding-block: var(--space-lg); }
+.lookup-account h3 { font: 700 var(--text-lg)/1.25 var(--font-display); color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
+.lookup-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--space-sm) var(--gap-columns); margin: var(--space-md) 0; }
+.lookup-facts dt { font-size: var(--text-sm); color: var(--color-muted); }
+.lookup-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.lookup-issues { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-xs); max-width: 72ch; }
+.lookup-issues li { padding-left: var(--space-sm); border-left: 3px solid var(--color-ink-2); white-space: normal; }
+.lookup-issues li.issue-note { border-left-color: var(--color-green); color: var(--color-ink-2); }
+.admin .lookup-issue-row td { white-space: normal; padding-top: 0; }
+.lookup-link { display: flex; gap: var(--space-xs); align-items: center; }
+.lookup-link select { font: inherit; font-size: var(--text-sm); min-block-size: 36px; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-muted); border-radius: 6px; background: var(--color-field); color: var(--color-ink); max-inline-size: 16rem; }
+.lookup-link .btn-quiet:not(.btn) { min-block-size: 36px; padding-inline: var(--space-md); }
 
 /* Study online (/study/<deck>): the felt holds the session. One tray, the card on it, the answer under the
    buttons so the buttons never move when it appears. Answer buttons are ivory outlines on the felt, never red. */

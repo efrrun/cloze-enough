@@ -7,14 +7,20 @@
   <div class="product-info">
     <h1>{{ product.language }}: {{ product.product }}</h1>
     <p class="lead">{{ product.tagline }}</p>
-    {% if product.available %}
+    {% if product.available and not request.state.user %}
+    <div class="buy">
+      <a class="btn btn-lg" href="/signin?next={{ ('/decks/' ~ product.slug) | urlencode }}">Sign in to buy for {{ product.price_display }}</a>
+    </div>
+    <p class="fine">Purchases are kept with your Google account, so the deck is yours to study online and download on any device.
+      Sales tax is calculated at checkout.</p>
+    {% elif product.available %}
     <form action="/checkout" method="post" class="buy">
       <input type="hidden" name="slug" value="{{ product.slug }}">
       <label class="consent"><input type="checkbox" name="consent" value="yes" required>
         I want the download straight away, and I understand that once it's delivered I can't cancel or get a refund unless the deck is faulty.</label>
       <button class="btn btn-lg" type="submit">Buy for {{ product.price_display }}</button>
     </form>
-    <p class="fine">One-time payment. Sales tax is calculated at checkout. You'll get a download link straight away{% if can_email %} and by email{% endif %}.
+    <p class="fine">One-time payment, kept with {{ request.state.user.email or "your account" }}. Sales tax is calculated at checkout. You'll get a download link straight away{% if can_email %} and by email{% endif %}.
       All sales are final; faulty decks are fixed or refunded (<a href="/refunds">refund policy</a>).</p>
     {% else %}
     <div class="buy">
