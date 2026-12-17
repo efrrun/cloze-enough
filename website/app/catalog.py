@@ -12,6 +12,7 @@ from . import config
 
 
 HERO_CARDS = 3  # sample cards on the felt of each deck page; the rest go in "More cards"
+STUDY_SAMPLE = 10  # cards anyone can try on the study page without owning the deck
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ class Product:
     sample_sentence: dict = field(default_factory=dict)  # {"before","word","after","translation"}
     screenshots: list[str] = field(default_factory=list)  # paths under /static
     preview_cards: list[dict] = field(default_factory=list)  # from previews/<slug>.json
+    sample_cards: list[dict] = field(default_factory=list)  # previews/<slug>.json "sample", for the study page
     # The deck's own words for each set in SAMPLE_MEANINGS, in the same order, shown on the home page's deck rows
     sample_words: list[list[str]] = field(default_factory=list)
     hidden: bool = False  # left off the home page and sitemap, and not indexed
@@ -57,6 +59,13 @@ class Product:
         return [self.hero_card] if self.hero_card else []
 
     @property
+    def study_sample(self) -> list[dict]:
+        """The free sample on the study page: the previews file's "sample" (written by
+        scripts/make_previews.py), else the deck page's cards, at most STUDY_SAMPLE."""
+        cards = self.sample_cards or self.preview_cards or ([self.hero_card] if self.hero_card else [])
+        return cards[:STUDY_SAMPLE]
+
+    @property
     def available(self) -> bool:
         return bool(self.stripe_price_id)
 
@@ -75,7 +84,8 @@ def load_catalog() -> dict[str, Product]:
     products = {}
     for item in raw["products"]:
         if item["slug"] in previews:
-            item = {**item, "preview_cards": json.loads(previews[item["slug"]])["cards"]}
+            data = json.loads(previews[item["slug"]])
+            item = {**item, "preview_cards": data["cards"], "sample_cards": data.get("sample", [])}
         p = Product(**item)
         products[p.slug] = p
     return products
