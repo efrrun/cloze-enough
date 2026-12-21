@@ -469,8 +469,8 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .study-card .hint { font-size: var(--text-sm); color: var(--color-felt-ink-2); }
 .js .study-card.revealed .hint { visibility: hidden; }
 .study-actions { display: grid; }
-/* The shuffle (switching decks): the tray stays, its tiles come loose and are washed round it with tiles from other
-   languages (some face down), knocking into each other and never turning over; then the pile is swept off and the
+/* The shuffle (switching decks): the tray stays, its tiles come loose and two unseen palms wash them round the pile's
+   edge with tiles from other languages (some face down), knocking into each other and never turning over; then the pile is swept off and the
    new card's tiles slide in to their places. A little physics in study.js moves .pile-body by transform only. */
 .study-main { position: relative; }
 .study-stage.shuffling { visibility: hidden; }

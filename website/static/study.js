@@ -626,17 +626,20 @@
   player.addEventListener('ended', playNext);
 
   // ---- The shuffle: switching decks washes the tiles like a mahjong table ----
-  // The tray stays where it is. Its tiles (every word in it, in any script) come loose and are washed
-  // round the tray by two unseen hands together with tiles from other languages, some face down: they
-  // slide, knock into each other and spin, and never turn over. Once the new deck's card is ready the
-  // pile is swept off to the left and the new card's tiles slide in from the right into their places,
-  // pushing any stragglers aside. It runs over the stage (aria-hidden) while the new deck loads
-  // underneath, for at least 1.3s and at most 3.2s of washing. Reduced motion, or no Web Animations:
-  // no shuffle, the card changes in place.
+  // The tray stays where it is. Its tiles (every word in it, in any script) come loose, a few tiles from other
+  // languages are slid in from the sides, and two unseen hands wash the pile the way players do: palms flat on the
+  // felt, circling the pile in the same direction, half a turn apart. The hands only ever touch the outside of the
+  // pile; the tiles nearer the middle move only when their neighbours knock into them. Tiles slide with felt
+  // friction, turn only as hard as a knock turns them (never faster than SPIN_MAX) and never turn over. Once the new
+  // deck's card is ready, one hand sweeps the pile off to the left and the new card's tiles slide in behind it to
+  // their places. It runs over the stage (aria-hidden) while the new deck loads underneath, for at least 1.7s and at
+  // most 3.2s of washing. Reduced motion, or no Web Animations: no shuffle, the card changes in place.
   var pile = [];
   try { pile = JSON.parse(document.getElementById('study-pile').textContent); } catch (e) {}
   var mainEl = root.querySelector('.study-main'), shuffling = null;
-  var WASH_MIN = 1300, WASH_MAX = 3200, SETTLE_MAX = 1800;
+  var WASH_MIN = 1700, WASH_MAX = 3200, SETTLE_MAX = 1800;
+  var FELT = 1100, FELT_SPIN = 9, SPIN_MAX = 2, SPEED_MAX = 560;  // px/s², rad/s², rad/s, px/s
+  var HAND_TURN = 2.6, HAND_PRESS = 0.4;  // seconds per circle; how far a palm reaches into the pile, in palm radii
 
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function langOf(s) { return pile.filter(function (p) { return p.slug === s; })[0]; }
@@ -681,7 +684,7 @@
     return out;
   }
 
-  // ---- A little 2D physics: tiles are boxes that slide on the felt, collide and spin ----
+  // ---- A little 2D physics: tiles are boxes that slide on the felt and knock into each other ----
   function Body(elm, x, y, w, h, a) {
     this.el = elm; this.x = x; this.y = y; this.w = w; this.h = h; this.a = a || 0;
     this.vx = 0; this.vy = 0; this.va = 0; this.m = w * h; this.im = 1 / this.m;
@@ -699,33 +702,80 @@
     var u = this.axes();
     return Math.abs(ax[0] * u[0][0] + ax[1] * u[0][1]) * this.w / 2 + Math.abs(ax[0] * u[1][0] + ax[1] * u[1][1]) * this.h / 2;
   };
+  Body.prototype.corners = function () {
+    var u = this.axes(), hw = this.w / 2, hh = this.h / 2, b = this;
+    return [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(function (s) {
+      return [b.x + u[0][0] * hw * s[0] + u[1][0] * hh * s[1], b.y + u[0][1] * hw * s[0] + u[1][1] * hh * s[1]];
+    });
+  };
+  Body.prototype.velAt = function (px, py) { return [this.vx - this.va * (py - this.y), this.vy + this.va * (px - this.x)]; };
+  Body.prototype.kick = function (jx, jy, px, py) {  // an impulse at a point
+    this.vx += jx * this.im; this.vy += jy * this.im;
+    this.va += ((px - this.x) * jy - (py - this.y) * jx) * this.ii;
+  };
+  function cross(rx, ry, nx, ny) { return rx * ny - ry * nx; }
+  // The point where one box presses into the other: the deepest corner, or the middle of two (edge on edge).
+  function deepest(B, nx, ny, sign) {
+    var cs = B.corners(), d = cs.map(function (c) { return sign * (c[0] * nx + c[1] * ny); });
+    var lo = Math.min.apply(null, d), x = 0, y = 0, k = 0;
+    cs.forEach(function (c, i) { if (d[i] - lo < 1.5) { x += c[0]; y += c[1]; k++; } });
+    return [x / k, y / k];
+  }
+  // Tile on tile: a dull knock (little bounce) with friction at the contact, so a glancing blow turns a tile
+  // only as much as the blow itself would.
   function collide(A, B) {
-    var dx = B.x - A.x, dy = B.y - A.y;
-    if (Math.abs(dx) > (A.w + A.h + B.w + B.h) / 2 || Math.abs(dy) > (A.w + A.h + B.w + B.h) / 2) return;
+    var dx = B.x - A.x, dy = B.y - A.y, reach = (A.w + A.h + B.w + B.h) / 2;
+    if (Math.abs(dx) > reach || Math.abs(dy) > reach) return;
     var best = null, axes = A.axes().concat(B.axes());
     for (var i = 0; i < 4; i++) {
       var ax = axes[i], d = dx * ax[0] + dy * ax[1];
       var o = A.extent(ax) + B.extent(ax) - Math.abs(d);
       if (o <= 0) return;  // a gap on this axis: no contact
-      if (!best || o < best.o) best = { o: o, nx: d < 0 ? -ax[0] : ax[0], ny: d < 0 ? -ax[1] : ax[1] };
+      if (!best || o < best.o) best = { o: o, i: i, nx: d < 0 ? -ax[0] : ax[0], ny: d < 0 ? -ax[1] : ax[1] };
     }
-    var n = best, sum = A.im + B.im;
+    var nx = best.nx, ny = best.ny, sum = A.im + B.im;
     if (!sum) return;
-    A.x -= n.nx * n.o * A.im / sum * 0.8; A.y -= n.ny * n.o * A.im / sum * 0.8;
-    B.x += n.nx * n.o * B.im / sum * 0.8; B.y += n.ny * n.o * B.im / sum * 0.8;
-    // Contact point: B's corner deepest into A (or A's into B), else halfway
-    var px = (A.x + B.x) / 2, py = (A.y + B.y) / 2;
-    var ra = [px - A.x, py - A.y], rb = [px - B.x, py - B.y];
-    var vax = A.vx - A.va * ra[1], vay = A.vy + A.va * ra[0], vbx = B.vx - B.va * rb[1], vby = B.vy + B.va * rb[0];
-    var vn = (vbx - vax) * n.nx + (vby - vay) * n.ny;
-    if (vn >= 0) return;
-    var ca = ra[0] * n.ny - ra[1] * n.nx, cb = rb[0] * n.ny - rb[1] * n.nx;
-    var j = -(1 + 0.3) * vn / (sum + ca * ca * A.ii + cb * cb * B.ii);
-    A.vx -= j * n.nx * A.im; A.vy -= j * n.ny * A.im; A.va -= j * ca * A.ii;
-    B.vx += j * n.nx * B.im; B.vy += j * n.ny * B.im; B.va += j * cb * B.ii;
-    // a glancing knock also sets them turning
-    var tx = -n.ny, ty = n.nx, vt = (vbx - vax) * tx + (vby - vay) * ty;
-    A.va += vt * 0.0009 * (B.im ? 1 : 0) * Math.sign(ca || 1); B.va -= vt * 0.0009 * (A.im ? 1 : 0) * Math.sign(cb || 1);
+    var p = best.i < 2 ? deepest(B, nx, ny, 1) : deepest(A, nx, ny, -1);
+    var corr = Math.max(0, best.o - 1) * 0.5 / sum;  // part of the overlap, split by mass
+    A.x -= nx * corr * A.im; A.y -= ny * corr * A.im; B.x += nx * corr * B.im; B.y += ny * corr * B.im;
+    var ra = [p[0] - A.x, p[1] - A.y], rb = [p[0] - B.x, p[1] - B.y];
+    var va = A.velAt(p[0], p[1]), vb = B.velAt(p[0], p[1]);
+    var rvx = vb[0] - va[0], rvy = vb[1] - va[1], vn = rvx * nx + rvy * ny;
+    var bias = Math.min(best.o * 8, 120);  // overlapping tiles ease apart
+    if (vn >= bias) return;
+    var ca = cross(ra[0], ra[1], nx, ny), cb = cross(rb[0], rb[1], nx, ny);
+    var j = (vn < 0 ? -(1 + 0.12) * vn : 0) + Math.max(0, bias - Math.max(vn, 0));
+    j /= sum + ca * ca * A.ii + cb * cb * B.ii;
+    A.kick(-j * nx, -j * ny, p[0], p[1]); B.kick(j * nx, j * ny, p[0], p[1]);
+    var tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
+    var ta = cross(ra[0], ra[1], tx, ty), tb = cross(rb[0], rb[1], tx, ty);
+    var jt = -vt / (sum + ta * ta * A.ii + tb * tb * B.ii);
+    jt = Math.max(-0.3 * j, Math.min(0.3 * j, jt));
+    A.kick(-jt * tx, -jt * ty, p[0], p[1]); B.kick(jt * tx, jt * ty, p[0], p[1]);
+  }
+  // A palm (or the edge of a hand) pressing on a tile: n points from the hand into the tile, p is where they touch.
+  // The palm pushes the tile out of itself and drags it along a little by friction; it has no mass to give way.
+  function press(b, c, hvx, hvy, mu) {
+    var v = b.velAt(c.px, c.py), rvx = v[0] - hvx, rvy = v[1] - hvy, vn = rvx * c.nx + rvy * c.ny;
+    var want = Math.min(c.pen * 14, 360);  // how fast the tile should be leaving the palm
+    if (vn >= want) return;
+    var rn = cross(c.px - b.x, c.py - b.y, c.nx, c.ny), j = (want - vn) / (b.im + rn * rn * b.ii);
+    b.kick(j * c.nx, j * c.ny, c.px, c.py);
+    var tx = -c.ny, ty = c.nx, vt = rvx * tx + rvy * ty, rt = cross(c.px - b.x, c.py - b.y, tx, ty);
+    var jt = Math.max(-mu * j, Math.min(mu * j, -vt / (b.im + rt * rt * b.ii)));
+    b.kick(jt * tx, jt * ty, c.px, c.py);
+    if (c.pen > 6) { b.x += c.nx * (c.pen - 6); b.y += c.ny * (c.pen - 6); }
+  }
+  function palmOn(b, hx, hy, r) {  // a round palm at (hx, hy) against the box b, or null
+    var c = Math.cos(b.a), s = Math.sin(b.a), dx = hx - b.x, dy = hy - b.y;
+    var lx = dx * c + dy * s, ly = -dx * s + dy * c, hw = b.w / 2, hh = b.h / 2;
+    var qx = Math.max(-hw, Math.min(hw, lx)), qy = Math.max(-hh, Math.min(hh, ly));
+    var ex = lx - qx, ey = ly - qy, d = Math.sqrt(ex * ex + ey * ey), nx, ny, pen;
+    if (d > r) return null;
+    if (d > 1e-6) { nx = -ex / d; ny = -ey / d; pen = r - d; }
+    else if (hw - Math.abs(lx) < hh - Math.abs(ly)) { nx = lx > 0 ? -1 : 1; ny = 0; pen = r + hw - Math.abs(lx); }
+    else { nx = 0; ny = ly > 0 ? -1 : 1; pen = r + hh - Math.abs(ly); }
+    return { nx: nx * c - ny * s, ny: nx * s + ny * c, px: b.x + qx * c - qy * s, py: b.y + qx * s + qy * c, pen: pen };
   }
 
   function endShuffle() {
@@ -793,7 +843,8 @@
     units.forEach(function (u) {
       add(u.el, u.rect.left - sr.left + u.rect.width / 2, u.rect.top - sr.top + u.rect.height / 2, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height);
     });
-    // Tiles from other languages slide in from both sides until the pile fills about a third of the tray.
+    // Tiles from other languages are slid in from both sides, as a hand would push them in from the table,
+    // until the pile fills about a third of the tray. Some are face down. They come in flat, without turning.
     var others = pile.filter(function (p) { return p.slug !== from; }).sort(function () { return Math.random() - 0.5; });
     var area = bodies.reduce(function (s, b) { return s + b.m; }, 0), k = 0, most = W < 420 ? 9 : 16;
     while (k < most && (area < W * H * 0.34 || k < 5)) {
@@ -805,16 +856,21 @@
         t.appendChild(fl);
       } else t = el('span', 'tile tile-word', word);
       box.appendChild(t);
-      var side = k % 2 ? 1 : -1, y = R.t + H * (0.15 + Math.random() * 0.7);
-      var b = add(box, side > 0 ? R.r + 80 + Math.random() * 60 : R.l - 80 - Math.random() * 60, y, null, null, (Math.random() - 0.5) * 1.2);
-      b.vx = -side * (520 + Math.random() * 260); b.vy = (cy - y) * (0.6 + Math.random() * 0.6); b.va = (Math.random() - 0.5) * 6;
-      b.inside = false; b.delay = k * 0.05;
+      var side = k % 2 ? 1 : -1, y = R.t + H * (0.2 + Math.random() * 0.6);
+      var b = add(box, side > 0 ? R.r + 60 + Math.random() * 50 : R.l - 60 - Math.random() * 50, y, null, null, (Math.random() - 0.5) * 0.25);
+      b.feed = { dir: -side, stop: cx - side * W * (0.1 + Math.random() * 0.16), vy: (cy - y) * 0.5 };
+      b.inside = false; b.delay = 0.08 * Math.floor(k / 2) + Math.random() * 0.05;
       area += b.m; k++;
     }
 
     var state = { layer: layer, raf: 0, arrived: false, typeset: false, watch: null };
     shuffling = state;
     var t0 = performance.now(), last = t0, settleAt = 0, incoming = [], ready = null;
+
+    // The two palms: round, about the size of a hand flat on the table, circling the pile's edge.
+    var sizes = bodies.map(function (b) { return Math.max(b.w, b.h); }).sort(function (a, b) { return a - b; });
+    var palm = Math.max(30, Math.min(52, (sizes[sizes.length >> 1] || 48) * 0.9));
+    var turn = Math.PI / 2, rx = W * 0.3, ry = H * 0.3, hands = [{}, {}], sweep = null, group = 0, firstX = Infinity;
 
     // The new deck's content arrives in the hidden stage; when it is more than a loading line, it's ready.
     function check() {
@@ -828,66 +884,101 @@
 
     function settle(now) {
       settleAt = now;
+      var edge = R.l;  // the edge of one hand comes down just right of the pile and sweeps it off
+      bodies.forEach(function (b) { if (!b.gone && b.inside) edge = Math.max(edge, b.x + b.extent([1, 0])); });
+      sweep = { x: Math.min(R.r, edge) + 4, v: 0 };
       var card = ready && ready.matches('.study-card') ? ready : null;
       if (!card) return;
       if (card.getAnimations) card.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
-      var nu = trayTiles(card), dx = W + 120;
+      var nu = trayTiles(card);
       state.typeset = nu.some(function (u) { return u.typeset; });
-      nu.forEach(function (u, i) {
+      nu.forEach(function (u) {
         var tx = u.rect.left - sr.left + u.rect.width / 2, ty = u.rect.top - sr.top + u.rect.height / 2;
-        var b = add(u.el, tx + dx + (ty - R.t) * 0.15, ty + (Math.random() - 0.5) * 10, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height, (Math.random() - 0.5) * 0.3);
-        b.tx = tx; b.ty = ty; b.im = 0; b.ii = 0; b.kin = true; b.delay = (now - t0) / 1000 + (ty - R.t) / 900;
+        firstX = Math.min(firstX, tx - u.rect.width / 2);
+        var b = add(u.el, tx + W + 2 * palm, ty, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height);
+        b.tx = tx; b.ty = ty; b.im = 0; b.ii = 0; b.kin = true;
         incoming.push(b);
       });
+      group = W + 2 * palm;
+    }
+
+    // Where the palms circle: an ellipse just round the pile's outline (ignoring the odd stray), so a palm reaches
+    // a little way into the outer tiles and never into the middle.
+    function outline(h) {
+      var xs = [], ys = [];
+      bodies.forEach(function (b) {
+        if (b.gone || b.kin || b.feed || !b.inside) return;
+        xs.push(Math.abs(b.x - cx) + b.extent([1, 0])); ys.push(Math.abs(b.y - cy) + b.extent([0, 1]));
+      });
+      if (!xs.length) return;
+      xs.sort(function (a, b) { return a - b; }); ys.sort(function (a, b) { return a - b; });
+      var q = Math.min(xs.length - 1, Math.floor(xs.length * 0.85));
+      var reach = palm * (1 - HAND_PRESS), f = Math.min(1, h / 0.25);
+      rx += (Math.min(xs[q] + reach, W / 2 + palm * 0.5) - rx) * f;
+      ry += (Math.min(ys[q] + reach, H / 2 + palm * 0.5) - ry) * f;
     }
 
     function step(now) {
       var dt = Math.min(0.033, (now - last) / 1000), el0 = (now - t0) / 1000; last = now;
       if (!settleAt && ((ready && now - t0 > WASH_MIN) || now - t0 > WASH_MAX)) settle(now);
-      var settling = !!settleAt, ts = settling ? (now - settleAt) / 1000 : 0;
-      var n = 4, h = dt / n;
-      // two hands circling the tray in the same direction, half a turn apart
-      var om = Math.PI * 2 / 2.2, hands = [];
-      if (!settling) for (var q = 0; q < 2; q++) {
-        var ang = el0 * om + q * Math.PI, hx = cx + Math.cos(ang) * W * 0.28, hy = cy + Math.sin(ang) * H * 0.3;
-        hands.push({ x: hx, y: hy, vx: -Math.sin(ang) * om * W * 0.28, vy: Math.cos(ang) * om * H * 0.3 });
-      }
-      var reach = Math.max(70, Math.min(150, W * 0.22));
+      var settling = !!settleAt, n = 4, h = dt / n;
+      outline(dt);
       for (var s = 0; s < n; s++) {
+        var tm = el0 - dt + (s + 1) * h;
+        // the palms ease into their circling, then keep a steady pace; they lift once the sweep starts
+        var om = Math.PI * 2 / HAND_TURN * Math.min(1, Math.max(0, tm - 0.15) / 0.5);
+        turn += om * h;
+        hands.forEach(function (hd, q) {
+          var ang = turn + q * Math.PI, x = cx + Math.cos(ang) * rx, y = cy + Math.sin(ang) * ry;
+          hd.vx = hd.x == null ? 0 : (x - hd.x) / h; hd.vy = hd.y == null ? 0 : (y - hd.y) / h;
+          hd.x = x; hd.y = y; hd.on = !settling && tm > 0.15;
+        });
+        if (sweep) { sweep.v = -1150 * Math.min(1, (tm - (settleAt - t0) / 1000) * 3); sweep.x += sweep.v * h; }
+        if (incoming.length && sweep) group = Math.max(0, Math.min(group, sweep.x + palm * 0.4 - firstX));
+
         bodies.forEach(function (b) {
           if (b.gone) return;
-          if (b.kin) {
-            if (el0 < b.delay) return;
-            var w = 16;  // a firm slide into its place, no overshoot
-            b.vx += (w * w * (b.tx - b.x) - 2 * w * b.vx) * h; b.vy += (w * w * (b.ty - b.y) - 2 * w * b.vy) * h;
-            b.va += (w * w * (0 - b.a) - 2 * w * b.va) * h;
-          } else if (b.delay && el0 < b.delay) return;
-          else if (!settling) {
-            hands.forEach(function (hd) {
-              var ex = b.x - hd.x, ey = b.y - hd.y, d = Math.sqrt(ex * ex + ey * ey);
-              if (d > reach) return;
-              var f = (1 - d / reach) * 7 * h;
-              b.vx += (hd.vx - b.vx) * f; b.vy += (hd.vy - b.vy) * f;
-              b.va += (ex * hd.vy - ey * hd.vx) / (reach * reach) * f * 1.5;
-            });
-            b.vx += (cx - b.x) * 1.2 * h; b.vy += (cy - b.y) * 1.2 * h;  // the pile keeps to the middle
+          if (b.kin) {  // the new card's tiles: slid in as one row behind the sweeping hand, square to the tray
+            var w = 14;
+            b.vx += (w * w * (b.tx + group - b.x) - 2 * w * b.vx) * h; b.vy += (w * w * (b.ty - b.y) - 2 * w * b.vy) * h;
+            b.x += b.vx * h; b.y += b.vy * h;
+            return;
+          }
+          if (b.delay && tm < b.delay) return;
+          if (b.feed) {  // pushed in from the side at a hand's pace until it reaches the pile's edge
+            b.vx += (b.feed.dir * 380 - b.vx) * Math.min(1, 12 * h); b.vy += (b.feed.vy - b.vy) * Math.min(1, 6 * h);
+            if ((b.x - b.feed.stop) * b.feed.dir > 0 || tm > 1.2 || settling) b.feed = null;
           } else {
-            b.vx -= 3400 * h * Math.min(1, ts * 4);  // swept off to the left
-          }
-          var damp = Math.exp(-(b.kin ? 0 : settling ? 1 : 2.2) * h), spin = Math.exp(-3 * h);
-          b.vx *= damp; b.vy *= damp; b.va *= spin;
-          b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h;
-          if (!b.kin) {  // the tray's rim (open on the left once the pile is swept off)
-            var ex2 = b.extent([1, 0]), ey2 = b.extent([0, 1]);
-            if (!b.inside && b.x - ex2 > R.l && b.x + ex2 < R.r) b.inside = true;
-            if (b.inside) {
-              if (b.x - ex2 < R.l && !settling) { b.x = R.l + ex2; b.vx = Math.abs(b.vx) * 0.35; }
-              if (b.x + ex2 > R.r) { b.x = R.r - ex2; b.vx = -Math.abs(b.vx) * 0.35; }
+            hands.forEach(function (hd) {
+              if (!hd.on) return;
+              var c = palmOn(b, hd.x, hd.y, palm);
+              if (c) press(b, c, hd.vx, hd.vy, 0.5);
+            });
+            if (sweep) {
+              var cs = b.corners(), mx = Math.max(cs[0][0], cs[1][0], cs[2][0], cs[3][0]);
+              if (mx > sweep.x) {
+                var pt = deepest(b, 1, 0, -1);
+                press(b, { nx: -1, ny: 0, px: pt[0], py: pt[1], pen: mx - sweep.x }, sweep.v, 0, 0.2);
+              }
             }
-            if (b.y - ey2 < R.t) { b.y = R.t + ey2; b.vy = Math.abs(b.vy) * 0.35; }
-            if (b.y + ey2 > R.b) { b.y = R.b - ey2; b.vy = -Math.abs(b.vy) * 0.35; }
           }
-          if (settling && !b.kin) {
+          // felt friction: sliding and turning slow down at a steady rate and stop
+          var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy), lim = sweep ? 1300 : SPEED_MAX;
+          var keep = sp > 0 ? Math.max(0, Math.min(sp, lim) - (b.feed ? 0 : FELT * h)) / sp : 0;
+          b.vx *= keep; b.vy *= keep;
+          var sa = Math.abs(b.va), sl = Math.max(0, Math.min(sa, SPIN_MAX) - FELT_SPIN * h);
+          b.va = sa ? b.va / sa * sl : 0;
+          b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h;
+          // the tray's rim (open on the left once the sweep starts)
+          var ex2 = b.extent([1, 0]), ey2 = b.extent([0, 1]);
+          if (!b.inside && b.x - ex2 > R.l && b.x + ex2 < R.r) b.inside = true;
+          if (b.inside) {
+            if (b.x - ex2 < R.l && !sweep) { b.x = R.l + ex2; b.vx = Math.abs(b.vx) * 0.2; }
+            if (b.x + ex2 > R.r) { b.x = R.r - ex2; b.vx = -Math.abs(b.vx) * 0.2; }
+          }
+          if (b.y - ey2 < R.t) { b.y = R.t + ey2; b.vy = Math.abs(b.vy) * 0.2; }
+          if (b.y + ey2 > R.b) { b.y = R.b - ey2; b.vy = -Math.abs(b.vy) * 0.2; }
+          if (sweep) {
             b.op = 1 - Math.max(0, R.l - (b.x + b.w / 2)) / 60;
             if (b.op <= 0) { b.gone = true; b.el.remove(); }
           }
@@ -896,14 +987,14 @@
           for (var i = 0; i < bodies.length; i++)
             for (var j = i + 1; j < bodies.length; j++) {
               var A = bodies[i], B = bodies[j];
-              if (A.gone || B.gone || (A.kin && B.kin) || (A.delay > el0) || (B.delay > el0)) continue;
+              if (A.gone || B.gone || (A.kin && B.kin) || (A.delay > tm) || (B.delay > tm)) continue;
               collide(A, B);
             }
       }
       bodies.forEach(function (b) { if (!b.gone) b.draw(); });
       if (settling) {
         var left = bodies.filter(function (b) { return !b.gone && !b.kin; }).length;
-        var home = incoming.every(function (b) { return Math.abs(b.x - b.tx) < 0.6 && Math.abs(b.y - b.ty) < 0.6 && Math.abs(b.vx) + Math.abs(b.vy) < 12 && el0 > b.delay; });
+        var home = incoming.every(function (b) { return Math.abs(b.x - b.tx) < 0.6 && Math.abs(b.y - b.ty) < 0.6 && Math.abs(b.vx) + Math.abs(b.vy) < 12; });
         if ((!left && home) || now - settleAt > SETTLE_MAX) {
           if (incoming.length) state.arrived = true;
           if (!incoming.length && ghost) ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease', fill: 'forwards' });

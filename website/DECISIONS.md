@@ -5,6 +5,17 @@ rejected because it clashed with the set direction (ivory mahjong: jade felt ban
 prices, Buy and the turned-over word). The direction itself was chosen by Ethan on 15 Dec 2026; see
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
+
+## 21 Dec 2026, the shuffle washes like hands (Ethan's feedback)
+
+- **Some tiles spun fast and out of step with the rest.** The old loop pushed every tile within reach of a hand,
+  pulled the whole pile to the middle, and gave glancing knocks an extra spin. Now the palms circle the pile's
+  outline and reach only into the outer tiles, the way players wash mahjong tiles; the middle moves only by
+  knocks; knocks carry friction at the real contact point; felt friction stops tiles; turning is capped at 2 rad/s.
+- Washing is 0.4s longer (1.7s at least) so the palms get through about half a circle before the sweep.
+- Kept: tray stays, other languages' tiles join, some face down, nothing turns over, new tiles slide into place.
+- Hallmark checked for the motion rules (transform and opacity only, reduced-motion fallback); not a Hallmark
+  run, since this edits an existing design in its own system.
 ## 17 Dec 2026, study audio on request (thread "Add audio controls and shortcut labels to study")
 
 - **Ethan asked** that the back of the card and the example sentence stop playing by themselves, with buttons to
