@@ -1,5 +1,16 @@
 # Changelog (design)
 
+## 2026-12-21, the shuffle washes like hands
+
+- `static/study.js`: the shuffle's physics reworked. The two hands are now round palms that circle just round the
+  pile's outline (`outline()`, `palmOn()`, `press()`) and touch only the outer tiles; the pull to the middle is
+  gone, so inner tiles move only through knocks. Tile-on-tile contacts use the real contact point with friction
+  (`deepest()`, `collide()`), the random spin kick is gone, felt friction slows tiles to a stop, and turning is
+  capped at `SPIN_MAX` (2 rad/s). Other languages' tiles are pushed in flat at a hand's pace; the sweep is the
+  edge of a hand that pushes the pile off, with the new card's tiles following behind it. Washing lasts at least
+  1.7s (was 1.3s).
+- `DESIGN.md`, `DECISIONS.md`: the shuffle entries updated.
+
 ## 2026-12-21, sampling decks you don't own; the tray never moves
 
 - `templates/study.html`: a deck not owned renders a loading tray (`data-autosample`) and the "Free sample: card
