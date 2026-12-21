@@ -8,6 +8,15 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 
 
 
+
+## 21 Dec 2026, the new card's tiles are washed too (Ethan's request)
+
+- **The new card's tiles are in the wash,** so it looks as if they just happen to land in the tray, instead of
+  sliding in as a row behind a sweeping hand (which read like the answer cradle). At the end they are picked up
+  slightly and set down in their places, passing over the other tiles rather than through them, while the hands
+  draw the rest off to the nearer side.
+- Rejected: landing them while still solid. Their order in the pile rarely matches the sentence, so solid tiles
+  jammed against each other and never reached their places.
 ## 21 Dec 2026, the wash, faster and steadier (Ethan's feedback on PR 61)
 
 - **Far too slow.** Palms travel 560px/s and grip harder (up to 2200px/s²); the pile turns about twice as fast
