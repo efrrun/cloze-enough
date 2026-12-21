@@ -110,7 +110,8 @@ async def _study_decks(user: dict | None, tz: int = 0) -> list[dict]:
     owned = await _deck_list(user, tz) if user else []
     mine = {d["slug"] for d in owned}
     locked = [{"slug": p.slug, "language": p.language, "product": p.product, "owned": False,
-               "ready": False, "sample": len(p.study_sample)}
+               "ready": False, "sample": len(p.study_sample),
+               "for_sale": p.available, "price": p.price_display if p.available else ""}
               for p in CATALOG.values() if p.slug not in mine and not p.hidden and p.study_sample]
     return owned + locked
 

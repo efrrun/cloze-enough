@@ -107,10 +107,18 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   bar (`.study-progress`, scaleX). "That's everything for today" offers the next deck with cards waiting.
   The list holds every deck, open to everyone (signed out too): owned decks first, then the rest locked under a
   sentence-case group line, each locked row greyed (felt second ink, regular weight) with a small lock and "Locked".
-- **Locked deck** (`/study/<deck>` for a deck the user doesn't own): the same felt and title with a lock before it;
-  the stage is the tray greyed out with a lock on it, "You don't own X yet", a ghost "Sample N cards" button and
-  text links. Sampling deals the deck's free sample (`previews/<slug>.json`, up to 10) as Cloze cards on the same
-  tray and answer buttons, with "Sample card 3 of 10" in place of the counts; nothing is saved.
+- **Locked deck** (`/study/<deck>` for a deck the user doesn't own): the same felt and title with a lock before it.
+  No lock covers the tray: the deck's free sample (`previews/<slug>.json`, up to 10) is dealt straight away as
+  Cloze cards on the normal tray, with the same buttons, flip, cradle and deck-switch shuffle; nothing is saved.
+  An ivory outline tag, "Free sample: card 3 of 10", stands where the counts go. After the last card the card
+  stays and a felt veil (`.sample-end`, felt at 93% with a 3px blur) covers the tray: "Enjoyed this deck?", one
+  line, a red Buy button with the price that opens the deck page (or a ghost "See the deck" before it is on sale)
+  and a ghost "Sample again", whose first new card knocks the old one out. Signed out, a small "Sign in if you
+  bought it" link sits under them. The tray only grows downwards if the veil needs more room. If the sample
+  fails, the greyed tray with a lock and a retry button shows. No JS: a line with the deck and sign-in links.
+- **Tray position**: every state of the study stage (loading, downloading, a card, not online yet, done for
+  today, failed, end of sample) puts its tray first, at the top of the stage at full width and at least 200px
+  tall, so the tray never moves between states, decks or samples.
 - **Study screen** (`/study/<deck>`, `templates/study.html`, `static/study.js`): on the felt, the deck name and
   today's New, Learning and Review counts, one tray with the card (tiles for Chinese, the missing word face down on
   Cloze cards), then one row that holds either "Show answer" or the four answer buttons (`.rate`, ivory outlines,
@@ -148,6 +156,7 @@ Tokens: `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--ease-in-out` cubic-bezier
 | Press | Buttons scale to 0.97 | 160ms ease-out |
 | The deck reel (home) | The deck list steps up one row, holds, loops; pauses on hover, focus, a touch (8s) or a hidden tab; a deck reached by Tab is brought into view | 900ms ease-in-out (`--dur-reel`), 2.56s hold (`--reel-hold`) |
 | The tug (home) | The up and down arrows under the reel pull the list one deck on a spring: it shoots about 30% past the slot, bounces once or twice and settles; rows further from the middle trail by up to 16px, so the list stretches and bunches like cars on a rope. Presses add up (two quick presses pull two decks). Auto-stepping waits 4s after a tug | spring stiffness 420, damping 15, kick 900px/s, about 0.8s to settle; arrow nudges 2px on hover, 3px and the button scales to 0.92 on press |
+| End of a sample (/study, decks not owned) | The felt veil fades over the tray and its lines fade up 6px | `--dur-reveal`, `--ease-out`; reduced motion: fades only |
 | The shuffle (switching decks on /study) | The tray stays put. Its tiles (every word, any script) come loose where they lie and two unseen hands circle the tray, washing them round with tiles from other languages that slide in from both sides, about a third face down. Tiles are boxes in a small physics loop: they slide on the felt, knock into each other and the tray's rim, spin, and never turn over. When the new card is ready the pile is swept off to the left (fading past the rim) and the new card's tiles slide in from the right to their exact places, pushing stragglers aside; then the rest of the card fades in. Runs over the stage (`.pile`, aria-hidden) while the deck loads underneath; answering waits for it. Reduced motion: none, the card changes in place | washing 1.3s at least, 3.2s at most (a first download shows its progress after that); settling about 0.5s |
 | Word sets (home) | Every third step, during the hold, the words and legend change to the next set: old words rise and fade out, new ones rise in, column by column | 360ms ease-out (`--dur-swap`), 60ms per column (`--swap-step`) |
 

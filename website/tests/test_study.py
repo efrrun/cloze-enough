@@ -238,16 +238,20 @@ def test_deck_list_counts_and_settings(study_client):
 
 def test_study_page_open_to_everyone_with_locked_decks(study_client):
     c, _ = study_client
-    # Signed out: the page opens, every deck locked, with a sample button.
+    # Signed out: the page opens, every deck locked, dealing its free sample straight away,
+    # marked as a sample above the tray (no lock over the tray).
     page = c.get("/study").text
     assert 'data-study="test-deck"' in page and "is-locked" in page
-    assert "data-sample" in page and "Sample 1 cards" in page and "/static/study.js" in page
-    assert "Sign in if you bought it" in page and "data-settings" not in page
+    assert "data-autosample" in page and "/static/study.js" in page and "tray-locked" not in page
+    assert "Free sample: card" in page and 'data-sample-count hidden' not in page
+    assert "sign in if you bought it" in page and "data-settings" not in page
+    decks = json.loads(page.split('id="study-decks">')[1].split("</script>")[0])
+    assert all(not d["owned"] and "for_sale" in d and "price" in d for d in decks)
     assert c.get("/study/soon-deck").status_code == 404  # no sample cards to show
     # Signed in without the deck: the same page, still locked.
     sign_in(c, "other@example.com")
     page = c.get("/study/test-deck").text
-    assert "is-locked" in page and "Sign in if you bought it" not in page
+    assert "is-locked" in page and "sign in if you bought it" not in page
     c.post("/auth/logout", headers=ORIGIN)
     # Signed in with the deck: it opens unlocked, owned decks first, the rest locked below.
     give_order()
