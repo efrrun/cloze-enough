@@ -7,6 +7,13 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 
 
 
+
+## 21 Dec 2026, the wash, faster and steadier (Ethan's feedback on PR 61)
+
+- **Far too slow.** Palms travel 560px/s and grip harder (up to 2200px/s²); the pile turns about twice as fast
+  in the playground's measure, and washing is back to 1.6s at least.
+- **Too spinny.** Tiles are three times harder to turn (`spinWeight`), turning is capped at 0.9 rad/s, and a palm
+  drags a tile near its middle, so tiles slide round with the pile instead of twirling.
 ## 21 Dec 2026, the wash: heavy tiles that circle as a pile (Ethan's feedback on PR 59)
 
 - **Tiles passed through each other.** Contacts were soft impulses that the palms could overpower. They are now

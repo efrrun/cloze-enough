@@ -20,7 +20,8 @@ native reviews: Turkish, Indonesian, Greek.
 - PR 59, merged: deck-switch shuffle, palms wash the pile from its edge, no fast or
   out-of-step spins.
 - Wash rework (after Ethan's feedback on PR 59): heavy tiles, contacts solved on positions (no
-  passing through), palms drag the pile round so it circles as a whole. Tune it in the
+  passing through), palms drag the pile round so it circles as a whole. Then made faster
+  (palms 560px/s) and less spinny (spinWeight 3, max 0.9 rad/s). Tune it in the
   playground in project files `shuffle/wash-playground.html`, then copy `Wash.P` values.
 - "Website on Cloudflare" (worker-smoke, then deploy) passed on PR 58's merge (run 114);
   run 116 for PR 59 was still running when this was written.
