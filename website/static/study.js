@@ -5,9 +5,12 @@
 // audio is sliced out of it as it plays. Answers go to the server, which schedules
 // them with FSRS, so progress follows the user between devices.
 //
-// Decks the user doesn't own (every deck, signed out) show a lock and "Sample 10
-// cards": the deck's free sample cards from /api/study/<deck>/sample, answered the
-// same way but never sent to the server.
+// Decks the user doesn't own (every deck, signed out) show a lock and deal the deck's
+// free sample cards (/api/study/<deck>/sample) straight away on the same tray, answered
+// the same way but never sent to the server. When the sample ends, the last card stays
+// in the tray under an overlay that offers the deck.
+// The tray never moves: every state of the stage (loading, sample, cards, done, failed)
+// puts its tray first, at the top of the stage, the same width and at least as tall.
 // Every piece of card text is inserted with textContent, never as HTML.
 (function () {
   var root = document.querySelector('[data-study]');
@@ -34,6 +37,7 @@
   var outbox = [];          // answers waiting to be sent, each with its deck (kept across errors)
   var player = new Audio(), playlist = [];
   var sampling = false, sampleCards = [], sampleAt = 0;  // sample mode: the free cards, and how many answered
+  var samples = {};         // slug -> Promise of its sample cards (fetched once per page)
   var PUNCT = '，。？！、；：「」『』（）…—,.?!';
   var CACHE = 'ce-decks-v1';
 
@@ -357,26 +361,46 @@
     return { word: c.word, reading: c.reading, pos: c.pos, meaning: c.meaning, lang: c.lang, rank: c.rank,
              credit: c.credit, english: c.translation, sentence: c.before + '<b>' + c.blank + '</b>' + c.after };
   }
-  function startSample() {
+  function sampleData(s) {
+    if (!samples[s]) {
+      samples[s] = fetch(api(s) + '/sample', { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      samples[s].catch(function () { delete samples[s]; });
+    }
+    return samples[s];
+  }
+  function showSampleCount(at, of) {
+    sampleCountEl.querySelector('[data-sample-at]').textContent = at;
+    if (of != null) sampleCountEl.querySelector('[data-sample-of]').textContent = of;
+    sampleCountEl.hidden = false; countsEl.hidden = true;
+  }
+  function startSample(again) {
     var s = slug, token = ++loadToken;
-    stopAudio(); status(''); loading();
-    fetch(api(s) + '/sample', { credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    stopAudio(); status('');
+    // Sampling again from the overlay: the last card's tiles are knocked out by the first new one.
+    var last = again && stage.querySelector('.study-card.sample-over');
+    if (last) {
+      var over = last.querySelector('.sample-end'); if (over) over.remove();
+      last.classList.remove('sample-over');
+      var t = last.querySelector('.tray'); if (t) t.style.minBlockSize = '';
+      swingFrom = last;
+    } else loading('Dealing ' + (decks[s].sample || '') + ' free cards from ' + decks[s].language + '…');
+    showSampleCount(1, decks[s].sample);
+    sampleData(s)
       .then(function (data) {
         if (token !== loadToken) return;
         sampling = true; sampleAt = 0;
         sampleCards = data.cards.map(function (c, i) { return { id: 'sample-' + i, note: sampleNote(c) }; });
-        sampleCountEl.querySelector('[data-sample-of]').textContent = sampleCards.length;
-        sampleCountEl.hidden = false; countsEl.hidden = true;
+        showSampleCount(1, sampleCards.length);
         nextSample();
       })
-      .catch(function () { if (token === loadToken) { showLocked(); status("The sample cards didn't load. Try again."); } });
+      .catch(function () { if (token === loadToken) { swingFrom = null; showLocked(true); status("The sample cards didn't load. Try again."); } });
   }
   function nextSample() {
     current = sampleCards.shift() || null;
     revealed = false;
     if (!current) return sampleDone();
-    sampleCountEl.querySelector('[data-sample-at]').textContent = sampleAt + 1;
+    showSampleCount(sampleAt + 1);
     renderNote(current.note, 1);
     for (var i = 1; i <= 4; i++) root.querySelector('[data-when="' + i + '"]').textContent = '';
     actions.hidden = false; showBtn.hidden = false; rateBox.hidden = true;
@@ -385,17 +409,46 @@
   function sampleDone() {
     sampling = false; actions.hidden = true; answerEl.replaceChildren();
     var d = decks[slug];
-    var box = el('div', 'study-state');
-    box.appendChild(el('p', 'study-state-head', "That's the sample."));
-    box.appendChild(el('p', null, d.owned ? 'Your own cards open once the deck is online.'
-      : 'The full ' + d.language + ': ' + d.product + ' deck has the rest, with your progress saved to your account.'));
-    var row = el('p', 'study-state-actions');
     var again = el('button', 'btn-ghost', 'Sample again'); again.type = 'button'; again.dataset.sample = '';
-    row.appendChild(again);
-    if (!d.owned) { var see = el('a', null, 'See the deck'); see.href = '/decks/' + slug; row.appendChild(see); }
-    box.appendChild(row);
-    stage.replaceChildren(box);
-    again.focus({ preventScroll: true });
+    // The answered card stays (swingFrom); a deck the user doesn't own gets the overlay on its tray.
+    var card = swingFrom; swingFrom = null;
+    var tray = card && card.parentNode === stage && card.querySelector('.tray');
+    if (d.owned || !tray) {
+      var box = stateBox();
+      box.appendChild(el('p', 'study-state-head', "That's the sample."));
+      box.appendChild(el('p', null, d.owned ? 'Your own cards open once the deck is online.'
+        : 'The full ' + d.language + ': ' + d.product + ' deck has the rest, with your progress saved to your account.'));
+      var row = el('p', 'study-state-actions');
+      row.appendChild(again);
+      if (!d.owned) { var see = el('a', null, 'See the deck'); see.href = '/decks/' + slug; row.appendChild(see); }
+      box.appendChild(row);
+      stage.replaceChildren(box);
+      again.focus({ preventScroll: true });
+      return;
+    }
+    stage.replaceChildren(card);
+    card.classList.add('sample-over');
+    var over = el('div', 'sample-end'); over.setAttribute('role', 'group'); over.setAttribute('aria-labelledby', 'sample-end-head');
+    var head = el('p', 'sample-end-head', 'Enjoyed this deck?'); head.id = 'sample-end-head';
+    over.appendChild(head);
+    over.appendChild(el('p', null, d.for_sale
+      ? 'You can buy the full ' + d.language + ' deck here, with your progress saved to your account:'
+      : 'The full ' + d.language + ' deck goes on sale soon. You can see what it holds here:'));
+    var acts = el('p', 'sample-end-actions');
+    var go = el('a', d.for_sale ? 'btn' : 'btn-ghost', d.for_sale ? 'Buy ' + d.language + (d.price ? ' for ' + d.price : '') : 'See the deck');
+    go.href = '/decks/' + slug;
+    acts.appendChild(go); acts.appendChild(again);
+    over.appendChild(acts);
+    if (!signedIn) {
+      var si = el('a', 'sample-end-signin', 'Sign in if you bought it');
+      si.href = '/signin?next=' + encodeURIComponent('/study/' + slug);
+      over.appendChild(el('p', 'fine')).appendChild(si);
+    }
+    tray.appendChild(over);
+    // The overlay never spills out of the tray: if it needs more room, the tray grows downwards.
+    var need = over.scrollHeight;
+    if (need > tray.clientHeight) tray.style.minBlockSize = need + 'px';
+    go.focus({ preventScroll: true });
   }
   function endSample() {
     sampling = false; sampleCards = [];
@@ -404,13 +457,14 @@
 
   // The stage for a deck the user doesn't own (or that isn't online yet): built here when
   // switching decks; the server renders the same on a first load.
-  function showLocked() {
+  function showLocked(failed) {
     var d = decks[slug];
     actions.hidden = true; answerEl.replaceChildren(); current = null; revealed = false;
     var box = el('div', 'study-state' + (d.owned ? '' : ' study-locked'));
     var row = el('p', 'study-state-actions');
-    var btn = el('button', 'btn-ghost', 'Sample ' + d.sample + ' cards'); btn.type = 'button'; btn.dataset.sample = '';
+    var btn = el('button', 'btn-ghost', (failed ? 'Try the ' : 'Sample ') + d.sample + (failed ? ' sample cards again' : ' cards')); btn.type = 'button'; btn.dataset.sample = '';
     if (d.owned) {
+      box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
       box.appendChild(el('p', 'study-state-head', "This deck's online cards aren't ready yet."));
       var p = el('p', null, 'You can still '), dl = el('a', null, 'download it for Anki');
       dl.href = '/account/download/' + slug; p.appendChild(dl);
@@ -423,7 +477,7 @@
       if (lock) tray.appendChild(lock.cloneNode(true)).setAttribute('class', 'tray-lock');
       box.appendChild(tray);
       box.appendChild(el('p', 'study-state-head', "You don't own " + d.language + ' yet.'));
-      box.appendChild(el('p', null, 'Try ' + d.sample + " cards from it here, free. Answers in a sample aren't saved."));
+      box.appendChild(el('p', null, "Its free sample cards didn't load. Answers in a sample aren't saved."));
       row.appendChild(btn);
       var see = el('a', null, 'See the deck'); see.href = '/decks/' + slug; row.appendChild(see);
       if (!signedIn) {
@@ -527,9 +581,15 @@
     }).catch(function () { if (token === loadToken) failed(); });
   }
 
+  // Every state of the stage starts with a tray in the same place as a card's, so nothing moves.
+  function stateBox() {
+    var box = el('div', 'study-state');
+    box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
+    return box;
+  }
   function done(nextDue) {
     actions.hidden = true; answerEl.replaceChildren();
-    var box = el('div', 'study-state');
+    var box = stateBox();
     box.appendChild(el('p', 'study-state-head', "That's everything for today."));
     var msg = 'New cards come in at 4 a.m. tomorrow.';
     if (nextDue) {
@@ -551,7 +611,7 @@
 
   function failed() {
     actions.hidden = true; answerEl.replaceChildren();
-    var box = el('div', 'study-state');
+    var box = stateBox();
     box.appendChild(el('p', 'study-state-head', "The cards didn't load."));
     box.appendChild(el('p', null, 'Check your connection and try again.'));
     var again = el('button', 'btn-ghost', 'Try again'); again.type = 'button';
@@ -560,10 +620,9 @@
     stage.replaceChildren(box);
   }
 
-  function loading() {
-    var box = el('div', 'study-state'); box.dataset.state = 'loading';
-    box.appendChild(el('div', 'tray tray-skeleton')).setAttribute('aria-hidden', 'true');
-    box.appendChild(el('p', null, 'Dealing your cards…'));
+  function loading(msg) {
+    var box = stateBox(); box.dataset.state = 'loading';
+    box.appendChild(el('p', null, msg || 'Dealing your cards…'));
     stage.replaceChildren(box);
   }
 
@@ -1032,6 +1091,7 @@
     loadToken++; queue = []; current = null; revealed = false; deck = null; swingFrom = null;
     stopAudio(); status(''); endSample();
     root.classList.toggle('is-locked', !d.owned);
+    if (!d.owned) showSampleCount(1, d.sample);
     titleLock.hidden = d.owned; countsEl.hidden = !d.owned; volBox.hidden = !d.owned;
     titleEl.textContent = d.language + ': ' + d.product;
     document.title = 'Study ' + d.language + document.title.slice(document.title.indexOf(' |'));
@@ -1047,6 +1107,7 @@
     fillSettings(d);
     showCounts();
     actions.hidden = true; answerEl.replaceChildren();
+    if (!d.owned) return startSample();  // a deck the user doesn't own deals its free sample straight away
     if (!live) return showLocked();
     loading();
     load();
@@ -1074,7 +1135,7 @@
 
   // ---- Controls ----
   var signedIn = root.hasAttribute('data-signed-in');
-  stage.addEventListener('click', function (e) { if (e.target.closest('[data-sample]')) startSample(); });
+  stage.addEventListener('click', function (e) { if (e.target.closest('[data-sample]')) startSample(true); });
   showBtn.addEventListener('click', reveal);
   rateBox.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rating]');
@@ -1135,4 +1196,5 @@
     }).catch(function () {});
 
   if (decks[slug] && decks[slug].owned && decks[slug].ready) load();
+  else if (stage.querySelector('[data-autosample]')) startSample();
 })();

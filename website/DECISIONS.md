@@ -16,6 +16,25 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 - Kept: tray stays, other languages' tiles join, some face down, nothing turns over, new tiles slide into place.
 - Hallmark checked for the motion rules (transform and opacity only, reduced-motion fallback); not a Hallmark
   run, since this edits an existing design in its own system.
+
+## 21 Dec 2026, sampling decks you don't own (thread "Improve sample study experience for unowned decks")
+
+- **Ethan asked** that people who don't own a deck see the tray and its animations as normal, with a clear sign
+  they're in a 10-card sample, and only afterwards an overlay on the tray along the lines of "Enjoyed this deck?
+  You can purchase it here:", and that the tray never shifts whether sampling, shuffling, studying or switching.
+- **The sample starts by itself.** The greyed tray with a lock and a "Sample 10 cards" button went: a deck not
+  owned deals its sample straight away, so switching to it gets the full shuffle into real tiles. The lock
+  stays on the title and in the deck list.
+- **The marker is an outlined tag where the counts go**, "Free sample: card 3 of 10", so the bar keeps one line and the
+  tray doesn't move. Rejected: a ribbon or badge on the tray (it would cover tiles, the thing Ethan wanted
+  seen).
+- **The end is a veil, not a new screen.** The last card stays under felt at 93% with a slight blur, the offer on
+  it, Buy in red (red is allowed on Buy) with the price, linking to the deck page where sign-in and checkout
+  already live. Decks not yet on sale say so and offer the deck page instead. Rejected: checkout straight from
+  the veil (it would skip the deck page's sign-in step and its terms).
+- **The tray stays put** because every stage state now starts with its tray at the top; the old states had the
+  tray under padding or no tray at all, which made it jump by a few px on every change.
+
 ## 17 Dec 2026, study audio on request (thread "Add audio controls and shortcut labels to study")
 
 - **Ethan asked** that the back of the card and the example sentence stop playing by themselves, with buttons to
