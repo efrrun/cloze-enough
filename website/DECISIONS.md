@@ -6,6 +6,19 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 `DESIGN.md` and the Hallmark stamp at the top of `static/style.css`.
 
 
+
+## 21 Dec 2026, the wash: heavy tiles that circle as a pile (Ethan's feedback on PR 59)
+
+- **Tiles passed through each other.** Contacts were soft impulses that the palms could overpower. They are now
+  solved on positions over 8 substeps (deepest overlap measured about 1px), with the rim and the sweeping hand as
+  walls.
+- **Tiles moved too easily.** Tiles have weight: a palm can only accelerate a tile so much (1100px/s²), a knocked
+  tile keeps sliding and slows on the felt, and turning is capped at 1.6 rad/s.
+- **No circular motion of the pile.** The palms now grip and drag the outer tiles round the pile's edge, pressing
+  slightly inward, and draw in from the tiles' first outline to a packed pile, so the whole pile turns; the middle
+  moves only by knocks. Washing is 0.5s longer (2.2s at least) so the turn reads.
+- Prototyped first in a standalone playground (new rule in `CLAUDE.md`); the values in `Wash.P` came from a
+  search over palm speed, grip, gather, felt friction and packing, scored by how much the pile turned.
 ## 21 Dec 2026, the shuffle washes like hands (Ethan's feedback)
 
 - **Some tiles spun fast and out of step with the rest.** The old loop pushed every tile within reach of a hand,

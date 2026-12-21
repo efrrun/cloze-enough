@@ -1,5 +1,17 @@
 # Changelog (design)
 
+## 2026-12-21, the wash: heavy tiles that circle as a pile
+
+- `static/study.js`: the shuffle's physics replaced by `Wash` (`Wash.P` holds every tuning value, `Wash.Body`,
+  `Wash.World`). Contacts are solved on positions over 8 substeps, so tiles no longer pass through each other;
+  velocities come from real movement, so knocked tiles carry on and slow on the felt (170px/s²). The palms
+  drag the tiles under them (force-limited, so tiles feel heavy) and travel round the pile's edge, drawing in to
+  a packed pile and reaching round strays, so the pile circulates as a whole. Turning is capped at 1.6 rad/s.
+  Washing lasts at least 2.2s (was 1.7s), at most 3.4s.
+- The same `Wash` code runs in a standalone playground (project files, `shuffle/wash-playground.html`) with
+  sliders for every value in `Wash.P`.
+- `DESIGN.md`, `DECISIONS.md`: the shuffle entries updated.
+
 ## 2026-12-21, the shuffle washes like hands
 
 - `static/study.js`: the shuffle's physics reworked. The two hands are now round palms that circle just round the
