@@ -28,7 +28,7 @@
   <div class="study-main">
     <div class="study-bar">
       <h1 class="study-title"><span class="study-lock" data-title-lock{% if owned %} hidden{% endif %}>{{ lock("title-lock") }}<span class="visually-hidden">Locked: </span></span><span data-title>{{ product.language }}: {{ product.product }}</span></h1>
-      <p class="study-sample-count num" data-sample-count hidden>Sample card <b data-sample-at>0</b> of <b data-sample-of>{{ deck.sample }}</b></p>
+      <p class="study-sample-count num" data-sample-count{% if owned %} hidden{% endif %}>Free sample: card <b data-sample-at>1</b> of <b data-sample-of>{{ deck.sample }}</b></p>
       <p class="study-counts num" aria-label="Cards left today" data-counts{% if not owned %} hidden{% endif %}>
         <span>New <b data-count="new">{{ deck.counts.new if ready else 0 }}</b></span>
         <span>Learning <b data-count="learning">{{ deck.counts.learning if ready else 0 }}</b></span>
@@ -43,16 +43,17 @@
 
     <div class="study-stage" aria-live="polite">
       {% if not owned %}
-      <div class="study-state study-locked" data-locked>
-        <div class="tray tray-locked" aria-hidden="true">{{ lock("tray-lock") }}</div>
-        <p class="study-state-head">You don't own {{ product.language }} yet.</p>
-        <p>Try {{ deck.sample }} cards from it here, free. Answers in a sample aren't saved.</p>
-        <p class="study-state-actions"><button class="btn-ghost" type="button" data-sample>Sample {{ deck.sample }} cards</button>
-          <a href="/decks/{{ product.slug }}">See the deck</a>{% if not signed_in %} <a href="/signin?next=/study/{{ product.slug }}">Sign in if you bought it</a>{% endif %}</p>
-        <noscript><p>Sampling cards needs JavaScript.</p></noscript>
+      <div class="study-state" data-state="loading" data-autosample>
+        <div class="tray tray-skeleton" aria-hidden="true"></div>
+        <p>Dealing {{ deck.sample }} free cards from {{ product.language }}…</p>
       </div>
+      <noscript><div class="study-state study-locked">
+        <p class="study-state-head">You don't own {{ product.language }} yet.</p>
+        <p>Its {{ deck.sample }} free sample cards need JavaScript. <a href="/decks/{{ product.slug }}">See the deck</a>{% if not signed_in %} or <a href="/signin?next=/study/{{ product.slug }}">sign in if you bought it</a>{% endif %}.</p>
+      </div></noscript>
       {% elif not ready %}
       <div class="study-state">
+        <div class="tray tray-skeleton" aria-hidden="true"></div>
         <p class="study-state-head">This deck's online cards aren't ready yet.</p>
         <p>You can still <a href="/account/download/{{ product.slug }}">download it for Anki</a>{% if deck.sample %}, or try {{ deck.sample }} sample cards{% endif %}.</p>
         {% if deck.sample %}<p class="study-state-actions"><button class="btn-ghost" type="button" data-sample>Sample {{ deck.sample }} cards</button></p>{% endif %}
@@ -101,7 +102,7 @@
     <p>Cards come back on a schedule worked out by <a href="https://github.com/open-spaced-repetition/fsrs4anki">FSRS</a>, the same scheduler Anki uses.
        Your progress here is saved to your account; it is separate from Anki on your computer.</p>
     <p>The page reads the same .apkg file you'd import into Anki. Each deck downloads once per device, then opens straight away.
-       A deck you don't own shows a lock. You can try its sample cards for free; answers to them aren't saved.</p>
+       A deck you don't own shows a lock and deals its free sample cards; answers to them aren't saved.</p>
   </div>
   {% if owned_any %}
   <form class="study-settings" data-settings{% if not owned %} hidden{% endif %}>

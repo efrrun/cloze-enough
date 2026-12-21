@@ -1,5 +1,15 @@
 # Changelog (design)
 
+## 2026-12-21, sampling decks you don't own; the tray never moves
+
+- `templates/study.html`: a deck not owned renders a loading tray (`data-autosample`) and the "Free sample: card
+  1 of N" tag; the locked tray, its lock and the "Sample N cards" button went; a no-JS line instead.
+- `static/study.js`: `startSample(again)` runs on load and on switching to a deck not owned, caching each deck's
+  sample; `sampleDone()` keeps the last card and adds the `.sample-end` veil (Buy or See the deck, Sample again);
+  `stateBox()` gives every state a tray first; `showLocked(failed)` is the retry screen.
+- `static/style.css`: `.sample-end*`, the sample tag, `.study-state` loses its top padding; reduced-motion line.
+- `app/account_routes.py`: decks not owned carry `for_sale` and `price` for the veil.
+
 ## 2026-12-17, deck-switch shuffle reworked
 
 - `static/study.js`: `shuffle()` rewritten: the tray stays, tiles come loose and are washed with a small 2D
