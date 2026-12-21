@@ -687,8 +687,8 @@
   // ---- The shuffle: switching decks washes the tiles like a mahjong table ----
   // The tray stays where it is. Its tiles (every word in it, in any script) come loose, a few tiles from other
   // languages are slid in from the sides, and two unseen palms wash the pile round in a circle (see Wash below).
-  // Once the new deck's card is ready, the palms lift, the edge of a hand sweeps the pile off to the left and the
-  // new card's tiles slide in behind it to their places. It runs over the stage (aria-hidden) while the new deck
+  // The new deck's card's own tiles are slid into the wash with the rest; once the card is ready, the palms lift,
+  // its tiles are drawn to their places as though they had just landed there, and the hands draw the rest off. It runs over the stage (aria-hidden) while the new deck
   // loads underneath, for at least 1.6s and at most 3s of washing. Reduced motion, or no Web Animations: no
   // shuffle, the card changes in place.
   var pile = [];
@@ -762,6 +762,8 @@
       reach: 0.25,        // how far inside the pile's edge a palm's centre sits, in palm radii
       packing: 1.2,     // how loosely the gathered pile sits (1 = every tile touching)
       draw: 0.7,         // s: how quickly the palms draw in to the gathered pile
+      land: 10,          // 1/s: how quickly the new card's tiles settle into their places
+      clearSpeed: 900,   // px/s: how fast the hands draw the old tiles off the tray at the end
       gather: 160         // px/s: how hard the palms also press the outer tiles in toward the middle
     };
     function Body(elm, x, y, w, h, a) {
@@ -771,7 +773,9 @@
       this.op = 1; this.inside = true; this.ox = x; this.oy = y; this.oa = this.a;
     }
     Body.prototype.draw = function () {
-      this.el.style.transform = 'translate(' + (this.x - this.w / 2).toFixed(1) + 'px,' + (this.y - this.h / 2).toFixed(1) + 'px) rotate(' + this.a.toFixed(3) + 'rad)';
+      var up = this.lift > 0.01 ? ' scale(' + (1 + 0.07 * this.lift).toFixed(3) + ')' : '';
+      this.el.style.transform = 'translate(' + (this.x - this.w / 2).toFixed(1) + 'px,' + (this.y - this.h / 2).toFixed(1) + 'px) rotate(' + this.a.toFixed(3) + 'rad)' + up;
+      this.el.style.zIndex = this.lift > 0.01 ? '2' : '';
       this.el.style.opacity = this.op < 1 ? Math.max(0, this.op).toFixed(2) : '';
     };
     Body.prototype.axes = function () { var c = Math.cos(this.a), s = Math.sin(this.a); return [[c, s], [-s, c]]; };
@@ -822,7 +826,7 @@
       lt = Math.max(-P.mu * l, Math.min(P.mu * l, lt));
       A.shift(-tx * lt, -ty * lt, px, py); B.shift(tx * lt, ty * lt, px, py);
     }
-    // A wall (the rim, or the edge of the sweeping hand): pushes back every corner that is past it.
+    // A wall (the tray's rim): pushes back every corner that is past it.
     function wall(b, nx, ny, d) {  // the wall is the line n·p = d, the tile belongs on the side n·p >= d
       b.corners().forEach(function (c) {
         var pen = d - (c[0] * nx + c[1] * ny);
@@ -843,7 +847,7 @@
 
     function World(R) {
       this.R = R; this.cx = (R.l + R.r) / 2; this.cy = (R.t + R.b) / 2;
-      this.bodies = []; this.t = 0; this.palm = 40; this.washing = true; this.sweep = null; this.openLeft = false;
+      this.bodies = []; this.t = 0; this.palm = 40; this.washing = true; this.clear = false;
       this.rx = (R.r - R.l) * 0.3; this.ry = (R.b - R.t) * 0.3;
       this.hands = [{ down: false }, { down: false }];
     }
@@ -900,7 +904,6 @@
         this.t += h;
         var t = this.t;
         this.place(t, h);
-        if (this.sweep) { this.sweep.v = Math.max(this.sweep.vmax, this.sweep.v - this.sweep.acc * h); this.sweep.x += this.sweep.v * h; }
         bodies.forEach(function (b) {
           if (b.gone) return;
           b.ox = b.x; b.oy = b.y; b.oa = b.a;
@@ -911,6 +914,18 @@
             b.vx += Math.max(-P.gripMax * h, Math.min(P.gripMax * h, dv * P.grip * h * 2));
             b.vy += (b.feed.vy - b.vy) * Math.min(1, 3 * h);
             if ((b.x - b.feed.stop) * b.feed.dir > 0 || t > b.feed.until || !me.washing) b.feed = null;
+          } else if (me.clear && b.home) {  // the new card's tiles: drawn firmly to their places, squaring up
+            var k = P.land, far = Math.abs(b.home.x - b.x) + Math.abs(b.home.y - b.y) > 3 ? 1 : 0;
+            b.lift = (b.lift || 0) + (far - (b.lift || 0)) * Math.min(1, 10 * h);  // picked up and set down in its place
+            b.vx += (k * k * (b.home.x - b.x) - 2 * k * b.vx) * h; b.vy += (k * k * (b.home.y - b.y) - 2 * k * b.vy) * h;
+            b.va += (k * k * (0 - b.a) - 2 * k * b.va) * h;
+            b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h;
+            return;
+          } else if (me.clear) {  // both hands draw the rest of the pile off to the nearer side
+            if (!b.out) b.out = [b.x < me.cx ? -1 : 1, 0];  // off past the nearer side
+            var dvx = b.out[0] * P.clearSpeed - b.vx, dvy = b.out[1] * P.clearSpeed - b.vy;
+            b.vx += Math.max(-P.gripMax * h, Math.min(P.gripMax * h, dvx * P.grip * h));
+            b.vy += Math.max(-P.gripMax * h, Math.min(P.gripMax * h, dvy * P.grip * h));
           } else {
             me.hands.forEach(function (hd) {
               if (!hd.down) return;
@@ -924,7 +939,7 @@
             });
           }
           // the felt: sliding and turning slow at a steady rate until they stop
-          var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy), lim = me.sweep ? 1400 : P.speedMax;
+          var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy), lim = me.clear ? 1400 : P.speedMax;
           var keep = sp > 0 ? Math.max(0, Math.min(sp, lim) - (b.feed ? 0 : P.felt * h)) / sp : 0;
           b.vx *= keep; b.vy *= keep;
           var sa = Math.abs(b.va), sl = Math.max(0, Math.min(sa, P.spinMax) - P.feltSpin * h);
@@ -936,19 +951,15 @@
           for (var i = 0; i < bodies.length; i++)
             for (var j = i + 1; j < bodies.length; j++) {
               var A = bodies[i], B = bodies[j];
-              if (A.gone || B.gone || (A.kin && B.kin) || (A.delay > t) || (B.delay > t)) continue;
+              if (A.gone || B.gone || (A.kin && B.kin) || (A.delay > t) || (B.delay > t) || (A.home && me.clear) || (B.home && me.clear)) continue;  // a tile being set down is above the rest
               contact(A, B, h);
             }
           bodies.forEach(function (b) {
             if (b.gone || b.kin || (b.delay > t)) return;
             var ex = b.extent([1, 0]);
             if (!b.inside && b.x - ex > R.l && b.x + ex < R.r) b.inside = true;
-            if (b.inside) {
-              if (!me.openLeft) wall(b, 1, 0, R.l);
-              wall(b, -1, 0, -R.r);
-            }
+            if (b.inside && !me.clear) { wall(b, 1, 0, R.l); wall(b, -1, 0, -R.r); }
             wall(b, 0, 1, R.t); wall(b, 0, -1, -R.b);
-            if (me.sweep) wall(b, -1, 0, -me.sweep.x);
           });
         }
         // velocities from how far each tile really moved
@@ -957,8 +968,8 @@
           var da = Math.max(-P.spinMax * h, Math.min(P.spinMax * h, b.a - b.oa));  // never turned faster than spinMax
           b.a = b.oa + da;
           b.vx = (b.x - b.ox) / h; b.vy = (b.y - b.oy) / h; b.va = da / h;
-          if (me.openLeft) {
-            b.op = 1 - Math.max(0, R.l - (b.x + b.w / 2)) / 60;
+          if (me.clear && !b.home) {
+            b.op = 1 - Math.max(0, R.l - (b.x + b.w / 2), (b.x - b.w / 2) - R.r) / 40;
             if (b.op <= 0) { b.gone = true; if (b.el.remove) b.el.remove(); }
           }
         });
@@ -1056,48 +1067,47 @@
 
     var state = { layer: layer, raf: 0, arrived: false, typeset: false, watch: null };
     shuffling = state;
-    var t0 = performance.now(), last = t0, settleAt = 0, incoming = [], ready = null, first = Infinity;
+    var t0 = performance.now(), last = t0, settleAt = 0, incoming = [], ready = null, dealtAt = 0;
 
-    // The new deck's content arrives in the hidden stage; when it is more than a loading line, it's ready.
+    // The new deck's content arrives in the hidden stage; when it is more than a loading line, it's ready, and
+    // a new card's own tiles are slid into the wash like any others.
     function check() {
       var c = stage.firstElementChild;
-      if (!c || c.closest('.pile') || c.matches('[data-state="loading"]')) return;
+      if (!c || c === old || c.closest('.pile') || c.matches('[data-state="loading"]')) return;  // still the card being washed away
       ready = c;
+      if (!dealtAt && c.matches('.study-card')) deal(c);
     }
+    function deal(card) {
+      dealtAt = performance.now();
+      if (card.getAnimations) card.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
+      var nu = trayTiles(card), wt = (dealtAt - t0) / 1000;
+      state.typeset = nu.some(function (u) { return u.typeset; });
+      nu.forEach(function (u, i) {
+        var side = i % 2 ? 1 : -1, ty = u.rect.top - sr.top + u.rect.height / 2;
+        var y = R.t + H * (0.2 + Math.random() * 0.6);
+        var b = add(u.el, side > 0 ? R.r + 60 + i * 30 : R.l - 60 - i * 30, y, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height, (Math.random() - 0.5) * 0.2);
+        b.tx = u.rect.left - sr.left + u.rect.width / 2; b.ty = ty;
+        b.feed = { dir: -side, speed: 320, stop: cx - side * W * (0.02 + Math.random() * 0.12), vy: (cy - y) * 0.4, until: wt + 1.4 };
+        b.inside = false; b.delay = wt + 0.08 * Math.floor(i / 2);
+        incoming.push(b);
+      });
+    }
+
     state.watch = new MutationObserver(check);
     state.watch.observe(stage, { childList: true });
     check();
 
-    // The palms lift; the edge of one hand comes down just right of the pile and sweeps it off to the left, and
-    // the new card's tiles slide in behind it, as one row, to their places.
+    // The palms lift. The new card's tiles, already in the pile, are drawn to their places as though they had
+    // just landed there, while both hands draw the rest of the pile off the tray to the nearer side.
     function settle(now) {
       settleAt = now;
-      world.washing = false; world.openLeft = true;
-      var edge = R.l;
-      bodies.forEach(function (b) { if (!b.gone && b.inside) edge = Math.max(edge, b.x + b.extent([1, 0])); });
-      world.sweep = { x: Math.min(R.r, edge) + 4, v: 0, vmax: -1300, acc: 4000 };
-      var card = ready && ready.matches('.study-card') ? ready : null;
-      if (!card) return;
-      if (card.getAnimations) card.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
-      var nu = trayTiles(card);
-      state.typeset = nu.some(function (u) { return u.typeset; });
-      nu.forEach(function (u) {
-        var tx = u.rect.left - sr.left + u.rect.width / 2, ty = u.rect.top - sr.top + u.rect.height / 2;
-        first = Math.min(first, tx - u.rect.width / 2);
-        var b = add(u.el, tx + W + 2 * world.palm, ty, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height);
-        b.tx = tx; b.ty = ty; b.im = 0; b.ii = 0; b.kin = true; b.move = follow;
-        incoming.push(b);
-      });
+      world.washing = false; world.clear = true;
+      if (ready && ready.getAnimations) ready.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });  // no replayed deal
+      incoming.forEach(function (b) { b.feed = null; b.delay = 0; b.inside = true; b.home = { x: b.tx, y: b.ty }; b.im /= 4; b.ii /= 4; });
     }
-    function follow(b, t, h) {
-      var g = Math.max(0, world.sweep.x + world.palm * 0.4 - first), k = 14;
-      b.vx += (k * k * (b.tx + g - b.x) - 2 * k * b.vx) * h; b.vy += (k * k * (b.ty - b.y) - 2 * k * b.vy) * h;
-      b.x += b.vx * h; b.y += b.vy * h;
-    }
-
     function step(now) {
       var dt = Math.min(0.033, (now - last) / 1000); last = now;
-      if (!settleAt && ((ready && now - t0 > WASH_MIN) || now - t0 > WASH_MAX)) settle(now);
+      if (!settleAt && ((ready && now - t0 > WASH_MIN && (!dealtAt || now - dealtAt > 900)) || now - t0 > WASH_MAX)) settle(now);
       world.step(dt);
       bodies.forEach(function (b) { if (!b.gone) b.draw(); });
       if (settleAt) {

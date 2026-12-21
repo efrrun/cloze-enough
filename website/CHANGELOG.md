@@ -1,5 +1,13 @@
 # Changelog (design)
 
+## 2026-12-21, the new card's tiles are washed too
+
+- `static/study.js`: once the new deck's card is ready, `deal()` slides its tiles into the wash with the rest. At the
+  end (`settle()`) they are set down in their places (`Wash.P.land`, lifted slightly with `lift`, no contacts while
+  lifted) while the hands draw the rest off the nearer side (`world.clear`, `Wash.P.clearSpeed`). The edge-of-hand
+  sweep and the row that followed it are gone. The outgoing card is never dealt back in.
+- Playground (project files `shuffle/wash-playground.html`) updated to match.
+
 ## 2026-12-21, the wash, faster and steadier
 
 - `static/study.js` (`Wash.P`): palms travel 560px/s (was 320), grip 12 and up to 2200px/s² (was 8 and 1100), gather
