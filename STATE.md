@@ -1,6 +1,6 @@
 # State of Cloze Enough
 
-Overwrite this file (40 to 70 lines) when a task ends; never append. Last written 21 Dec 2026.
+Overwrite this file (40 to 70 lines) when a task ends; never append. Last written 21 Dec 2026 (deck-switch wash rework).
 
 ## Current milestone
 
@@ -19,6 +19,9 @@ native reviews: Turkish, Indonesian, Greek.
   `data-autosample` on the study page.
 - PR 59, merged: deck-switch shuffle, palms wash the pile from its edge, no fast or
   out-of-step spins.
+- Wash rework (after Ethan's feedback on PR 59): heavy tiles, contacts solved on positions (no
+  passing through), palms drag the pile round so it circles as a whole. Tune it in the
+  playground in project files `shuffle/wash-playground.html`, then copy `Wash.P` values.
 - "Website on Cloudflare" (worker-smoke, then deploy) passed on PR 58's merge (run 114);
   run 116 for PR 59 was still running when this was written.
 - Earlier: study cradle (PR 56), 10-card samples for all 16 decks (PR 57), shuffle rework (PR 55).
