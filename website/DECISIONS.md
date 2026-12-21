@@ -9,6 +9,15 @@ prices, Buy and the turned-over word). The direction itself was chosen by Ethan 
 
 
 
+
+## 21 Dec 2026, the wash, after a real wash video (Ethan's reference)
+
+- Went by stills from Ethan's video (4 and 10 per second; no way to play it here). In it, palms lie flat on the
+  tiles and scrub in quick circles, the tiles under a palm move with it fast enough to blur, and tiles stop within
+  about a tile once a palm leaves them. The palms now scrub in small circles as they travel round the pile, grip
+  harder and are bigger, and the felt stops tiles sooner.
+- Rejected: filling the tray as densely as the video's table. At our tile size the tray is three or four tiles
+  tall, and a dense pile locked solid instead of washing.
 ## 21 Dec 2026, the new card's tiles are washed too (Ethan's request)
 
 - **The new card's tiles are in the wash,** so it looks as if they just happen to land in the tray, instead of

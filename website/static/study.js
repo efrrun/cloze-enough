@@ -749,22 +749,24 @@
   var Wash = (function () {
     var P = {
       sub: 8,            // substeps per frame
-      felt: 260,         // px/s²: how fast a sliding tile slows on the felt
-      feltSpin: 7,       // rad/s²: how fast a turning tile stops turning
-      spinMax: 0.9,      // rad/s: no tile ever turns faster
-      speedMax: 700,     // px/s while washing
-      grip: 12,           // 1/s: how firmly a palm drags the tiles under it toward its own speed
-      gripMax: 2200,     // px/s²: the most a palm can accelerate a tile (they're heavy)
+      felt: 900,         // px/s²: how fast a sliding tile slows on the felt
+      feltSpin: 9,       // rad/s²: how fast a turning tile stops turning
+      spinMax: 1.2,      // rad/s: no tile ever turns faster
+      speedMax: 900,     // px/s while washing
+      grip: 22,           // 1/s: how firmly a palm drags the tiles under it toward its own speed
+      gripMax: 6000,     // px/s²: the most a palm can accelerate a tile (they're heavy)
       mu: 0.3,           // tile on tile friction
       spinWeight: 3,     // how much harder a tile is to turn than a plain box of its size (a heavy, flat tile)
-      speed: 560,        // px/s: how fast the palms travel round the pile
-      stroke: 0.9,       // s: one press-and-ease of a palm
-      reach: 0.25,        // how far inside the pile's edge a palm's centre sits, in palm radii
+      speed: 600,        // px/s: how fast the palms travel round the pile
+      stroke: 0.7,       // s: one small scrubbing circle of a palm
+      firm: 0.6,         // how far a tile must be under a palm to be fully gripped, in palm radii
+      loop: 0.5,         // how wide those circles are, in palm radii
+      reach: 0.3,        // how far inside the pile's edge a palm's centre sits, in palm radii
       packing: 1.2,     // how loosely the gathered pile sits (1 = every tile touching)
       draw: 0.7,         // s: how quickly the palms draw in to the gathered pile
       land: 10,          // 1/s: how quickly the new card's tiles settle into their places
-      clearSpeed: 900,   // px/s: how fast the hands draw the old tiles off the tray at the end
-      gather: 160         // px/s: how hard the palms also press the outer tiles in toward the middle
+      clearSpeed: 1100,   // px/s: how fast the hands draw the old tiles off the tray at the end
+      gather: 120         // px/s: how hard the palms also press the outer tiles in toward the middle
     };
     function Body(elm, x, y, w, h, a) {
       this.el = elm; this.x = x; this.y = y; this.w = w; this.h = h; this.a = a || 0;
@@ -842,7 +844,7 @@
       var qx = Math.max(-b.w / 2, Math.min(b.w / 2, lx)), qy = Math.max(-b.h / 2, Math.min(b.h / 2, ly));
       var d = Math.sqrt((lx - qx) * (lx - qx) + (ly - qy) * (ly - qy));
       if (d >= r) return null;
-      return { f: Math.min(1, (r - d) / (r * 0.6)), px: b.x + qx * c - qy * s, py: b.y + qx * s + qy * c };
+      return { f: Math.min(1, (r - d) / (r * P.firm)), px: b.x + qx * c - qy * s, py: b.y + qx * s + qy * c };
     }
 
     function World(R) {
@@ -890,8 +892,10 @@
           if (d > -0.2 && d < 0.5) far = Math.max(far, Math.sqrt(u * u + v * v) + 0.12);
         });
         hd.rho = hd.rho == null ? 1 : hd.rho + (far - hd.rho) * Math.min(1, h / 0.2);
-        var depth = me.palm * (P.reach + 0.15 * Math.sin(2 * Math.PI * (t / P.stroke + q * 0.5)));
-        var x = me.cx + me.rx * c * hd.rho + nx * depth, y = me.cy + me.ry * s * hd.rho + ny * depth;
+        var depth = me.palm * P.reach;
+        // and scrubbing in quick small circles as it goes, the same way round as the pile turns
+        var lp = 2 * Math.PI * (t / P.stroke + q * 0.5), lr = me.palm * P.loop * ramp;
+        var x = me.cx + me.rx * c * hd.rho + nx * depth + Math.cos(lp) * lr, y = me.cy + me.ry * s * hd.rho + ny * depth + Math.sin(lp) * lr;
         x = Math.max(me.R.l - me.palm * 0.5, Math.min(me.R.r + me.palm * 0.5, x)); y = Math.max(me.R.t - me.palm * 0.5, Math.min(me.R.b + me.palm * 0.5, y));
         hd.vx = hd.x == null ? 0 : (x - hd.x) / h; hd.vy = hd.y == null ? 0 : (y - hd.y) / h;
         hd.x = x; hd.y = y; hd.nx = nx; hd.ny = ny; hd.down = me.washing && ramp > 0; hd.press = ramp;
@@ -1056,14 +1060,14 @@
       } else t = el('span', 'tile tile-word', word);
       box.appendChild(t);
       var side = k % 2 ? 1 : -1, y = R.t + H * (0.2 + Math.random() * 0.6);
-      var b = add(box, side > 0 ? R.r + 60 + k * 30 : R.l - 60 - k * 30, y, null, null, (Math.random() - 0.5) * 0.2);
-      b.feed = { dir: -side, speed: 300, stop: cx - side * W * (0.02 + Math.random() * 0.12), vy: (cy - y) * 0.4, until: 1.6 };
-      b.inside = false; b.delay = 0.12 * Math.floor(k / 2);
+      var b = add(box, side > 0 ? R.r + 60 + (k % 6) * 25 : R.l - 60 - (k % 6) * 25, y, null, null, (Math.random() - 0.5) * 0.2);
+      b.feed = { dir: -side, speed: 300, stop: cx - side * W * (0.02 + Math.random() * 0.12), vy: (cy - y) * 0.4, until: 3 };
+      b.inside = false; b.delay = 0.06 * Math.floor(k / 2);
       area += b.w * b.h; k++;
     }
-    // The palms: about the size of a hand flat on the table, a little more than a tile across.
+    // The palms: about the size of a hand flat on the table, a tile and a half across.
     var sizes = bodies.map(function (b) { return Math.max(b.w, b.h); }).sort(function (a, b) { return a - b; });
-    world.palm = Math.max(36, Math.min(64, (sizes[sizes.length >> 1] || 48) * 1.25));
+    world.palm = Math.max(40, Math.min(80, (sizes[sizes.length >> 1] || 48) * 1.5));
 
     var state = { layer: layer, raf: 0, arrived: false, typeset: false, watch: null };
     shuffling = state;
@@ -1085,9 +1089,9 @@
       nu.forEach(function (u, i) {
         var side = i % 2 ? 1 : -1, ty = u.rect.top - sr.top + u.rect.height / 2;
         var y = R.t + H * (0.2 + Math.random() * 0.6);
-        var b = add(u.el, side > 0 ? R.r + 60 + i * 30 : R.l - 60 - i * 30, y, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height, (Math.random() - 0.5) * 0.2);
+        var b = add(u.el, side > 0 ? R.r + 60 + (i % 6) * 25 : R.l - 60 - (i % 6) * 25, y, u.typeset ? null : u.rect.width, u.typeset ? null : u.rect.height, (Math.random() - 0.5) * 0.2);
         b.tx = u.rect.left - sr.left + u.rect.width / 2; b.ty = ty;
-        b.feed = { dir: -side, speed: 320, stop: cx - side * W * (0.02 + Math.random() * 0.12), vy: (cy - y) * 0.4, until: wt + 1.4 };
+        b.feed = { dir: -side, speed: 320, stop: cx - side * W * (0.02 + Math.random() * 0.12), vy: (cy - y) * 0.4, until: wt + 3 };
         b.inside = false; b.delay = wt + 0.08 * Math.floor(i / 2);
         incoming.push(b);
       });

@@ -1,5 +1,12 @@
 # Changelog (design)
 
+## 2026-12-21, the wash, after a real wash video
+
+- `static/study.js` (`Wash.P`): palms scrub in small quick circles (`stroke` 0.7s, `loop` 0.5 palm radii) while they
+  travel round the pile at 600px/s; palms are a tile and a half across; they grip harder (22/s, up to 6000px/s²,
+  `firm` 0.6) and tiles stop quickly once let go (felt 900px/s²); turning capped at 1.2 rad/s. Other-language
+  tiles start closer and arrive sooner. Playground (project files) updated to match.
+
 ## 2026-12-21, the new card's tiles are washed too
 
 - `static/study.js`: once the new deck's card is ready, `deal()` slides its tiles into the wash with the rest. At the
