@@ -689,12 +689,12 @@
   // languages are slid in from the sides, and two unseen palms wash the pile round in a circle (see Wash below).
   // Once the new deck's card is ready, the palms lift, the edge of a hand sweeps the pile off to the left and the
   // new card's tiles slide in behind it to their places. It runs over the stage (aria-hidden) while the new deck
-  // loads underneath, for at least 2.2s and at most 3.4s of washing. Reduced motion, or no Web Animations: no
+  // loads underneath, for at least 1.6s and at most 3s of washing. Reduced motion, or no Web Animations: no
   // shuffle, the card changes in place.
   var pile = [];
   try { pile = JSON.parse(document.getElementById('study-pile').textContent); } catch (e) {}
   var mainEl = root.querySelector('.study-main'), shuffling = null;
-  var WASH_MIN = 2200, WASH_MAX = 3400, SETTLE_MAX = 1800;
+  var WASH_MIN = 1600, WASH_MAX = 3000, SETTLE_MAX = 1800;
 
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function langOf(s) { return pile.filter(function (p) { return p.slug === s; })[0]; }
@@ -749,24 +749,25 @@
   var Wash = (function () {
     var P = {
       sub: 8,            // substeps per frame
-      felt: 170,         // px/s²: how fast a sliding tile slows on the felt
-      feltSpin: 4,       // rad/s²: how fast a turning tile stops turning
-      spinMax: 1.6,      // rad/s: no tile ever turns faster
-      speedMax: 420,     // px/s while washing
-      grip: 8,           // 1/s: how firmly a palm drags the tiles under it toward its own speed
-      gripMax: 1100,     // px/s²: the most a palm can accelerate a tile (they're heavy)
+      felt: 260,         // px/s²: how fast a sliding tile slows on the felt
+      feltSpin: 7,       // rad/s²: how fast a turning tile stops turning
+      spinMax: 0.9,      // rad/s: no tile ever turns faster
+      speedMax: 700,     // px/s while washing
+      grip: 12,           // 1/s: how firmly a palm drags the tiles under it toward its own speed
+      gripMax: 2200,     // px/s²: the most a palm can accelerate a tile (they're heavy)
       mu: 0.3,           // tile on tile friction
-      speed: 320,        // px/s: how fast the palms travel round the pile
+      spinWeight: 3,     // how much harder a tile is to turn than a plain box of its size (a heavy, flat tile)
+      speed: 560,        // px/s: how fast the palms travel round the pile
       stroke: 0.9,       // s: one press-and-ease of a palm
       reach: 0.25,        // how far inside the pile's edge a palm's centre sits, in palm radii
       packing: 1.2,     // how loosely the gathered pile sits (1 = every tile touching)
-      draw: 1.2,         // s: how quickly the palms draw in to the gathered pile
-      gather: 120         // px/s: how hard the palms also press the outer tiles in toward the middle
+      draw: 0.7,         // s: how quickly the palms draw in to the gathered pile
+      gather: 160         // px/s: how hard the palms also press the outer tiles in toward the middle
     };
     function Body(elm, x, y, w, h, a) {
       this.el = elm; this.x = x; this.y = y; this.w = w; this.h = h; this.a = a || 0;
       this.vx = 0; this.vy = 0; this.va = 0;
-      this.m = w * h / 2500; this.im = 1 / this.m; this.ii = 12 / (this.m * (w * w + h * h));
+      this.m = w * h / 2500; this.im = 1 / this.m; this.ii = 12 / (this.m * (w * w + h * h) * P.spinWeight);
       this.op = 1; this.inside = true; this.ox = x; this.oy = y; this.oa = this.a;
     }
     Body.prototype.draw = function () {
@@ -869,7 +870,7 @@
     // Where each palm is at time t: flat on the pile's outer tiles, travelling round its outline at a steady pace,
     // pressing a little harder and softer with each stroke, half a turn apart from the other palm.
     World.prototype.place = function (t, h) {
-      var me = this, ramp = Math.min(1, Math.max(0, t - 0.1) / 0.6);
+      var me = this, ramp = Math.min(1, Math.max(0, t - 0.05) / 0.3);
       this.hands.forEach(function (hd, q) {
         if (hd.phi == null) hd.phi = Math.PI / 2 + q * Math.PI;
         var c = Math.cos(hd.phi), s = Math.sin(hd.phi), dl = Math.sqrt(me.rx * me.rx * s * s + me.ry * me.ry * c * c) || 1;
@@ -919,7 +920,7 @@
               var ax = (gx - v[0]) * P.grip * u.f * hd.press, ay = (gy - v[1]) * P.grip * u.f * hd.press;
               var am = Math.sqrt(ax * ax + ay * ay), cap = P.gripMax * u.f;
               if (am > cap) { ax *= cap / am; ay *= cap / am; }
-              b.kick(ax * b.m * h, ay * b.m * h, u.px, u.py);
+              b.kick(ax * b.m * h, ay * b.m * h, b.x + (u.px - b.x) * 0.3, b.y + (u.py - b.y) * 0.3);  // a flat palm drags mostly square
             });
           }
           // the felt: sliding and turning slow at a steady rate until they stop
@@ -1074,7 +1075,7 @@
       world.washing = false; world.openLeft = true;
       var edge = R.l;
       bodies.forEach(function (b) { if (!b.gone && b.inside) edge = Math.max(edge, b.x + b.extent([1, 0])); });
-      world.sweep = { x: Math.min(R.r, edge) + 4, v: 0, vmax: -900, acc: 2600 };
+      world.sweep = { x: Math.min(R.r, edge) + 4, v: 0, vmax: -1300, acc: 4000 };
       var card = ready && ready.matches('.study-card') ? ready : null;
       if (!card) return;
       if (card.getAnimations) card.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });

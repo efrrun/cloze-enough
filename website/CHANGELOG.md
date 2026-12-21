@@ -1,5 +1,13 @@
 # Changelog (design)
 
+## 2026-12-21, the wash, faster and steadier
+
+- `static/study.js` (`Wash.P`): palms travel 560px/s (was 320), grip 12 and up to 2200px/s² (was 8 and 1100), gather
+  160px/s, felt 260px/s², draw-in 0.7s; palms start after 0.05s and reach full pace in 0.3s. New `spinWeight` (3)
+  makes tiles three times harder to turn; turning capped at 0.9 rad/s (was 1.6); a palm's drag acts near the tile's
+  middle, so it slides tiles more than it turns them. Sweep up to 1300px/s. Washing 1.6s to 3s (was 2.2s to 3.4s).
+- Playground in project files (`shuffle/wash-playground.html`) updated to the same code, with a spin resistance slider.
+
 ## 2026-12-21, the wash: heavy tiles that circle as a pile
 
 - `static/study.js`: the shuffle's physics replaced by `Wash` (`Wash.P` holds every tuning value, `Wash.Body`,
