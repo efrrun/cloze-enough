@@ -403,6 +403,81 @@
         ["czytać", "książka", "dom", "spać", "noc"],
         ["iść", "widzieć", "deszcz", "ojciec", "gorący"]
       ]
+    },
+    {
+      "slug": "turkish-core-2000",
+      "language": "Turkish",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Turkish words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Turkish. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Turkish - Core 2000.apkg",
+      "ready": false,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Yarın ",
+        "word": "yağmur",
+        "after": " yağacak.",
+        "translation": "It will rain tomorrow."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["yemek", "su", "arkadaş", "yarın", "iyi"],
+        ["almak", "para", "bugün", "iş", "araba"],
+        ["okumak", "kitap", "ev", "uyumak", "gece"],
+        ["gitmek", "görmek", "yağmur", "baba", "sıcak"]
+      ]
+    },
+    {
+      "slug": "indonesian-core-2000",
+      "language": "Indonesian",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Indonesian words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Indonesian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Indonesian - Core 2000.apkg",
+      "ready": false,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Saya suka ",
+        "word": "membaca",
+        "after": " buku.",
+        "translation": "I like reading books."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["makan", "air", "teman", "besok", "baik"],
+        ["membeli", "uang", "sekarang", "bekerja", "mobil"],
+        ["baca", "buku", "rumah", "tidur", "malam"],
+        ["pergi", "lihat", "hujan", "ayah", "panas"]
+      ]
+    },
+    {
+      "slug": "greek-core-2000",
+      "language": "Greek",
+      "product": "Core 2000",
+      "tagline": "The 2,000 most common Greek words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Greek. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Greek - Core 2000.apkg",
+      "ready": false,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Θέλω ένα ποτήρι ",
+        "word": "νερό",
+        "after": ".",
+        "translation": "I want a glass of water."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["τρώω", "νερό", "φίλος", "αύριο", "καλός"],
+        ["αγοράζω", "λεφτά", "σήμερα", "δουλειά", "αυτοκίνητο"],
+        ["διαβάζω", "βιβλίο", "σπίτι", "κοιμάμαι", "νύχτα"],
+        ["πηγαίνω", "βλέπω", "βροχή", "πατέρας", "ζεστός"]
+      ]
     }
   ]
 }
