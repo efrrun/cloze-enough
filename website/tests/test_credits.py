@@ -45,6 +45,12 @@ def test_credits_file_is_read_into_rows_and_people():
     assert "secretword" not in json.dumps(data)  # file names would give away the word list
 
 
+def test_names_lose_stray_spaces_and_wording():
+    assert make_credits.person("Audio sample provided by The Shtooka Project .") == "The Shtooka Project"
+    assert make_credits.person("Audio sample provided by The Shtooka Project") == "The Shtooka Project"
+    assert make_credits.person("A Goula, Vion Nicolas ( Shtooka Project )") == "A Goula, Vion Nicolas (Shtooka Project)"
+
+
 def test_unreadable_lines_stop_the_script():
     with pytest.raises(ValueError):
         make_credits.parse(CREDITS.replace("<https://kaikki.org>", ""))

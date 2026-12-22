@@ -4,7 +4,8 @@ and TICO-19; meanings from English Wiktionary (via kaikki.org).
 Verb forms with meN- and di- are counted as one word with their base (baca, membaca, dibaca), shown as whichever of baca and
 membaca is commoner. Attached -nya, -lah, -kah, -ku, -mu and plain plurals (buku-buku) are counted as the word they belong to.
 ber-, ter-, pe- and -an words are words of their own. Where a rule would join the wrong words (mendapat 'get' and dapat 'can'),
-overrides/zsm_forms.tsv decides."""
+overrides/zsm_forms.tsv decides. The reviewed meanings (overrides/zsm.tsv) cover most of the deck and this repo is public, so that
+file is not committed."""
 import collections, csv, functools, gzip, json, os, re, unicodedata
 import brand
 from common import OUT, DATA, POOL, EnglishStats, best_meaning, blocked_ids, english_profile, esc, \
@@ -195,6 +196,8 @@ def tidy_gloss(m, pos, lower):
 
 
 def build():
+    if not tsv("zsm.tsv"):
+        raise FileNotFoundError("overrides/zsm.tsv is missing. It holds most of the deck's meanings, so it is not in the public repo.")
     code, cfg = "zsm", CFG
     entries, links, examples = load_dictionary()
     fixed = {r[0]: r[1] for r in tsv("zsm_forms.tsv")}

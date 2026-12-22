@@ -61,7 +61,8 @@ def load_tatoeba_audio(lang):
     return out
 
 
-OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-")}     # Afghan recordings: the Persian deck teaches the Tehran accent
+OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-"),      # Afghan recordings: the Persian deck teaches the Tehran accent
+                 "pan": re.compile(r"^LL-(?!Q58635\b)")}      # Hindi and Urdu speakers, linked from Punjabi entries
 
 
 def load_commons_audio(lang):
@@ -130,6 +131,8 @@ RUDE = {
     "rus": re.compile(r"(бля\w*|хуй\w*|хуе\w*|пизд\w*|ебат\w*|ёб\w*|еб[ау]\w*|сук[аи]|мудак\w*|говн\w*)", re.I),
     "ukr": re.compile(r"(бля\w*|хуй\w*|пизд\w*|їбат\w*|сук[аи]|мудак\w*|лайно)", re.I),
     "pol": re.compile(r"\b(kurw\w*|pierdol\w*|jeb\w*|chuj\w*|spierdal\w*|skurwysyn\w*|dziwk\w*)\b", re.I),
+    "ces": re.compile(r"\b(kurv\w*|píč\w*|kokot\w*|čurák\w*|mrd\w*|jeb\w*|zjeb\w*|sr[aá][tč]\w*|sere\w*|nasr\w*|posr\w*|vysr\w*|hovn\w*|"
+                      r"prdel\w*|děvk\w*|šuk\w*|buzerant\w*|zmrd\w*|debil\w*|sex\w*|znásiln\w*|penis\w*|vagín\w*|prostitut\w*)\b", re.I),
     "tur": re.compile(r"\b(siktir\w*|amına|orospu\w*|piç\w*|göt\w*|lanet)\b", re.I),
     "ind": re.compile(r"\b(anjing|bangsat|kontol|memek|ngentot|bajingan|tai)\b", re.I),
     "zsm": re.compile(r"\b(puki\w*|pukimak|butuh|kote|pantat|burit|kontol|memek|ngentot|entot|bangsat|bajingan|celaka|sial(an)?|jubur|"
@@ -146,6 +149,8 @@ RUDE = {
                       r"ช่วยตัวเอง|ร่วมเพศ|มีเพศสัมพันธ์|โสเภณี|เซ็กส์|เซ็กซ์|น้ำอสุจิ|หัวนม|ช่องคลอด"),
     "tam": re.compile(r"(?<![\u0b80-\u0bff])(புண்டை\S*|பூலு?|சுன்னி|கூதி\S*|ஓத்தா\S*|ஒம்மா\S*|தேவடியா\S*|தேவிடியா\S*|வேசி\S*|மயிர்|மயிரு|"
                       r"முலை\S*|பாலியல்|பாலுறவு\S*|உடலுறவு\S*|கற்பழி\S*|வன்புணர்\S*|ஆண்குறி\S*|யோனி\S*|விந்து\S*)(?![\u0b80-\u0bff])"),
+    "pan": re.compile(r"(?<![\u0a00-\u0a7f])(ਚੂਤ\S*|ਲੰਡ|ਲੌੜ\S*|ਫੁੱਦ\S*|ਗਾਂਡ\S*|ਗਾਂਡੂ|ਭੈਣਚੋ\S*|ਮਾਦਰਚੋ\S*|ਰੰਡੀ|ਕੰਜਰ\S*|ਹਰਾਮੀ|ਹਰਾਮਜ਼ਾਦ\S*|"
+                      r"ਕੁੱਤੀ|ਕਮੀਨ[ਾੇੀ]|ਸੈਕਸ\S*|ਬਲਾਤਕਾਰ\S*|ਯੌਨ|ਜਿਨਸੀ|ਵੇਸਵਾ\S*)(?![\u0a00-\u0a7f])"),
     "ron": re.compile(r"\b(pul[aăei]|pizd\w*|fut\w*|căca\w*|căcat\w*|rahat\w*|curv\w*|cur|curul\w*|muie|coaie\w*|bou|dracu\w*|naiba|"
                       r"târf\w*|jigodi\w*|nenoroci\w*|sex\w*|viol|violat\w*|penis\w*|vagin\w*)\b", re.I),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),

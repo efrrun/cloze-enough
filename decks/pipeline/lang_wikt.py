@@ -1,7 +1,7 @@
 """Alphabet-script languages (Tagalog, Vietnamese, Spanish, French, German): core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
-import brand, persian, romanian
+import brand, czech, persian, romanian
 from common import OUT, apply_overrides, load_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
@@ -39,6 +39,10 @@ CFGS["pes"] = {"code": "pes", "name": "Persian", "title": brand.deck_title("Pers
 CFGS["ron"] = {"code": "ron", "name": "Romanian", "title": brand.deck_title("Romanian", "Core 2000"),
                "file": brand.file_name("Romanian", "Core 2000"), "template": "Alphabet", "bcp47": "ro", "size": 2000,
                "multi": False, "spelling": romanian, "min_count": 1}
+# Czech: negated verbs, joined short forms and related words are handled in czech.py.
+CFGS["ces"] = {"code": "ces", "name": "Czech", "title": brand.deck_title("Czech", "Core 2000"),
+               "file": brand.file_name("Czech", "Core 2000"), "template": "Alphabet", "bcp47": "cs", "size": 2000,
+               "multi": False, "spelling": czech}
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
 ELISIONS = {
     "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
@@ -482,6 +486,8 @@ def build(code):
         # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
         # Persian: of the dictionary's spellings (تأثیر, تاثیر), the one the sentences use most
         shown = main.get("word", w) if (cfg.get("keep_case") or MORPH) and norm(main.get("word", "")) == w else w
+        if code == "ces":
+            shown = czech.CAPITAL.get(w, w)
         if MORPH:
             shown = max((MORPH.modern(e["word"]) for e in ents), key=lambda x: (spellings[x], x == MORPH.modern(main["word"])))
         entries.append({"word": shown, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
@@ -494,7 +500,7 @@ def build(code):
     by_word = collections.defaultdict(list)
     for p, toks, lem_toks in pair_toks:
         for t, lt in zip(toks, lem_toks):
-            if lt in rank_of:
+            if lt in rank_of and not (code == "ces" and t != lt and czech.negated(t)):   # nemám counts as mít but is no example of it
                 by_word[lt].append((p, lem_toks, t))
     multi_vocab = {w for w in lemmas if " " in w}
     if indic:     # के लिए, के साथ, की तरफ़: the postposition is taught as its own word, so these don't rule a sentence out
