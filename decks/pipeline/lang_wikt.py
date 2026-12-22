@@ -260,7 +260,8 @@ def add_word_forms(code, pairs, lemmas, form2lemma, raw):
     joined = {}                          # هیچکس = هیچ‌کس = هیچ کس, آنها = آن‌ها
     for w in lemmas:
         joined.setdefault(re.sub("[ \u200c]", "", w), w)
-    own = {t for t, b in load_form_overrides(code).items() if b == t}
+    fixed = load_form_overrides(code)
+    own = {t for t, b in fixed.items() if b == t}
     for t in raw:
         if t in own:
             form2lemma.pop(t, None)
@@ -279,7 +280,7 @@ def add_word_forms(code, pairs, lemmas, form2lemma, raw):
             continue
         once = MORPH.bases(t)
         for b, sure in once + [(b2, s1 and s2) for b1, s1 in once for b2, s2 in MORPH.bases(b1)]:
-            b = b if b in lemmas else forms.get(b) or form2lemma.get(b)
+            b = fixed.get(b) or (b if b in lemmas else forms.get(b) or form2lemma.get(b))   # دستانش > دستان > دست
             if b in lemmas and (sure or raw[b] >= raw[t]):
                 form2lemma[t] = b
                 break
@@ -446,7 +447,7 @@ def build(code):
     def ok(p, surface):
         """No rude sentences, and the word must not be part of a longer dictionary word around it
         (Vietnamese sổ inside cửa sổ 'window', đông inside ngủ đông 'hibernate')."""
-        if not sentence_ok(code, p):
+        if not sentence_ok(code, p) or (MORPH and "(" in p["text"]):     # او(زن): notes for the translator
             return False
         span = find_span(p["text"], surface)
         if not span:

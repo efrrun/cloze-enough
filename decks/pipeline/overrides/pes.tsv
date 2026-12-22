@@ -83,7 +83,6 @@
 کل	whole, entire, total	noun	koll
 نفر	person (used when counting people)	classifier	nafar
 نان	bread	noun	nân
-داده	data	noun	dâde
 ترک	leaving, quitting (ترک کردن = to leave)	noun	tark
 درس	lesson	noun	dars
 مدت	period of time, duration	noun	moddat
@@ -130,14 +129,14 @@
 هزار	thousand	number	hezâr
 رخ	face (رخ دادن = to happen)	noun	rokh
 تخت	bed; throne	noun	takht
-پست	post, mail	noun	post
+پست	post, mail; position, post	noun	post
 استاد	master; professor	noun	ostâd
 شاه	king	noun	shâh
 دهان	mouth	noun	dahân
 نقش	role, part; pattern	noun	naghsh
 معنی	meaning	noun	ma'ni
 گاز	gas; bite (گاز گرفتن = to bite)	noun	gâz
-کره	butter	noun	kare
+کره	butter (kare); globe, sphere (kore)	noun	kare / kore
 تنگ	tight, narrow	adjective	tang
 خراب	broken, out of order; ruined	adjective	kharâb
 سیر	full (not hungry); garlic	adjective	sir
@@ -168,7 +167,6 @@
 واقع	reality, fact (در واقع = in fact)	noun	vâghe'
 روان	fluent, flowing; mind, psyche	adjective	ravân
 صادق	honest	adjective	sâdegh
-باب	fit, suitable (بابِ میل = to one's liking)	adjective	bâb
 محکوم	condemned, sentenced	adjective	mahkum
 مدام	constantly, continually	adverb	modâm
 پرت	thrown, off the track (پرت کردن = to throw)	adjective	part
@@ -192,10 +190,10 @@
 مشت	fist; punch; handful	noun	mosht
 شفا	healing, cure	noun	shafâ
 تأیید	confirmation, approval	noun	ta'yid
-سبک	light (not heavy); style	adjective	sabok
+سبک	light (not heavy) (sabok); style (sabk)	adjective	sabok / sabk
 جو	atmosphere; barley	noun	javv / jow
 تک	single, lone	adjective	tak
-قد	height (of a person)	noun	ghad
+قد	height (of a person)	noun	ghadd
 مهر	seal, stamp; love, kindness	noun	mohr / mehr
 رحم	mercy, pity	noun	rahm
 وزیر	minister (government)	noun	vazir
@@ -323,7 +321,7 @@
 مجموع	total, sum	noun	majmu'
 اهدا	donation, giving	noun	ehdâ
 نهایتاً	finally, in the end	adverb	nehâyatan
-متعصب	prejudiced, fanatical	adjective	mote'asseb
+متعصب	prejudiced, fanatical	adjective	mota'asseb
 سایت	website	noun	sâyt
 مشورت	consultation, advice	noun	mashverat
 تابلو	sign, board; painting	noun	tâblo
@@ -378,3 +376,82 @@
 غم‌انگیز	sad, tragic	adjective	ghamangiz
 چشم‌انداز	view, outlook	noun	cheshmandâz
 اضافی	extra, additional	adjective	ezâfi
+جا	place; seat	noun	jâ
+حل	solving, solution (حل کردن = to solve)	noun	hall
+دریافتن	to receive; to realise	verb	daryâftan
+فرمودن	to say (polite; بفرمایید = please, here you are)	verb	farmudan
+شکسته	broken	adjective	shekaste
+نمودن	to show; to appear; (formal) to do	verb	namudan
+پل	bridge	noun	pol
+دل	heart; stomach, belly	noun	del
+پیر	old (of people)	adjective	pir
+اول	first; at first	adjective	avval
+دقیقه	minute	noun	daghighe
+باغ	garden, orchard	noun	bâgh
+اندکی	a little, somewhat	adverb	andaki
+زنگ	bell; ring, call	noun	zang
+روش	method, way	noun	ravesh
+اندیشیدن	to think, to reflect	verb	andishidan
+پیراهن	shirt; dress	noun	pirâhan
+سرخ	red, scarlet	adjective	sorkh
+سبز	green	adjective	sabz
+نرم	soft; smooth	adjective	narm
+عقب	back; behind	noun	aghab
+بله	yes	adverb	bale
+تشخیص	diagnosis; recognising, telling apart	noun	tashkhis
+پرداختن	to pay; to deal with	verb	pardâkhtan
+اتفاق	event (اتفاق افتادن = to happen)	noun	ettefâgh
+شکست	defeat; failure	noun	shekast
+مخالف	opposed, against	adjective	mokhâlef
+سمت	side, direction; position, office	noun	samt
+شدت	intensity, severity (به شدت = strongly, severely)	noun	sheddat
+تار	dark, dim; thread, string (تار عنکبوت = cobweb)	adjective	târ
+عالم	world (âlam); scholar (âlem)	noun	âlam / âlem
+اطراف	surroundings; around	noun	atrâf
+شبکه	network; grid; channel	noun	shabake
+زاده	born; offspring	adjective	zâde
+بنا	building (بنا به = according to, because of)	noun	banâ
+خیانت	betrayal; treason	noun	khiyânat
+ضرب	blow; beat; multiplication (ضرب‌المثل = proverb)	noun	zarb
+سپری	finished, passed (سپری کردن = to spend time)	adjective	separi
+باره	time, turn; matter (در این باره = about this)	noun	bâre
+حواس	senses; attention	noun	havâs
+اجرا	performance; carrying out	noun	ejrâ
+زمینه	field, area; background, ground	noun	zamine
+مست	drunk	adjective	mast
+شاهد	witness; evidence	noun	shâhed
+صمیم	depth (از صمیم قلب = from the bottom of one's heart)	noun	samim
+عصبی	nervous, on edge	adjective	asabi
+یار	friend, companion; beloved; teammate	noun	yâr
+بن	bottom, foundation (بن‌بست = dead end)	noun	bon
+هوشیار	alert, aware; conscious	adjective	hushyâr
+گردیدن	to turn; (formal) to become	verb	gardidan
+ساز	musical instrument	noun	sâz
+معامله	deal, transaction	noun	mo'âmele
+مفهوم	concept, meaning	noun	mafhum
+چانه	chin; jaw (چانه زدن = to haggle)	noun	châne
+انجمن	association, society	noun	anjoman
+اسکی	skiing	noun	eski
+مسن	old, aged	adjective	mosenn
+دره	valley	noun	darre
+قهوه‌ای	brown	adjective	ghahve'i
+نخستین	first, earliest	adjective	nokhostin
+تدریج	being gradual (به تدریج = gradually)	noun	tadrij
+بلیط	ticket	noun	belit
+آینه	mirror	noun	âyene
+برنده	winner	noun	barande
+سوزن	needle	noun	suzan
+فریب	deception, trick (فریب دادن = to deceive)	noun	farib
+شتاب	haste; acceleration	noun	shetâb
+آزار	harm, annoyance (آزار دادن = to hurt, to bother)	noun	âzâr
+وادار	compelled (وادار کردن = to make someone do something)	adjective	vâdâr
+دزدی	theft, stealing	noun	dozdi
+نادرست	wrong, incorrect	adjective	nâdorost
+نگه	keeping (نگه داشتن = to keep, to hold)	noun	negah
+راز	secret; mystery	noun	râz
+غنیمت	spoils; something precious	noun	ghanimat
+یکشنبه	Sunday	noun	yekshanbe
+ایراد	fault, flaw; objection	noun	irâd
+خرد	wisdom, intellect	noun	kherad
+منطقی	logical	adjective	manteghi
+تحلیل	analysis (تحلیل رفتن = to waste away, to get exhausted)	noun	tahlil
