@@ -91,7 +91,7 @@
       </div>
     {% endfor %}
     </div>
-    <p class="fine">Example sentences from <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR. The full credits are inside the deck.</p>
+    <p class="fine">Example sentences from <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR. {% if product.credits %}<a href="#credits">All sources and credits</a>.{% else %}The full credits are inside the deck.{% endif %}</p>
   </section>
   {% endif %}
   {% if product.screenshots %}
@@ -99,6 +99,13 @@
     {% for s in product.screenshots %}
     <img src="/static/{{ s }}" alt="{{ product.name }} screenshot {{ loop.index }}">
     {% endfor %}
+  </section>
+  {% endif %}
+  {% if product.credits %}
+  <section class="deck-credits" id="credits" aria-labelledby="credits-heading">
+    <h2 id="credits-heading" class="section-title">Sources and credits</h2>
+    {% set p = product %}
+    {% include "_credits.html" %}
   </section>
   {% endif %}
 </article>

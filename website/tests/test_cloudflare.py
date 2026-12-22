@@ -99,7 +99,7 @@ c = TestClient(main.app)
 home = c.get("/")
 assert home.status_code == 200 and "Cantonese" in home.text, home.text[:300]
 assert 'href="https://shop.example.workers.dev/"' in home.text
-assert c.get("/decks/tagalog-core-2000").status_code == 200
+assert 'id="credits"' in c.get("/decks/tagalog-core-2000").text
 assert c.get("/download/nope").status_code == 404
 assert c.get("/static/style.css").status_code == 404  # served by Cloudflare, not the app
 r = c.post("/checkout", data={{"slug": "tagalog-core-2000"}})

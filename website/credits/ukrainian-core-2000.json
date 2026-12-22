@@ -1,0 +1,169 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1825,
+  "people": [
+   {
+    "name": "Галя Раптова, Nicolas Vion",
+    "count": 1683,
+    "licences": [
+     "CC BY 3.0 US",
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Tohaomg",
+    "count": 98,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Женя Музика, Nicolas Vion",
+    "count": 13,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
+    "name": "Association Shtooka, Світлана Чурак (Svitlana Churak)",
+    "count": 11,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
+    "name": "Po ukraińsku (Andriana) (recorded by Po ukraińsku)",
+    "count": 11,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "UnconcernedCape",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Bicolino34",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Snizhana Umanets",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Oleksandr Shturmov",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Галя Раптова, Vion Nicholas",
+    "count": 1,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY 3.0 US",
+    "url": "https://creativecommons.org/licenses/by/3.0/us/"
+   },
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY 2.0 FR",
+    "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   }
+  ]
+ },
+ "sentence_audio": []
+}

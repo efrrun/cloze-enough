@@ -1,0 +1,189 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 959,
+  "people": [
+   {
+    "name": "ToprakM",
+    "count": 878,
+    "licences": [
+     "CC BY 4.0",
+     "CC BY-SA 4.0",
+     "CC0"
+    ]
+   },
+   {
+    "name": "Veravi95",
+    "count": 27,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Condmatstrel",
+    "count": 17,
+    "licences": [
+     "CC BY-SA 3.0",
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Wreaderick",
+    "count": 10,
+    "licences": [
+     "CC0",
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "EnderA",
+    "count": 7,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Nerval",
+    "count": 6,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Anylai",
+    "count": 4,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "UmutDevrim08",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Erkan Yilmaz",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Euchaneian",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Aydinguluzada",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Frank Yabancı",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Umut Devrim Gök",
+    "count": 1,
+    "licences": [
+     "CC BY 4.0"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   }
+  ]
+ },
+ "sentence_audio": []
+}

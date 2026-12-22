@@ -31,7 +31,7 @@ for _code, _name, _tag in [("por", "Portuguese", "pt"), ("tur", "Turkish", "tr")
 for _code, _name, _tag in [("hin", "Hindi", "hi")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
                    "file": brand.file_name(_name, "Core 2000"), "template": "Indic / Brahmic", "bcp47": _tag, "size": 2000,
-                   "multi": False, "reading": "roman"}
+                   "multi": False, "reading": "roman", "min_count": 1}   # small Tatoeba corpora: rare words count too
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
 ELISIONS = {
     "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
@@ -57,6 +57,7 @@ FORM_GLOSS = re.compile(r"^(?!(?:a|an|the|any|some|one)\b)(?:[\w-]+ )+(?:form|mo
 MARKS = "".join(chr(c) for c in range(0x0900, 0x0E00) if unicodedata.category(chr(c)) in ("Mn", "Mc"))
 LETTER = rf"(?:[^\W\d_]|[{MARKS}][\u200c\u200d]?)"
 WORD_RE = re.compile(rf"{LETTER}+(?:[-'’\u200c\u200d]{LETTER}+)*", re.U)   # joiners: Persian می‌روم
+NUKTA_GLOSS = re.compile(rf"^nuq?taless form of ({LETTER}+(?:[ -]{LETTER}+)*)", re.I)   # खरीदना: 'nuqtaless form of ख़रीदना (xarīdnā)'
 JOINERS = re.compile(rf"(?<=[{MARKS}])[\u200c\u200d]")      # invisible, and used inconsistently: क्‍या = क्या
 # Glosses that only name another word: 'active of beri', 'dative of ben', 'synonym of tidak',
 # 'active nonfinite form of τρώω (tróo)', 'second-person singular simple of mi'. The card shows that
@@ -114,7 +115,7 @@ def load_wikt(code):
                 if set(s.get("tags", [])) & SKIP_TAGS:
                     continue
                 gl = [g for g in s.get("glosses", []) if g]
-                fm = FORM_GLOSS.match(gl[-1]) if gl else None
+                fm = (FORM_GLOSS.match(gl[-1]) or NUKTA_GLOSS.match(gl[-1])) if gl else None
                 if fm:      # 'ligatured form of tao', 'imperative mood of dumating': an inflection, not a meaning
                     form2lemma.setdefault(w, norm(fm.group(1)))
                     continue
@@ -267,6 +268,13 @@ def build(code):
         with open(os.path.join(OUT, code, "names.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(sorted(names)) + "\n")
     if indic:
+        # खरीदी is a form of खरीदना, itself only a spelling of ख़रीदना: follow the chain to a word with a meaning
+        for t, b in list(form2lemma.items()):
+            for _ in range(3):
+                if b in lemmas or b not in form2lemma:
+                    break
+                b = form2lemma[b]
+            form2lemma[t] = b
         # a spelling the dictionary lacks counts as the listed spelling that differs only in nukta or nasal mark
         by_key = {}
         for w in sorted(vocab, key=lambda w: (w not in lemmas, -raw[w])):
@@ -302,10 +310,15 @@ def build(code):
             tgt = max((gloss_score(g, prof) for e in lemmas[form2lemma[t]] for g in e["_glosses"]), default=0)
             if tgt > own:
                 prefer_form.add(t)
+    hand = load_overrides(code)
     for t, target in load_form_overrides(code).items():
         if target == "-":            # not a word to teach (e.g. the name Maria read as a form of German Mare)
             form2lemma.pop(t, None)
             lemmas.pop(t, None)
+            prefer_form.discard(t)
+        elif target == t and t not in lemmas and t in hand:   # a word the dictionary lacks (Hindi चाहिए 'should')
+            lemmas[t].append({"word": t, "_glosses": [hand[t][0]], "pos": hand[t][1],
+                              "forms": [{"form": hand[t][2], "tags": ["romanization"]}]})
             prefer_form.discard(t)
         elif target == t:            # the token is its own word, not a form of another (German ein)
             prefer_form.discard(t)
@@ -337,7 +350,7 @@ def build(code):
     for w, c in cnt.most_common():
         if not word_ok(code, w):
             continue
-        if c < int(os.environ.get("MINCOUNT", 3)):
+        if c < int(os.environ.get("MINCOUNT", cfg.get("min_count", 3))):
             break
         ents = lemmas[w]
         prof = english_profile(pairs_by_lemma.get(w, []), stats)

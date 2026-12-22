@@ -1,0 +1,41 @@
+{# Where everything in a deck comes from (credits/<slug>.json, written by scripts/make_credits.py).
+   Shown on the deck page and the study page; expects p, a product. #}
+{% macro licence(l) %}{% if l.url %}<a href="{{ l.url }}">{{ l.name }}</a>{% else %}{{ l.name }}{% endif %}{% endmacro %}
+{% set c = p.credits %}
+{% set words = c.word_audio %}
+<table class="credits" role="table">
+  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Part of the deck</th><th role="columnheader" scope="col">Where it comes from</th><th role="columnheader" scope="col">Licence</th></tr></thead>
+  <tbody role="rowgroup">
+  {% for row in c.rows %}
+    <tr role="row">
+      <th role="rowheader" scope="row">{{ row.part }}</th>
+      <td role="cell">{% for s in row.sources %}<span class="credit-line"><a href="{{ s.url }}">{{ s.name }}</a></span>{% endfor %}
+        {%- if row.part == "Meanings" and c.own_meanings %}<span class="credit-line">Some very common words: written by {{ site_name }}</span>{% endif %}
+        {%- if row.part.startswith("Example sentences") %}<span class="credit-line">Each card names its sentence's writers</span>{% endif %}</td>
+      <td role="cell">{% for l in row.sources | map(attribute="licence") | unique(attribute="name") %}<span class="credit-line">{{ licence(l) }}</span>{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  {% if words.count %}
+    <tr role="row">
+      <th role="rowheader" scope="row">Word audio</th>
+      <td role="cell"><span class="credit-line">{{ "{:,}".format(words.count) }} recording{{ "s" if words.count != 1 }} from <a href="https://commons.wikimedia.org">Wikimedia Commons</a></span>
+        <details class="credit-people">
+          <summary>Who recorded them</summary>
+          <ul>{% for who in words.people %}<li>{{ who.name or "Author not named" }}: {{ "{:,}".format(who.count) }} ({{ who.licences | join(", ") }})</li>{% endfor %}</ul>
+        </details></td>
+      <td role="cell">{% for l in words.licences %}<span class="credit-line">{{ licence(l) }}</span>{% endfor %}</td>
+    </tr>
+  {% endif %}
+  {% if c.sentence_audio %}
+    <tr role="row">
+      <th role="rowheader" scope="row">Sentence audio</th>
+      <td role="cell"><span class="credit-line"><a href="https://tatoeba.org">Tatoeba</a>, read by {{ c.sentence_audio | map(attribute="name") | unique | join(", ") }}</span></td>
+      <td role="cell">{% for l in c.sentence_audio | map(attribute="licence") | unique(attribute="name") %}<span class="credit-line">{{ licence(l) }}</span>{% endfor %}</td>
+    </tr>
+  {% endif %}
+  {% if not words.count and not c.sentence_audio %}
+    <tr role="row"><th role="rowheader" scope="row">Audio</th><td role="cell">No recordings in this deck yet</td><td role="cell"></td></tr>
+  {% endif %}
+  </tbody>
+</table>
+<p class="fine">We selected, shortened and combined these sources, and matched sentences to words automatically. The deck itself is <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and its credits card lists every recording.</p>
