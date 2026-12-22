@@ -102,7 +102,7 @@ def load_wikt(code):
         for line in f:
             e = json.loads(line)
             w = norm(e.get("word", ""))
-            if not w or e.get("pos") in SKIP_POS:
+            if not w or e.get("pos") in SKIP_POS or "\u0640" in e["word"]:      # ـ marks an affix entry: دیـ
                 continue
             good = []
             for s in e.get("senses", []):
@@ -126,7 +126,7 @@ def load_wikt(code):
             for fm in e.get("forms", []):
                 f_ = norm(fm.get("form", ""))
                 tags = set(fm.get("tags", []))
-                if not f_ or f_ == w or " " in f_ or not tags or tags & BAD_FORM_TAGS:
+                if not f_ or f_ == w or " " in f_ or not tags or tags & BAD_FORM_TAGS or (MORPH and " " in w):
                     continue
                 form2lemma.setdefault(f_, w)
     return lemmas, form2lemma
@@ -211,24 +211,26 @@ def short_meaning(glosses):
     return m if len(m) <= 110 else m[:107].rsplit(" ", 1)[0] + "…"
 
 
-def translated_names(pairs, lemmas, form2lemma, raw, share=0.6):
-    """Names in a script without capitals: tokens whose translations nearly always hold one same capitalised word
-    (تام 'Tom'), unless the dictionary meaning has that word too (فارسی 'Persian')."""
-    caps, seen = collections.defaultdict(collections.Counter), collections.Counter()
+def translated_names(pairs, lemmas, form2lemma, share=0.6, cover=0.2):
+    """Names in a script without capitals: tokens whose translations nearly always hold the same capitalised word
+    (تام 'Tom') and which make up a good part of that word's uses (so not زندان 'prison', which Tom is often in),
+    unless the dictionary meaning has that word too (فارسی 'Persian')."""
+    caps, seen, total, lower = collections.defaultdict(collections.Counter), collections.Counter(), collections.Counter(), collections.Counter()
     for p in pairs:
-        en = {m.group() for m in re.finditer(r"\b[A-Z][a-z]+", p["en"])}
+        words = set(re.findall(r"[A-Za-z]+", p["en"]))
+        en = {w for w in words if re.match(r"[A-Z][a-z]", w)}
+        total.update(en)
+        lower.update(w for w in words if w.islower())
         for t in set(tokens(p["text"], False, None)):
             seen[t] += 1
             caps[t].update(en)
-    starts = collections.Counter(re.findall(r"[A-Za-z]+", p["en"])[0] for p in pairs if re.search("[A-Za-z]", p["en"]))
     out = set()
     for t, n in seen.items():
         if n < 5 or not caps[t]:
             continue
         w, c = caps[t].most_common(1)[0]
-        glosses = " ".join(g for x in (t, form2lemma.get(t)) for e in lemmas.get(x, []) for g in e["_glosses"])
-        if c >= share * n and starts[w] < 0.005 * len(pairs) + 5 * (w in ("Tom", "Mary")) * len(pairs) \
-                and w.lower() not in glosses.lower():
+        glosses = " ".join(g for x in (t, form2lemma.get(t)) for e in lemmas.get(x, []) for g in e["_glosses"]).lower()
+        if c >= share * n and c >= cover * total[w] and lower[w.lower()] < 0.05 * total[w] and w.lower() not in glosses:
             out.add(t)
     return out
 
@@ -239,23 +241,39 @@ def add_word_forms(code, pairs, lemmas, form2lemma, raw):
     d = os.path.join(OUT, code)
     os.makedirs(d, exist_ok=True)
     keep = set(load_overrides(code)) | {t for t, b in load_form_overrides(code).items() if b != "-"}
-    names = translated_names(pairs, lemmas, form2lemma, raw) - {norm(k) for k in keep}
+    names = translated_names(pairs, lemmas, form2lemma) - {norm(k) for k in keep}
     for t in names:
         raw.pop(t, None)
     with open(os.path.join(d, "names.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(sorted(names)) + "\n")
     verbs = {w for w, es in lemmas.items() if " " not in w and any(e.get("pos") == "verb" for e in es)}
     forms = MORPH.verb_forms(verbs)
+    joined = {}                          # هیچکس = هیچ‌کس = هیچ کس, آنها = آن‌ها
+    for w in lemmas:
+        joined.setdefault(re.sub("[ \u200c]", "", w), w)
+    own = {t for t, b in load_form_overrides(code).items() if b == t}
     for t in raw:
+        if t in own:
+            form2lemma.pop(t, None)
+            continue
         if t in forms:
             form2lemma[t] = forms[t]
-        elif form2lemma.get(t) not in lemmas or t in lemmas:
-            once = MORPH.bases(t)
-            for b, sure in once + [(b2, s1 and s2) for b1, s1 in once for b2, s2 in MORPH.bases(b1)]:
-                b = b if b in lemmas else forms.get(b) or form2lemma.get(b)
-                if b in lemmas and (sure or raw[b] >= raw[t]):
-                    form2lemma[t] = b
-                    break
+            continue
+        if t in lemmas:                  # its own word, but -ی can also be 'a': مردی 'a man' / 'manliness'
+            if form2lemma.get(t) not in lemmas and t.endswith("ی") and t[:-1] in lemmas and raw[t[:-1]] >= raw[t]:
+                form2lemma[t] = t[:-1]
+            continue
+        if form2lemma.get(t) in lemmas:
+            continue
+        if joined.get(t.replace("\u200c", ""), t) != t:
+            form2lemma[t] = joined[t.replace("\u200c", "")]
+            continue
+        once = MORPH.bases(t)
+        for b, sure in once + [(b2, s1 and s2) for b1, s1 in once for b2, s2 in MORPH.bases(b1)]:
+            b = b if b in lemmas else forms.get(b) or form2lemma.get(b)
+            if b in lemmas and (sure or raw[b] >= raw[t]):
+                form2lemma[t] = b
+                break
     with open(os.path.join(d, "unmatched.tsv"), "w", encoding="utf-8") as f:
         left = [(t, n) for t, n in raw.most_common() if t not in lemmas and form2lemma.get(t) not in lemmas]
         total = sum(raw.values())
@@ -283,6 +301,7 @@ def build(code):
         for p in pairs:
             p["text"] = MORPH.clean(p["text"])
         all_sents = {k: (MORPH.clean(t), u) for k, (t, u) in all_sents.items()}
+        spellings = collections.Counter(w for t, _ in all_sents.values() for w in re.findall(r"[^\W\d_\u064b][\w\u064b-\u0655\u200c]*", t))
     vocab = set(lemmas) | set(form2lemma)
     raw = collections.Counter()
     for text, _ in all_sents.values():
@@ -368,7 +387,7 @@ def build(code):
             if lt in lemmas:
                 pairs_by_lemma[lt].append(p)
     stats = EnglishStats(pairs)
-    entries, rank_of = [], {}
+    entries, rank_of, source = [], {}, {}          # source: the dictionary's own reading, for review
     for w, c in cnt.most_common():
         if not word_ok(code, w):
             continue
@@ -385,10 +404,14 @@ def build(code):
         if cfg.get("reading") == "roman":
             ipa = romanisation(main) or next((x for x in map(romanisation, ents) if x), "")
             if MORPH:
-                ipa = MORPH.roman(ipa)
+                source[w] = f"{ipa} | " + " ".join(s["ipa"] + str(s.get("tags", "")) for s in main.get("sounds", []) if s.get("ipa"))[:200]
+                ipa = MORPH.from_ipa(main.get("sounds", [])) or MORPH.roman(ipa, w)
         rank_of[w] = len(entries) + 1
         # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
+        # Persian: of the dictionary's spellings (تأثیر, تاثیر), the one the sentences use most
         shown = main.get("word", w) if (cfg.get("keep_case") or MORPH) and norm(main.get("word", "")) == w else w
+        if MORPH:
+            shown = max((MORPH.modern(e["word"]) for e in ents), key=lambda x: (spellings[x], x == MORPH.modern(main["word"])))
         entries.append({"word": shown, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
         if len(entries) >= int(cfg["size"] * POOL):
@@ -469,7 +492,7 @@ def build(code):
         f.write("rank\tword\tcount\ttokens counted\n")
         for e in entries:
             f.write(f"{e['rank']}\t{e['word']}\t{cnt[e['key']]}\t" +
-                    " ".join(f"{t}:{n}" for t, n in surfaces[e["key"]].most_common(6)) + "\n")
+                    " ".join(f"{t}:{n}" for t, n in surfaces[e["key"]].most_common(6)) + ("\t" + source[e["key"]] if source.get(e["key"]) else "") + "\n")
     sources = [
         ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
          "Meanings, parts of speech and IPA"),
