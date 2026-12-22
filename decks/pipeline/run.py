@@ -22,7 +22,7 @@ def one(code):
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)
         n_ed = common.apply_overrides(cfg["code"], entries)
-        h, t = common.credits_block(cfg, sources, people)
+        h, t = common.credits_block(cfg, sources, sorted(set(people) | set(common.script_audio_people(cfg["code"]))))
         path = common.build_deck(cfg, entries, h, t)
         rep = common.qa_report(cfg, entries, {"apkg": path, "meanings_edited": n_ed})
         site_previews(cfg, path)
