@@ -69,6 +69,26 @@
       <ul class="tags">{% for f in product.features %}<li>{{ f }}</li>{% endfor %}</ul>
     </div>
   </section>
+  {% if product.screenshots | length == 3 %}
+  <section class="anki-shots" aria-labelledby="shots-heading">
+    <div class="preview-head">
+      <h2 id="shots-heading" class="section-title">In the Anki app</h2>
+      <p class="fine">The {{ product.language }} deck in Anki on a computer. Anki's phone apps open the same file. Select a picture to see it full size.</p>
+    </div>
+    <div class="shots">
+      {% for src, width, alt, caption in [
+        (product.screenshots[0], 920, "Anki showing a " ~ product.language ~ " sentence with one word blanked out and its English translation", "The question: a sentence with a word missing"),
+        (product.screenshots[1], 920, "Anki showing the answer: the missing word, its reading and meaning, and the full sentence", "The answer, and how well you knew it"),
+        (product.screenshots[2], 1240, "Anki's deck list with the " ~ product.language ~ " deck split into tiers by how common the words are", "The deck list, most common words first"),
+      ] %}
+      <figure>
+        <a href="/static/{{ src }}"><img src="/static/{{ src }}" width="{{ width }}" height="1360" alt="{{ alt }}" loading="lazy" decoding="async"></a>
+        <figcaption>{{ caption }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   {% if product.preview_cards | length > product.hero_cards | length %}
   <section class="preview-list" aria-labelledby="preview-heading">
     <div class="preview-head">
@@ -92,13 +112,6 @@
     {% endfor %}
     </div>
     <p class="fine">Example sentences from <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR. {% if product.credits %}<a href="#credits">All sources and credits</a>.{% else %}The full credits are inside the deck.{% endif %}</p>
-  </section>
-  {% endif %}
-  {% if product.screenshots %}
-  <section class="shots">
-    {% for s in product.screenshots %}
-    <img src="/static/{{ s }}" alt="{{ product.name }} screenshot {{ loop.index }}">
-    {% endfor %}
   </section>
   {% endif %}
   {% if product.credits %}

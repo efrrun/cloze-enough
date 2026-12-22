@@ -609,3 +609,13 @@ def test_stripe_prices_only_sell_ready_decks_with_a_live_key(tmp_path, monkeypat
     sp.main()
     written = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))
     assert not any(p.get("stripe_price_id") for p in written["products"])
+
+
+def test_anki_screenshots_exist():
+    """A deck has either no Anki pictures yet or all three (scripts/anki_shots.py), in the page's order."""
+    import json
+    root = Path(__file__).parent.parent
+    for p in json.loads((root / "catalog.json").read_text(encoding="utf-8"))["products"]:
+        if p["screenshots"]:
+            assert p["screenshots"] == [f"shots/{p['slug']}-{name}.webp" for name in ("question", "answer", "decks")]
+            assert all((root / "static" / s).is_file() for s in p["screenshots"])

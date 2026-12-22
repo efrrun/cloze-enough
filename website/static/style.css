@@ -365,8 +365,14 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .mini-card .cue { font-size: var(--text-sm); color: var(--color-muted); align-self: center; }
 .mini-card .answer .reading { color: var(--color-blue); }
 .mini-card .answer .meaning { color: var(--color-muted); }
-.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); padding-top: var(--section-gap-s); }
-.shots img { border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+/* Pictures of the deck in the Anki app: the tracks follow the pictures' own widths, so all three stand equally tall */
+.anki-shots { padding-top: var(--section-gap-s); }
+.shots { display: grid; grid-template-columns: minmax(0, 920fr) minmax(0, 920fr) minmax(0, 1240fr); gap: var(--space-lg); }
+.shots figure { margin: 0; min-width: 0; }
+.shots a { display: block; border-radius: var(--radius-card); }
+.shots a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.shots figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
 
 /* Sources table: a deck page's last section, and under the card on the study page */
 .deck-credits { padding-top: var(--section-gap-s); }
