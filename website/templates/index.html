@@ -33,13 +33,23 @@
 <section id="decks" class="decks" aria-labelledby="decks-title">
   <h2 class="section-title" id="decks-title">Decks</h2>
   <p class="decks-key" id="decks-key">Every deck shows its own words for the same meanings, so you can compare them.</p>
+  <form class="deck-search" id="deck-search" role="search" data-deck-search>
+    <label for="deck-query">Find a language</label>
+    <input id="deck-query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60">
+    <p class="search-status" role="status" data-search-status></p>
+  </form>
+  <div class="deck-results">
+  <div class="search-none" data-search-none hidden>
+    <p>We don't have a deck for “<span data-search-query></span>” yet. <a href="mailto:{{ support_email }}">Email us</a> to ask for one.</p>
+    <button type="button" class="btn btn-quiet">Show every deck</button>
+  </div>
   <div class="reel" data-reel>
     <p class="reel-legend" aria-hidden="true"><span></span><span class="reel-meanings">{% for col in range(meanings[0] | length) %}<span class="swap" style="--col: {{ col }}">{% for set in meanings %}<span class="alt{% if loop.first %} on{% endif %}" data-set="{{ loop.index0 }}">{{ set[col] }}</span>{% endfor %}</span>{% endfor %}</span><span></span></p>
     <div class="reel-window">
       <div class="reel-track">
       {% for p in products %}
       {% set lang = p.preview_cards[0].lang if p.preview_cards else "" %}
-      <article class="rack">
+      <article class="rack" data-search="{{ p.search_text }}">
         <div class="rack-name">
           <h3><a href="/decks/{{ p.slug }}">{{ p.language }}: {{ p.product }}</a></h3>
           <p>{{ p.tagline }}</p>
@@ -63,6 +73,7 @@
         <button type="button" class="tug tug-down" data-tug="1" aria-label="Next deck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button>
       </span>
     </div>
+  </div>
   </div>
 </section>
 <script>
@@ -168,10 +179,15 @@
     });
     win.addEventListener('focusout', function () { focus = false; });
     win.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') held = Date.now() + 8000; });
+    // A deck search lists only its matches (deck-search.js): step aside for it, then carry on as before.
+    var paused = false;
+    reel.addEventListener('reel:pause', function () { paused = on; if (on) stop(); });
+    reel.addEventListener('reel:resume', function () { if (paused) start(); paused = false; });
     toggle.addEventListener('click', function () { on ? stop() : start(); });
     var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (on) measure(); }, 150); });
     phone.addEventListener('change', function () { if (on) { stop(); start(); } });
     if (n > rows()) { toggle.hidden = false; start(); }
   })();
 </script>
+<script src="/static/deck-search.js"></script>
 {% endblock %}

@@ -431,3 +431,11 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - **Only public sample cards** appear (from `previews/`), since this repo is public.
 - **Anki's own colours stay**, its orange and blue included: the red rule covers our interface, not a picture of
   another app.
+
+## 2026-12-22, a search for the decks (Ethan's request)
+
+- **It filters the list that's already there** instead of opening a results page: the rows hold what a buyer compares, and
+  the reel only shows four decks at a time.
+- **New decks need nothing.** Language and product come from the catalog; `search_terms` only adds other names people type.
+- **"Search" in the nav, not a field on every page:** the felt band stays as it was, and there is one search to learn.
+- Rejected: matching taglines and features. Every deck says "common words" and "audio", so they'd match nearly everything.
