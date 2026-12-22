@@ -440,6 +440,7 @@ def build(code):
         multi_vocab = {w for w in multi_vocab if w.split(" ")[0] not in ("के", "की", "से")}
 
     if MORPH:     # به خاطر, کار کردن: phrases with a preposition or a verb don't rule a sentence out
+        multi_vocab |= {w.replace("\u200c", " ") for w in lemmas if "\u200c" in w}     # پیش بینی = پیش‌بینی 'forecast', not بینی 'nose'
         multi_vocab = {w for w in multi_vocab if not MORPH.phrase(w)}
 
     noun_mid = [False]
@@ -478,6 +479,8 @@ def build(code):
         if not best and noun_mid[0]:
             noun_mid[0] = False
             best = pick_sentence(by_word.get(e["key"], []), used, rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=s_audio)
+        if not best and MORPH:     # a small corpus: share a sentence rather than lose a common word
+            best = pick_sentence(by_word.get(e["key"], []), set(), rank_of, max_len=12, ok=ok, meaning=e["meaning"], audio=s_audio)
         if best:
             p, surface = best
             m = find_span(p["text"], surface)
