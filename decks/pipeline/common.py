@@ -155,6 +155,7 @@ RUDE = {
                       r"târf\w*|jigodi\w*|nenoroci\w*|sex\w*|viol|violat\w*|penis\w*|vagin\w*)\b", re.I),
     "afr": re.compile(r"\b(kak\w*|gekak|stront\w*|fok\w*|gefok|poes\w*|doos|naai\w*|genaai|hoer\w*|bliksem\w*|donder(?!dag)\w*|moer|"
                       r"kaffer\w*|kaffir\w*|hotnot\w*|piel\w*|drol\w*|neuk\w*|seks\w*|porno\w*|\w*pornografie|verkrag\w*|selfmoord\w*)\b", re.I),
+    "apc": re.compile(r"(?<![\u0621-\u064a])(?:[وف]?(?:ال|يا)?)(?:كس\s?(?:ك|ام\w*|أم\w*)|شرموط\w*|منيوك\w*|عرص\w*|زبي?|طيز\w*|نيك|خرا|قحب\w*)(?![\u0621-\u0652])"),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
 }
