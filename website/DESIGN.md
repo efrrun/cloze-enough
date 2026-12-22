@@ -93,6 +93,13 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   in the deck's script, then price or "Coming soon" and one button ("View deck" or "Preview deck"). The rows share
   one column grid (`subgrid` on `.reel`), so a legend over the words column lines up with every deck. On phones
   the legend goes and each word carries its meaning underneath.
+- **Deck search** (home, `[data-deck-search]`, `static/deck-search.js`): a labelled field, "Find a language", between the
+  Decks heading and the reel; "Search" in the nav goes to it and puts the cursor in it. Typing filters the rows below
+  at once and shows "2 of 19 decks" beside the field. It reads each row's `data-search` (`Product.search_text`: language,
+  product and the catalog's optional `search_terms`), ignores accents and words like "learn" or "deck", and forgives one
+  typing slip. While searching, the reel stops and its controls hide; clearing the field (or Escape) brings it back as
+  it was. No match: one line with an email link and "Show every deck". The search is kept in the address (`/?q=korean`).
+  No motion, no red. Without JS the field is hidden, since every deck is listed.
 - **Deck reel** (home, `[data-reel]`): when there are more decks than fit (4 on desktop, 3 under 60rem) the rows
   sit in a window that steps up one deck at a time and loops, with the edges faded by a mask. All rows are made
   the height of the tallest, so each step is one row. "Show all N decks" lists them in full (and stops the motion);

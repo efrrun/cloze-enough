@@ -1,5 +1,10 @@
 # Changelog (design)
 
+## 2026-12-22, deck search on the home page
+
+- `templates/index.html`, `static/style.css`, `static/deck-search.js` (new): "Find a language" above the deck list filters it.
+- `templates/base.html`: "Search" in the nav. `app/catalog.py`, `catalog.json`: optional `search_terms` per deck.
+
 ## 2026-12-22, the decks in the Anki app
 
 - `templates/product.html`, `static/style.css`: "In the Anki app" section (`.anki-shots`, `.shots`) on every deck page.
