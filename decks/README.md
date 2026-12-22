@@ -23,6 +23,7 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | kor | Korean - Core 2000 | `lang_kor.py` | Tatoeba, Kiwi | English Wiktionary | Tatoeba sentences, Commons words |
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
+| ben | Bengali - Core 2000 | `lang_ben.py` (endings stripped and verb forms generated, so inflected forms count as their base word) | Tatoeba, Global Voices, MASSIVE, weighted by kind of text (`fetch_ben.py`) | English Wiktionary, romanisation from IPA or spelling | Commons words, Tatoeba sentences |
 
 ## Quality checks built into every deck
 

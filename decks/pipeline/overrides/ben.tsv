@@ -128,7 +128,7 @@
 উদযাপন	celebration	noun	udjapon
 উন্নয়ন	development	noun	unnôyon
 বারবার	again and again	adverb	barbar
-অধীনে	under, subject to	postposition	odhine
+অধীনে	-		odhine
 কেন্দ্রীয়	central	adjective	kendriyo
 উক্ত	said, above-mentioned	adjective	ukto
 জুড়ে	throughout, all over	postposition	juṛe
@@ -337,7 +337,7 @@
 বিজয়ী	winner	noun	bijoyi
 চরিত্র	character	noun	choritro
 অনুশীলন	practice, exercise	noun	onushilon
-পাচার	smuggling	noun	pachar
+পাচার	smuggling, trafficking	noun	pachar
 জয়ী	winning, victorious	adjective	joyi
 আনুষ্ঠানিক	formal, official	adjective	anushṭhanik
 অভিনন্দন	congratulations	noun	obhinôndon
@@ -468,7 +468,7 @@
 বাস্তবায়ন	implementation	noun	bastobayon
 নিরপেক্ষ	neutral, impartial	adjective	niropekkho
 প্রত্যেকদিন	every day	adverb	prottekdin
-অবিশ্বাস্য	unbelievable	adjective	ôbisshassho
+অবিশ্বাস্য	unbelievable	adjective	obisshassho
 উপলক্ষে	on the occasion of	postposition	upolokkhe
 অ্যাকাউন্ট	account	noun	ækaunṭ
 পুরস্কার	prize, award	noun	puroshkar
@@ -501,7 +501,7 @@
 দায়	liability, responsibility	noun	day
 দায়ের	filing (a case)	noun	dayer
 বটে	indeed, true enough	particle	bôṭe
-জি	yes (polite)	interjection	ji
+জি	-		ji
 হওয়া	to be, to become; to happen	verb	hôwa
 আমি	I (আমাকে = me, to me)	pronoun
 এক	one; a, an (একটা, একটি)	number
@@ -550,7 +550,7 @@
 সব	all; every	determiner
 কারণ	because; reason	conjunction
 দিয়ে	with, by means of; through	postposition	diye
-ঢাকা	to cover; covered (also Dhaka, the capital)	verb
+ঢাকা	Dhaka, the capital of Bangladesh; also: to cover	noun
 আগে	before; ago; first	adverb	age
 রওয়া	-	verb
 ফেলা	to throw away; to drop	verb
@@ -1200,7 +1200,7 @@
 রওয়ানা	-
 ওমর	-
 বাস্তব	real, actual	adjective
-মুবারক	blessed (ঈদ মুবারক = happy Eid)	adjective
+মুবারক	-
 সংগ্রাম	struggle, fight	noun
 গণনা	counting, calculation	noun	gônona
 কাজী	-
@@ -1265,7 +1265,7 @@
 গড়	average	noun
 খাওয়ানো	to feed	verb	khaowano
 ভরা	to fill; full	verb
-নগদ	cash	noun
+নগদ	-
 মুঘল	Mughal	adjective	mughol
 মোগল	-
 বরাবর	along; always	adverb	borabor
@@ -1296,7 +1296,7 @@
 ক্রিয়া	action; verb	noun
 শনাক্ত	identification	noun
 সাধ	-
-সাধনা	devoted effort, practice	noun	shadhona
+সাধনা	-		shadhona
 ধান	rice (plant or unhusked grain)	noun
 কিছুতেই	by any means; (with না) in no way	adverb	kichhutei
 সহযোগী	associate, partner	noun
@@ -1314,7 +1314,7 @@
 জামাল	-
 যুবক	young man	noun	jubôk
 তাল	rhythm, beat; palm fruit	noun
-অবলম্বন	support; adopting (a method)	noun
+অবলম্বন	-
 আলোক	-
 স্মৃতি	memory	noun	sriti
 গ্রন্থ	book	noun
@@ -1379,3 +1379,58 @@
 আরম্ভ	start, beginning	noun
 নির্দোষ	innocent	adjective
 গন্ধ	smell	noun
+রে	-
+রোড	-
+মাইক	-
+লীগ	-
+শহীদ	-
+লাশ	-
+গণহত্যা	-
+খলিফা	-
+বাঁকা	to bend, to turn; bent	verb
+ন্যায়বিচার	justice	noun	næybichar
+ছাদ	roof	noun
+মূর্তি	statue	noun
+মিটার	metre	noun
+কৃষ্ণ	-
+হোম	-
+প্রবাসী	living abroad; expatriate	adjective
+নিয়ন্ত্রিত	controlled, regulated	adjective	niyontrito
+নাস্তা	breakfast; snack	noun
+নড়া	to move, to shake	verb
+প্রজাতন্ত্র	republic	noun	projatontro
+মাল	-
+ধর্ম	religion, faith	noun
+অঞ্চল	region, area	noun
+পশ্চিম	west	noun
+ধারণা	idea, concept	noun
+পরিকল্পনা	plan, planning	noun
+পাঠ	reading, lesson	noun
+বসন্ত	spring (season)	noun
+ব্যয়	expense, spending	noun
+গ্লাস	glass (to drink from)	noun
+প্রোগ্রাম	programme, program	noun
+দক্ষতা	skill	noun
+চাচা	uncle (father's brother)	noun
+মুক্তিযুদ্ধ	liberation war (Bangladesh, 1971)	noun
+সংশোধন	correction, amendment	noun
+সীমানা	boundary, border	noun
+রাত্রি	night (formal)	noun
+দ্বীপ	island	noun
+শোর	-
+মহৎ	great, noble	adjective
+ভাসা	to float, to drift	verb
+পাখি	bird	noun
+আধ	half (আধ ঘণ্টা = half an hour)	adjective
+পর্দা	curtain, screen; purdah	noun
+অক্ষর	letter (of the alphabet)	noun
+প্রবাহ	flow, stream	noun
+শত্রু	enemy	noun
+স্বর্গ	heaven, paradise	noun
+স্বাদ	taste, flavour	noun
+আরাম	comfort, rest	noun
+খনি	mine	noun
+জ্বালানো	to light, to turn on	verb
+হাতি	elephant	noun
+ঘোড়া	horse	noun
+শক্তি	power, energy, strength	noun	shokti
