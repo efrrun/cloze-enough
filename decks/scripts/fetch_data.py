@@ -24,7 +24,7 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "hin": "Hindi", "ben": "Bengali", "pes": "Persian"}
+                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "tam": "Tamil"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -410,6 +410,14 @@ def bengali():
     mark("bengali")
 
 
+def tamil():
+    if "tam" not in LANGS or done("tamil"):
+        return
+    import fetch_tam
+    log("  Tamil sentences:", fetch_tam.fetch(OUT, download))
+    mark("tamil")
+
+
 # ---------------------------------------------------------------- helpers
 AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
 # Overall audio limit, shared between sources, so the GitHub job (300-minute limit) is not killed when several
@@ -478,7 +486,8 @@ def main():
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
-             ("More Swahili sentences", swahili), ("More Bengali sentences", bengali)]
+             ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
+             ("More Tamil sentences", tamil)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:
