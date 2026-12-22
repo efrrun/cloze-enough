@@ -61,14 +61,20 @@ def load_tatoeba_audio(lang):
     return out
 
 
+OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-")}     # Afghan recordings: the Persian deck teaches the Tehran accent
+
+
 def load_commons_audio(lang):
     d = os.path.join(DATA, "audio_commons", lang)
     out = {}
     if not os.path.exists(f"{d}/_meta.tsv"):
         return out
     with open(f"{d}/_meta.tsv", encoding="utf-8") as f:
+        other = OTHER_ACCENTS.get(lang)
         for r in csv.DictReader(f, delimiter="\t"):
             p = f"{d}/{r['saved_as']}"
+            if other and other.search(r["file"]):
+                continue
             if os.path.exists(p) and os.path.getsize(p) > 1000:
                 artist = re.sub(r"<[^>]+>", "", html.unescape(r.get("artist") or "")).strip()
                 out.setdefault(r["word"], []).append({"path": p, "file": r["file"], "licence": r["licence"], "artist": artist})
