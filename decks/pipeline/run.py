@@ -30,6 +30,9 @@ def one(code):
         elif code == "tam":
             import lang_tam
             cfg, entries, sources, people = lang_tam.build()
+        elif code == "zsm":
+            import lang_zsm
+            cfg, entries, sources, people = lang_zsm.build()
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)

@@ -132,6 +132,8 @@ RUDE = {
     "pol": re.compile(r"\b(kurw\w*|pierdol\w*|jeb\w*|chuj\w*|spierdal\w*|skurwysyn\w*|dziwk\w*)\b", re.I),
     "tur": re.compile(r"\b(siktir\w*|amına|orospu\w*|piç\w*|göt\w*|lanet)\b", re.I),
     "ind": re.compile(r"\b(anjing|bangsat|kontol|memek|ngentot|bajingan|tai)\b", re.I),
+    "zsm": re.compile(r"\b(puki\w*|pukimak|butuh|kote|pantat|burit|kontol|memek|ngentot|entot|bangsat|bajingan|celaka|sial(an)?|jubur|"
+                      r"konek|tetek|lancau|pelir|sundal|pelacur\w*|babi buta|haram jadah|jahanam|keparat|anjing kau|rogol\w*|merogol|dirogol|seks\w*)\b", re.I),
     "ell": re.compile(r"(γαμ\w*|μαλάκ\w*|πουτάν\w*|σκατ\w*)", re.I),
     "hin": re.compile(r"(?<![\u0900-\u097f])(चूतिय\S*|चूत|भोसड़\S*|मादरचोद|बहनचोद|भेनचोद|लंड|लौड़\S*|गांड\S*|गाँड\S*|रंडी|"
                       r"सेक्स|यौन|बलात्कार\S*|मैथुन|हस्तमैथुन|शिश्न|योनि|गुदा|स्तन\S*|वीर्य|"      # Tatoeba has many explicit Hindi sentences
@@ -467,7 +469,7 @@ def apply_overrides(code, entries):
     for e in entries:
         if e["word"] in ov:
             e["meaning"], pos, reading = ov[e["word"]]
-            if pos:
+            if pos and not e.get("pos", "").startswith(pos + " ("):     # keep a builder's note: 'verb (also: membaca)'
                 e["pos"] = pos
             if reading:                      # optional 4th column: corrected reading
                 e["reading"] = reading
