@@ -33,6 +33,9 @@ def one(code):
         elif code == "pan":
             import lang_pan
             cfg, entries, sources, people = lang_pan.build()
+        elif code == "zsm":
+            import lang_zsm
+            cfg, entries, sources, people = lang_zsm.build()
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)
