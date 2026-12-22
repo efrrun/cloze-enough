@@ -18,6 +18,9 @@ def one(code):
         elif code == "cmn":
             import lang_cmn
             cfg, entries, sources, people = lang_cmn.build()
+        elif code == "swh":
+            import lang_swh
+            cfg, entries, sources, people = lang_swh.build()
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)

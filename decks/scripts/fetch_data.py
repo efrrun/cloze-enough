@@ -326,6 +326,14 @@ def jmdict():
     mark("jmdict")
 
 
+def swahili():
+    if "swh" not in LANGS or done("swahili"):
+        return
+    import fetch_swh
+    log("  Swahili sentences:", fetch_swh.fetch(OUT, download))
+    mark("swahili")
+
+
 # ---------------------------------------------------------------- helpers
 AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
 # Overall audio limit, shared between sources, so the GitHub job (300-minute limit) is not killed when several
@@ -393,7 +401,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
-             ("Chinese dictionaries", dictionaries), ("JMdict", jmdict)]
+             ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
+             ("More Swahili sentences", swahili)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:
