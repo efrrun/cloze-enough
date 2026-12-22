@@ -25,6 +25,7 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
 | ben | Bengali - Core 2000 | `lang_ben.py` (endings stripped and verb forms generated, so inflected forms count as their base word) | Tatoeba, Global Voices, MASSIVE, weighted by kind of text (`fetch_ben.py`) | English Wiktionary, romanisation from IPA or spelling | Commons words, Tatoeba sentences |
+| tha | Thai - Core 2000 | `lang_tha.py` (sentences without spaces split into dictionary words, never inside a character cluster) | Tatoeba, and dialogues, read-aloud sentences, reviews and Wikipedia from SCB-MT EN-TH 2020, weighted by kind of text (`fetch_tha.py`) | English Wiktionary, romanisation with tone marks | Tatoeba sentences, Commons words |
 
 Persian builds also write `unmatched.tsv` (the commonest sentence words with no dictionary match). For another
 Arabic-script language, add a module like `persian.py` (`clean`, `fold`, `span_pattern`, `verb_forms`, `bases`, `roman`,
