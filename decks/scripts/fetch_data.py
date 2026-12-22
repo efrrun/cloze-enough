@@ -25,7 +25,7 @@ KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
                 "ron": "Romanian", "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "tam": "Tamil", "tha": "Thai",
-                "pan": "Punjabi", "ces": "Czech", "zsm": "Malay"}
+                "pan": "Punjabi", "ces": "Czech", "zsm": "Malay", "afr": "Afrikaans"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -312,7 +312,7 @@ def commons_credits():
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
 LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
                 "pan": "LL-Q58635 (pan)-", "ces": "LL-Q9056 (ces)-",
-                "zsm": "LL-Q9237 (msa)-"}
+                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-"}
 
 
 def lingua_libre(prefix, words):
@@ -470,6 +470,14 @@ def malay():
     mark("malay")
 
 
+def afrikaans():
+    if "afr" not in LANGS or done("afrikaans"):
+        return
+    import fetch_afr
+    log("  Afrikaans sentences:", fetch_afr.fetch(OUT, download))
+    mark("afrikaans")
+
+
 # ---------------------------------------------------------------- helpers
 AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
 # Overall audio limit, shared between sources, so the GitHub job (300-minute limit) is not killed when several
@@ -539,7 +547,8 @@ def main():
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
              ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
-             ("More Tamil sentences", tamil), ("More Thai sentences", thai), ("More Malay sentences", malay)]
+             ("More Tamil sentences", tamil), ("More Thai sentences", thai), ("More Malay sentences", malay),
+             ("More Afrikaans sentences", afrikaans)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:
