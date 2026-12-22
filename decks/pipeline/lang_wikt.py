@@ -30,7 +30,8 @@ for _code, _name, _tag in [("por", "Portuguese", "pt"), ("tur", "Turkish", "tr")
 for _code, _name, _tag in [("hin", "Hindi", "hi")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
                    "file": brand.file_name(_name, "Core 2000"), "template": "Indic / Brahmic", "bcp47": _tag, "size": 2000,
-                   "multi": False, "reading": "roman", "min_count": 1}   # small Tatoeba corpora: rare words count too
+                   "multi": False, "reading": "roman", "min_count": 1,   # small Tatoeba corpora: rare words count too
+                   "list_words": True}
 # Persian: spelling and word forms are handled in persian.py; Arabic-script languages after it can add their own module.
 CFGS["pes"] = {"code": "pes", "name": "Persian", "title": brand.deck_title("Persian", "Core 2000"),
                "file": brand.file_name("Persian", "Core 2000"), "template": "Right-to-left", "bcp47": "fa", "size": 2000,
@@ -567,7 +568,7 @@ def build(code):
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
     entries = finalize(entries, cfg["size"])
-    if SPELLING:       # the deck's own words, for fetch_data.py to look up recordings of
+    if SPELLING or cfg.get("list_words"):       # the deck's own words, for fetch_data.py to look up recordings of
         os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)
         with open(os.path.join(DATA, "wanted", f"{code}.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(e["key"] for e in entries if " " not in e["key"]) + "\n")

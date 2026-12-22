@@ -316,7 +316,7 @@ def commons_credits():
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
-LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
+LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "hin": "LL-Q1568 (hin)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
                 "pan": "LL-Q58635 (pan)-", "ces": "LL-Q9056 (ces)-",
                 "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-"}
 
