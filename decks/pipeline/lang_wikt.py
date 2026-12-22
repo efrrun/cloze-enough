@@ -250,7 +250,8 @@ def build(code):
     indic = cfg["template"] == "Indic / Brahmic"
     if indic:
         for p in pairs:
-            p["text"] = JOINERS.sub("", unicodedata.normalize("NFC", p["text"]))
+            t = JOINERS.sub("", unicodedata.normalize("NFC", p["text"]))
+            p["text"] = re.sub(r"\s*(?:[।|]|\sI)$", "।", t.rstrip())   # full stops typed as | or I
     vocab = set(lemmas) | set(form2lemma)
     raw = collections.Counter()
     for text, _ in all_sents.values():
