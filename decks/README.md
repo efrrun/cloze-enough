@@ -25,10 +25,15 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
 | ben | Bengali - Core 2000 | `lang_ben.py` (endings stripped and verb forms generated, so inflected forms count as their base word) | Tatoeba, Global Voices, MASSIVE, weighted by kind of text (`fetch_ben.py`) | English Wiktionary, romanisation from IPA or spelling | Commons words, Tatoeba sentences |
+| ara | Standard Arabic - Core 2000 | `lang_ara.py` with `arabic.py` (spelling); words keep their vowel marks, and every form in Wiktionary's inflection tables counts as its base word | Tatoeba, Global Voices, weighted by kind of text (`fetch_ara.py`) | English Wiktionary, hand-edited; romanisation | Tatoeba sentences, Commons words |
 
 Persian builds also write `unmatched.tsv` (the commonest sentence words with no dictionary match). For another
 Arabic-script language, add a module like `persian.py` (`clean`, `fold`, `span_pattern`, `verb_forms`, `bases`, `roman`,
 `phrase`) and point the language's `"morph"` setting at it; the "Right-to-left" template needs no changes.
+
+Unvowelled Arabic spellings are often several words (علم: to know, science, flag). `lang_ara.py` picks one per sentence
+from the English translation; `overrides/ara_forms.tsv` settles the spellings it gets wrong. A word gets a recording only
+when its spelling is unambiguous.
 
 ## Quality checks built into every deck
 
