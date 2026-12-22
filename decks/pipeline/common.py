@@ -142,6 +142,8 @@ RUDE = {
                       r"হারামি|হারামজাদ\S*|শুয়োরের বাচ্চা|কুত্তার বাচ্চা)(?![\u0980-\u09ff])"),
     "tam": re.compile(r"(?<![\u0b80-\u0bff])(புண்டை\S*|பூலு?|சுன்னி|கூதி\S*|ஓத்தா\S*|ஒம்மா\S*|தேவடியா\S*|தேவிடியா\S*|வேசி\S*|மயிர்|மயிரு|"
                       r"முலை\S*|பாலியல்|பாலுறவு\S*|உடலுறவு\S*|கற்பழி\S*|வன்புணர்\S*|ஆண்குறி\S*|யோனி\S*|விந்து\S*)(?![\u0b80-\u0bff])"),
+    "ron": re.compile(r"\b(pul[aăei]|pizd\w*|fut\w*|căca\w*|căcat\w*|rahat\w*|curv\w*|cur|curul\w*|muie|coaie\w*|bou|dracu\w*|naiba|"
+                      r"târf\w*|jigodi\w*|nenoroci\w*|sex\w*|viol|violat\w*|penis\w*|vagin\w*)\b", re.I),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
 }

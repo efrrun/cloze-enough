@@ -1,0 +1,396 @@
+# word	meaning	part of speech (optional). Hand-written meanings for very common words, by Cloze Enough.
+fi	to be	verb
+să	to; that (before a verb: vreau să merg = I want to go)	conjunction
+de	of; from; by	preposition
+a	has (in the past tense: a venit = he/she came); to (before a verb)	verb
+avea	to have	verb
+în	in; into	preposition
+eu	I	pronoun
+o	a, an (feminine); her, it	article
+la	at; to	preposition
+că	that	conjunction
+se	himself, herself, itself, themselves; one (impersonal)	pronoun
+un	a, an (masculine and neuter)	article
+pe	on; (marks a person as the object: te văd pe tine)	preposition
+el	he; him	pronoun
+ea	she; her	pronoun
+ei	they (masculine or mixed); her, to her	pronoun
+ele	they (feminine)	pronoun
+noi	we; us	pronoun
+voi	you (plural); will (I)	pronoun
+tu	you (singular)	pronoun
+mă	me; myself	pronoun
+îmi	to me, my; myself	pronoun
+mine	me (after a preposition)	pronoun
+mie	to me	pronoun
+te	you (object, singular); yourself	pronoun
+îți	to you, your (singular)	pronoun
+tine	you (after a preposition, singular)	pronoun
+ție	to you (singular)	pronoun
+îl	him, it	pronoun
+îi	to him, to her; them	pronoun
+le	to them; them (feminine)	pronoun
+ne	us; ourselves	pronoun
+vă	you (plural or formal, object)	pronoun
+își	his, her, their (own); to himself, to herself	pronoun
+lui	his; to him	pronoun
+lor	their; to them	pronoun
+mai	more; still, again	adverb
+ce	what	pronoun
+putea	to be able to, can	verb
+ăsta	this (masculine, spoken)	pronoun
+asta	this, that (feminine or general)	pronoun
+ăla	that one (spoken)	pronoun
+acest	this	determiner
+acesta	this one, this	pronoun
+acel	that	determiner
+acela	that one	pronoun
+face	to do; to make	verb
+din	from; out of	preposition
+trebui	to have to, must; to need	verb
+care	which, who, that	pronoun
+aș	would (I)	verb
+va	will (future: he, she, it)	verb
+tot	all, everything; still	determiner
+mult	much, a lot; many	determiner
+crede	to believe; to think	verb
+cel	the one; the (cel mai bun = the best)	determiner
+ceea	that (ceea ce = what, that which)	pronoun
+ca	like, as; than	adverb
+meu	my, mine	determiner
+tău	your, yours (singular)	determiner
+său	his, her	determiner
+nostru	our, ours	determiner
+vostru	your, yours (plural)	determiner
+spune	to say; to tell	verb
+vedea	to see	verb
+plăcea	to like, to please (îmi place = I like it)	verb
+cât	how much, how many; as much as	pronoun
+an	year	noun
+mare	big, large, great; sea	adjective
+acum	now; ago	adverb
+om	man, person; (plural) people	noun
+ruga	to ask, to request (te rog = please)	verb
+merge	to go; to walk; to work (function)	verb
+decât	than; only (after a negative)	adverb
+mânca	to eat	verb
+da	to give	verb
+duce	to take, to carry; to go (reflexive)	verb
+casă	house, home	noun
+lucru	thing	noun
+nici	not even; neither, nor	adverb
+uita	to forget; to look (reflexive: uită-te = look)	verb
+al	of (before a possessor); (al meu = mine)	article
+dori	to wish, to want	verb
+fără	without	preposition
+sigur	sure, certain; safe	adjective
+pune	to put	verb
+dată	time (o dată = once); date	noun
+oară	time, instance (de două ori = twice)	noun
+oră	hour; o'clock	noun
+ban	money (usually plural: bani); coin	noun
+acasă	home, at home	adverb
+franceză	French (language)	noun
+japoneză	Japanese (language)	noun
+italiană	Italian (language)	noun
+portugheză	Portuguese (language)	noun
+spaniolă	Spanish (language)	noun
+germană	German (language)	noun
+chineză	Chinese (language)	noun
+română	Romanian (language)	noun
+rusă	Russian (language)	noun
+prieten	friend; boyfriend	noun
+mamă	mother, mum	noun
+fel	kind, sort; way	noun
+unul	one; (plural: unii, unele) some	pronoun
+una	one (feminine)	pronoun
+unu	one	number
+două	two (feminine and neuter)	number
+doi	two (masculine)	number
+nouă	nine	number
+mii	thousands (singular: mie)	number
+frate	brother	noun
+față	face; front (în față = in front)	noun
+câtva	some, a few	determiner
+alt	other, another	determiner
+altul	another one; (plural) others	pronoun
+măcar	at least; even	adverb
+părea	to seem, to look	verb
+ajutor	help	noun
+probabil	probably; probable	adverb
+acord	agreement (a fi de acord = to agree)	noun
+juca	to play	verb
+afla	to find out; to be located (reflexive)	verb
+repede	quickly, fast	adverb
+târziu	late	adverb
+tare	loud; hard, strong; very	adjective
+devreme	early	adverb
+dor	longing (mi-e dor de tine = I miss you)	noun
+iubit	boyfriend, lover; loved	noun
+început	beginning, start	noun
+sfârșit	end	noun
+trecut	past; last (săptămâna trecută = last week)	adjective
+drept	right; straight; law	noun
+permis	licence, permit	noun
+permite	to allow, to permit; to afford (reflexive)	verb
+hai	come on; let's	interjection
+luni	Monday; months	noun
+urma	to follow; to be next	verb
+urmă	trace, mark (în urmă = ago, behind)	noun
+tip	guy; type, kind	noun
+pic	a little, a bit	adverb
+dreptate	justice (a avea dreptate = to be right)	noun
+sistem	system	noun
+tânăr	young; young person	adjective
+câștiga	to win; to earn	verb
+simți	to feel	verb
+durea	to hurt, to ache	verb
+cui	whose; to whom	pronoun
+asupra	on, over, about	preposition
+dumneavoastră	you (formal)	pronoun
+ceai	tea	noun
+nimic	nothing	pronoun
+internet	internet	noun
+câmp	field	noun
+online	online	adverb
+aminte	in mind (a-și aduce aminte = to remember)	adverb
+baftă	luck, good luck	noun
+ok	OK, all right	adverb
+crăciun	Christmas	noun
+dumnezeu	God	noun
+seamă	account (a-și da seama = to realise)	noun
+dejun	meal (micul dejun = breakfast); lunch	noun
+păsa	to care, to matter (nu-mi pasă = I don't care)	verb
+jur	surroundings (în jur = around)	noun
+alături	beside, next to; alongside	adverb
+gen	kind, sort; gender	noun
+site	website	noun
+obiectiv	goal, objective	noun
+taxă	tax, fee	noun
+voie	permission (a avea voie = to be allowed)	noun
+chef	mood (a avea chef de = to feel like)	noun
+oare	I wonder (adds doubt to a question)	adverb
+modalitate	way, means	noun
+considerare	consideration	noun
+scaun	chair, seat	noun
+leu	lion; leu (Romanian currency)	noun
+vas	dish; vessel, ship	noun
+coș	basket; chimney	noun
+împlini	to turn (an age); to fulfil	verb
+păcat	pity, shame; sin	noun
+cheie	key	noun
+animal	animal	noun
+drag	dear	adjective
+urî	to hate	verb
+ură	hate, hatred	noun
+prefera	to prefer	verb
+angajat	employee; employed	noun
+invitat	guest	noun
+mulțumit	satisfied, pleased	adjective
+nevoit	forced, obliged	adjective
+potrivit	suitable, right; (potrivit cu) according to	adjective
+rănit	injured, hurt	adjective
+născut	born	adjective
+fost	former, ex-	adjective
+scăzut	low	adjective
+copt	ripe; baked	adjective
+român	Romanian	adjective
+ambii	both	determiner
+sută	hundred	number
+lipsi	to be missing, to be absent; to lack	verb
+purta	to wear; to carry; to behave (reflexive)	verb
+opri	to stop	verb
+suna	to call, to phone; to ring, to sound	verb
+părinte	parent	noun
+ochi	eye	noun
+picior	leg; foot	noun
+cere	to ask for, to request	verb
+scoate	to take out, to remove	verb
+corect	correct, right	adjective
+fotografie	photo, photograph	noun
+notă	grade, mark; note	noun
+serviciu	job, work; service	noun
+domn	gentleman, Mr, sir	noun
+doamnă	lady, Mrs, madam	noun
+frază	sentence, phrase	noun
+vecin	neighbour	noun
+prinde	to catch	verb
+milă	mile; pity	noun
+crud	raw; cruel	adjective
+grav	serious, grave	adjective
+baschet	basketball	noun
+personal	personal; staff	adjective
+ridica	to lift, to raise; to get up (reflexive)	verb
+grozav	great, terrific	adjective
+fiu	son	noun
+gata	ready; done	adjective
+vreme	weather; time	noun
+timp	time	noun
+cartier	neighbourhood, district	noun
+prăjitură	cake, pastry	noun
+porumbel	pigeon, dove	noun
+pulover	sweater, jumper	noun
+pui	chicken; young animal	noun
+mulțime	crowd; a lot (o mulțime de)	noun
+creier	brain	noun
+însuși	himself, itself	pronoun
+însuți	yourself	pronoun
+mister	mystery	noun
+prosop	towel	noun
+cheltuială	expense	noun
+condamna	to condemn, to sentence	verb
+copia	to copy; to cheat (in a test)	verb
+exersa	to practise	verb
+conducere	leadership, management; driving	noun
+miez	middle, core (miezul nopții = midnight)	noun
+tablou	painting, picture	noun
+depăși	to overtake; to exceed, to surpass	verb
+rata	to miss, to fail	verb
+rată	rate; instalment	noun
+plus	plus (în plus = in addition)	noun
+curând	soon	adverb
+soldat	soldier	noun
+îndrăgostit	in love	adjective
+fabrică	factory	noun
+sarcină	task, duty; pregnancy	noun
+slăbi	to lose weight; to weaken	verb
+apune	to set (sun)	verb
+răsări	to rise (sun); to appear	verb
+sensibil	sensitive	adjective
+naviga	to sail, to navigate; to browse	verb
+cuprinde	to include, to contain	verb
+dezvălui	to reveal	verb
+situa	to locate, to situate	verb
+lumina	to light, to light up	verb
+întunecat	dark	adjective
+împușca	to shoot	verb
+anula	to cancel	verb
+depune	to submit, to deposit; to put down	verb
+eșua	to fail	verb
+enerva	to annoy; to get angry (reflexive)	verb
+topi	to melt	verb
+atrage	to attract	verb
+elibera	to free, to release	verb
+fierbe	to boil	verb
+materie	matter; subject (school)	noun
+emisiune	programme, broadcast	noun
+încăpățânat	stubborn	adjective
+concedia	to dismiss, to fire	verb
+realiza	to achieve; to realise	verb
+deplin	full, complete	adjective
+aici	here	adverb
+așa	so, like this, like that	adverb
+lua	to take	verb
+scrie	to write	verb
+găsi	to find	verb
+aștepta	to wait, to wait for	verb
+problemă	problem	noun
+arăta	to show; to look, to appear	verb
+pierde	to lose; to miss (a train)	verb
+adevărat	true; real	adjective
+gândi	to think	verb
+trăi	to live	verb
+studia	to study	verb
+ține	to hold, to keep	verb
+tren	train	noun
+moment	moment	noun
+mod	way, manner	noun
+ieși	to go out, to exit	verb
+conduce	to drive; to lead	verb
+atât	so much, so many; so	adverb
+prea	too, too much	adverb
+prost	stupid; bad	adjective
+ultim	last, final	adjective
+puțin	a little; few	determiner
+aproape	almost; near, close	adverb
+loc	place; seat	noun
+doar	only, just	adverb
+zice	to say	verb
+cafea	coffee	noun
+închis	closed; dark (colour)	adjective
+ceas	clock, watch	noun
+atunci	then	adverb
+ci	but (rather, after a negative)	conjunction
+sătura	to be full; to be fed up	verb
+funcționa	to work, to function	verb
+cald	warm, hot	adjective
+căuta	to look for, to search	verb
+iată	here is, look	interjection
+vreun	any, some	determiner
+mobil	mobile; mobile phone	adjective
+calm	calm	adjective
+bunic	grandfather; (plural) grandparents	noun
+asemenea	such; also, likewise	adverb
+preface	to pretend (reflexive)	verb
+reuși	to succeed, to manage	verb
+apropia	to approach, to come near (reflexive)	verb
+dulap	wardrobe, cupboard	noun
+grămadă	pile, heap; a lot	noun
+necesita	to need, to require	verb
+dura	to last	verb
+defect	broken, faulty	adjective
+datora	to owe	verb
+plan	plan	noun
+trage	to pull; to shoot	verb
+grad	degree	noun
+putere	power, strength	noun
+indiferent	no matter, regardless; indifferent	adverb
+tort	cake	noun
+femeie	woman	noun
+fată	girl; daughter	noun
+muri	to die	verb
+folosi	to use	verb
+ajunge	to arrive, to reach; to be enough	verb
+auzi	to hear	verb
+înțelege	to understand; to get along (reflexive)	verb
+încerca	to try	verb
+întreba	to ask; to wonder (reflexive)	verb
+întoarce	to return, to come back; to turn	verb
+rămâne	to remain, to stay	verb
+primi	to receive, to get	verb
+asculta	to listen	verb
+aminti	to remember (reflexive); to remind	verb
+întâlni	to meet	verb
+munci	to work	verb
+spăla	to wash	verb
+supăra	to upset; to get upset (reflexive)	verb
+supărat	upset, angry	adjective
+pregăti	to prepare	verb
+învăța	to learn; to teach	verb
+petrece	to spend (time); to happen (reflexive)	verb
+vânt	wind	noun
+măr	apple	noun
+medic	doctor	noun
+soție	wife	noun
+odată	once; at once	adverb
+liber	free	adjective
+stat	state	noun
+haină	coat; (plural) clothes	noun
+trece	to pass	verb
+chiar	even; really, just	adverb
+înainte	before; forward	adverb
+decide	to decide	verb
+simplu	simple	adjective
+siguranță	safety, security	noun
+privi	to look at, to watch	verb
+sosi	to arrive	verb
+scăpa	to escape; to drop	verb
+mișca	to move	verb
+muta	to move	verb
+rezolva	to solve	verb
+ocupa	to occupy; to take care of (reflexive)	verb
+obține	to get, to obtain	verb
+apărea	to appear	verb
+numi	to name; to be called (reflexive)	verb
+trezi	to wake up	verb
+deschide	to open; to turn on	verb
+închide	to close; to turn off	verb
+stinge	to turn off, to put out	verb
+apăra	to defend, to protect	verb
+fiecare	each, every	determiner
+marcă	brand	noun
+absolvi	to graduate	verb
+curte	yard, courtyard; court	noun
+video	video	noun
+dăunător	harmful	adjective
+militar	military; soldier	adjective
