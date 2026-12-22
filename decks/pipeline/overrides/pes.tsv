@@ -111,7 +111,6 @@
 آدمی	human being, mankind	noun	âdami
 خانم	Mrs, Ms; lady	noun	khânom
 آقا	Mr; gentleman	noun	âghâ
-آقای	Mr	noun	âghâye
 خاموش	off, out (light, fire); silent	adjective	khâmush
 خط	line; handwriting	noun	khatt
 دانشجو	university student	noun	dâneshju
@@ -125,7 +124,7 @@
 تولد	birth; birthday	noun	tavallod
 درک	understanding, grasp	noun	dark
 قرمز	red	adjective	ghermez
-مایل	mile; willing, inclined	noun	mâyel
+مایل	mile (mâyl); willing (mâyel)	noun	mâyl / mâyel
 تشکر	thanks, thanking	noun	tashakkor
 راست	right (side); straight; true	adjective	râst
 هزار	thousand	number	hezâr
@@ -210,8 +209,6 @@
 تایپ	typing	noun	tâyp
 فن	technique, skill	noun	fann
 اسباب	things, belongings; means	noun	asbâb
-شور	salty; excitement	adjective	shur
-نامی	famous	adjective	nâmi
 خدایا	oh God	interjection	khodâyâ
 سرور	joy; master	noun	sorur / sarvar
 اخبار	news	noun	akhbâr
@@ -219,19 +216,165 @@
 حاکم	ruler, governor; ruling	noun	hâkem
 محرم	confidant, close relative	noun	mahram
 مسواک	toothbrush	noun	mesvâk
-وحش	wild animals (باغ وحش = zoo)	noun	vahsh
 لوس	spoiled (child); corny	adjective	lus
 دان	seed, grain	noun	dân
 زوج	couple, pair; even (number)	noun	zowj
 مجرد	single, unmarried	adjective	mojarrad
 هدر	waste (هدر دادن = to waste)	noun	hadar
 سؤال	question	noun	so'âl
-سوال	question	noun	so'âl
 آن‌ها	they, them; those	pronoun	ânhâ
 هیچ‌کس	nobody, no one	pronoun	hichkas
-هیچ کس	nobody, no one	pronoun	hichkas
 بهتر	better	adjective	behtar
 بیشتر	more; most	adjective	bishtar
 دیگر	other; anymore; else	adjective	digar
 چی	what? (spoken)	pronoun	chi
 واسه	for (spoken)	preposition	vâse
+# readings or meanings the dictionary gets wrong
+آرزو	wish, hope	noun	ârezu
+پیرمرد	old man	noun	pirmard
+قطار	train	noun	ghatâr
+دوران	period, era	noun	dowrân
+شناسایی	identification, recognition	noun	shenâsâyi
+چوبی	wooden	adjective	chubi
+دستشویی	toilet, washroom	noun	dastshuyi
+رختخواب	bed	noun	rakhtekhâb
+خوشبختی	happiness, good fortune	noun	khoshbakhti
+فوق‌العاده	extraordinary, wonderful	adjective	fowghol'âde
+سر و صدا	noise	noun	sar o sedâ
+موفقیت	success	noun	movaffaghiyat
+طبق	according to	preposition	tebghe
+سطح	level; surface	noun	sath
+زر	gold (literary)	noun	zar
+ثروت	wealth	noun	servat
+رود	river	noun	rud
+گرد	round; around	adjective	gerd
+دارای	having, possessing	adjective	dârâye
+آلوده	polluted, dirty	adjective	âlude
+# common words the dictionary lacks: these rows are the whole entry
+اینکه	that, the fact that	conjunction	inke
+آنکه	the one who; that	pronoun	ânke
+هنگامی	when, at the time (هنگامی که = when)	conjunction	hengâmi
+دیگران	others, other people	pronoun	digarân
+آخرین	last, latest	adjective	âkharin
+ترجیح	preference (ترجیح دادن = to prefer)	noun	tarjih
+جرأت	courage, daring	noun	jor'at
+مساله	problem, matter	noun	mas'ale
+عاقل	wise, sensible	adjective	âghel
+فراوانی	abundance; frequency	noun	farâvâni
+فوراً	immediately	adverb	fowran
+اتومبیل	car	noun	otomobil
+ندرت	rarity (به ندرت = rarely)	noun	nodrat
+حداقل	at least; minimum	adverb	hadde'aghal
+فضیلت	virtue	noun	fazilat
+فرا	beyond; up to (فرا گرفتن = to learn)	adverb	farâ
+دقیقاً	exactly	adverb	daghighan
+مقداری	some, an amount of	determiner	meghdâri
+متأسف	sorry	adjective	mote'assef
+شایسته	worthy, deserving	adjective	shâyeste
+بدبختی	misery, misfortune	noun	badbakhti
+نادیده	unseen (نادیده گرفتن = to ignore)	adjective	nâdide
+تفکر	thinking, thought	noun	tafakkor
+رزرو	reservation, booking	noun	rezerv
+متأسفانه	unfortunately	adverb	mote'assefâne
+نادانی	ignorance	noun	nâdâni
+تغذیه	nutrition, feeding	noun	taghziye
+ناممکن	impossible	adjective	nâmomken
+برکت	blessing	noun	barekat
+مجاز	allowed, permitted	adjective	mojâz
+جسم	body; object	noun	jesm
+تصور	imagination, idea (تصور کردن = to imagine)	noun	tasavvor
+شادمانی	joy, happiness	noun	shâdmâni
+متعجب	surprised	adjective	mota'ajjeb
+فوری	urgent, immediate	adjective	fowri
+عدالت	justice	noun	edâlat
+مطمئناً	certainly, surely	adverb	motma'ennan
+توهین	insult	noun	towhin
+معرفی	introduction	noun	mo'arrefi
+کاش	I wish, if only	interjection	kâsh
+برنامه‌ریزی	planning	noun	barnâmerizi
+توانایی	ability	noun	tavânâyi
+متنفر	hating, full of hatred (متنفر بودن از = to hate)	adjective	motanaffer
+نظم	order, discipline	noun	nazm
+اینترنت	internet	noun	internet
+بعدازظهر	afternoon	noun	ba'd az zohr
+قدرشناسی	gratitude	noun	ghadrshenâsi
+تعصب	prejudice, bias	noun	ta'assob
+ادعا	claim	noun	edde'â
+هرچیزی	anything, everything	pronoun	harchizi
+برعکس	on the contrary; the other way round	adverb	bar'aks
+بدجنس	mean, nasty	adjective	badjens
+دکمه	button	noun	dokme
+عذرخواهی	apology	noun	ozrkhâhi
+وانمود	pretence (وانمود کردن = to pretend)	noun	vânemud
+منجر	leading to, resulting in (منجر شدن به = to lead to)	adjective	monjar
+سپتامبر	September	noun	septâmbr
+آوریل	April	noun	âvril
+ژانویه	January	noun	zhânviye
+فوریه	February	noun	fevriye
+ژوئن	June	noun	zhu'an
+اکتبر	October	noun	oktobr
+دسامبر	December	noun	desâmbr
+تنوع	variety, diversity	noun	tanavvo'
+عاقلانه	wise, sensible (action)	adjective	âghelâne
+محسوب	counted, regarded as	adjective	mahsub
+الهی	divine	adjective	elâhi
+حقیقتاً	truly, really	adverb	haghighatan
+دائماً	constantly, always	adverb	dâ'eman
+مجموع	total, sum	noun	majmu'
+اهدا	donation, giving	noun	ehdâ
+نهایتاً	finally, in the end	adverb	nehâyatan
+متعصب	prejudiced, fanatical	adjective	mote'asseb
+سایت	website	noun	sâyt
+مشورت	consultation, advice	noun	mashverat
+تابلو	sign, board; painting	noun	tâblo
+پیروی	following, obeying	noun	peyravi
+مدیون	indebted	adjective	madyun
+باشکوه	magnificent, splendid	adjective	bâshokuh
+سرماخوردگی	cold (illness)	noun	sarmâkhordegi
+جوجه	chick; chicken (food)	noun	juje
+بدبین	pessimistic	adjective	badbin
+بی‌فایده	useless	adjective	bifâyede
+خرافات	superstition	noun	khorâfât
+صف	queue, line	noun	saf
+دخانیات	tobacco, smoking	noun	dokhâniyât
+همانطور	the same way, just as	adverb	hamântowr
+پدربزرگ	grandfather	noun	pedarbozorg
+مادربزرگ	grandmother	noun	mâdarbozorg
+مهیج	exciting	adjective	mohayyej
+کریسمس	Christmas	noun	kerismas
+ناامیدی	despair, disappointment	noun	nâomidi
+گسترش	expansion, spread	noun	gostaresh
+گمراه	lost, misled	adjective	gomrâh
+تحقیر	contempt, humiliation	noun	tahghir
+هروقت	whenever	conjunction	harvaght
+کسل‌کننده	boring	adjective	keselkonande
+سرگرم‌کننده	entertaining	adjective	sargarmkonande
+پانصد	five hundred	number	pânsad
+هرگونه	any kind of	determiner	hargune
+قطعاً	definitely, certainly	adverb	ghat'an
+دست‌کم	at least	adverb	dastekam
+مخصوصاً	especially	adverb	makhsusan
+تشویق	encouragement	noun	tashvigh
+غافلگیر	surprised, caught off guard	adjective	ghâfelgir
+نابغه	genius	noun	nâbeghe
+لیتر	litre	noun	litr
+دسترسی	access	noun	dastresi
+باورنکردنی	unbelievable	adjective	bâvarnakardani
+دهکده	village	noun	dehkade
+ترسو	cowardly; coward	adjective	tarsu
+نعمت	blessing	noun	ne'mat
+موز	banana	noun	mowz
+قصر	palace	noun	ghasr
+نامرئی	invisible	adjective	nâmar'i
+بی‌رحم	cruel, merciless	adjective	birahm
+بیسبال	baseball	noun	beysbâl
+گلودرد	sore throat	noun	geludard
+مجدداً	again, once more	adverb	mojaddadan
+فراغت	leisure, free time	noun	farâghat
+دفترچه	notebook	noun	daftarche
+ویولون	violin	noun	viyolon
+پیاده‌روی	walking, a walk	noun	piyâderavi
+سبزی‌جات	vegetables	noun	sabzijât
+غم‌انگیز	sad, tragic	adjective	ghamangiz
+چشم‌انداز	view, outlook	noun	cheshmandâz
+اضافی	extra, additional	adjective	ezâfi

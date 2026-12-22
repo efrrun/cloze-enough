@@ -1,6 +1,6 @@
 """Persian spelling and word forms for lang_wikt.py: one spelling per word, and which dictionary word a token belongs to.
 Nothing here is copied from a source; the verb stems are written by Cloze Enough."""
-import re
+import re, unicodedata
 
 ZWNJ = "\u200c"
 MARKS = "\u064b-\u0655\u0670"                     # short vowels, tashdid, tanvin, hamza above: usually left out
@@ -55,13 +55,13 @@ STEMS = """بودن باش|شدن شو|کردن کن|داشتن دار|خواس�
 افراشتن افراز|انباشتن انبار|برداشتن بردار|برگشتن برگرد|زیستن زی|گریستن گری|نگریستن نگر|دانستن دان|توانستن توان|بایستن بای
 خواندن خوان|راندن ران|پراندن پران|رساندن رسان|نشاندن نشان|کشاندن کشان|ترساندن ترسان|چرخاندن چرخان|سوزاندن سوزان|گذراندن گذران
 گرداندن گردان|فهماندن فهمان|رهاندن رهان|پوشاندن پوشان|خنداندن خندان|لرزاندن لرزان|چسباندن چسبان|خواباندن خوابان|کندن کن|آکندن آکن
-افکندن افکن|پراکندن پراکن|گستردن گستر|پروردن پرور|فشاندن فشان|دمیدن دم|شایستن شای|گسستن گسل|سرشتن سرشت|هشتن هل"""
+افکندن افکن|پراکندن پراکن|گستردن گستر|پروردن پرور|فشاندن فشان|دمیدن دم|شایستن شای|گسستن گسل"""
 # spoken present stems, only used after می / ب / ن: میگم, برم, میشه, می‌تونم
 SPOKEN = {"گفتن": "گ", "رفتن": "ر", "شدن": "ش", "دادن": "د", "خواستن": "خوا", "آمدن": "آ", "دانستن": "دون", "توانستن": "تون",
           "گذاشتن": "ذار", "نشستن": "شین", "خواندن": "خون", "ماندن": "مون", "آوردن": "آر"}
 FIXED = {   # to be, and forms no rule gives
     "بودن": "بود نبود است هستم هستی هست هستیم هستید هستند نیستم نیستی نیست نیستیم نیستید نیستند نباش باد نباشد هستن نیستن".split(),
-    "گفتن": ["بگو", "نگو"], "آمدن": ["بیا", "نیا"], "رفتن": ["برو", "نرو"], "شدن": ["بشو", "نشو"], "دادن": ["بده", "نده"],
+    "گفتن": ["بگو", "نگو"], "گذاشتن": ["بذار", "نذار"], "آمدن": ["بیا", "نیا"], "رفتن": ["برو", "نرو"], "شدن": ["بشو", "نشو"], "دادن": ["بده", "نده"],
     "شستن": ["بشور", "بشوی"], "جستن": ["بجو"], "نهادن": ["بنه"], "بایستن": ["باید", "بایستی", "بایست", "نباید"],
     "توانستن": ["می‌توان", "نمی‌توان", "بتوان", "نتوان", "میتوان", "نمیتوان"], "گشتن": ["گردد", "گردند"],
     "داشتن": ["داره", "دارن", "دارین", "نداره", "ندارن"], "ایستادن": ["وایسا", "وایستا"],
@@ -127,14 +127,18 @@ def verb_forms(infinitives):
             continue
         for e in END_PRES:
             mi(pres + e, inf)
+            if inf not in stems and len(pres) < 3:      # بدنی is 'bodily', not from دنیدن
+                continue
             for n in _pre("ب", pres) + _pre("ن", pres):
                 add(n + e, inf)
-        if not pres.endswith("ی"):
+        if not pres.endswith("ی") and (inf in stems or len(pres) > 2):
             for n in _pre("ب", pres) + _pre("ن", pres):
                 if len(n) > 2:
                     add(n, inf)
     for inf in order:
         pres = stems.get(inf) or inf[:-3]
+        if inf not in SPOKEN and (inf not in stems or len(pres) < 2):
+            continue
         sp = SPOKEN.get(inf, pres)
         for e in END_SPOKEN:
             mi(sp + e, inf)
@@ -160,7 +164,7 @@ def bases(token):
         if not token.endswith(s) or len(token) - len(s) < 2:
             continue
         b = token[:-len(s)]
-        sure = b.endswith(ZWNJ) or (s.startswith("ها") and len(b) > 2)
+        sure = (s.startswith("ی") and b[-1] in "او") or b.endswith(ZWNJ) or (s.startswith("ها") and len(b) > 2)
         b = b.rstrip(ZWNJ)
         if b in NO_SUFFIX:
             continue
@@ -174,21 +178,19 @@ def bases(token):
 
 IPA = [("t͡ʃ", "ch"), ("d͡ʒ", "j"), ("tʃ", "ch"), ("dʒ", "j"), ("eɪ", "ey"), ("ej", "ey"), ("oʊ", "ow"), ("ow", "ow"), ("ɒ", "â"), ("ɑ", "â"),
        ("æ", "a"), ("ʃ", "sh"), ("ʒ", "zh"), ("χ", "kh"), ("x", "kh"), ("ɢ", "gh"), ("ɣ", "gh"), ("ʁ", "gh"), ("q", "gh"),
-       ("ɡ", "g"), ("ɟ", "g"), ("c", "k"), ("ʔ", "'"), ("ɾ", "r"), ("j", "y"), ("ɦ", "h"), ("ŋ", "n"), ("ɱ", "m"), ("ɫ", "l"), ("w", "v")]
+       ("ɡ", "g"), ("ɟ", "g"), ("c", "k"), ("ʔ", "'"), ("ɾ", "r"), ("ɹ", "r"), ("ɔ", "o"), ("j", "y"), ("ɦ", "h"), ("ŋ", "n"), ("ɲ", "n"), ("ɴ", "n"), ("ɱ", "m"), ("ɫ", "l"), ("w", "v")]
 
 
-def from_ipa(sounds):
+def from_ipa(sounds, word=""):
     """Tehran romanisation from the dictionary's Iranian pronunciation: [kʰe.t̪ʰɒːb̥] -> ketâb. '' if there is none."""
     best = ""
     for s in sounds:
         ipa, tags = s.get("ipa", ""), set(s.get("tags", []))
-        iranian = tags & {"Iran", "Iranian", "Tehrani", "Iranian-Persian"} or (not tags and re.search("[ɒæ]", ipa))
-        if not iranian or re.search("[ɑäɪʊ](?!̯)", ipa.replace("eɪ", "").replace("oʊ", "")):
-            continue
-        if not best or "colloquial" not in tags and "formal" in tags:
-            best = ipa
-    t = re.sub(r"[\[\]/()ˈˌ.‿ʰʲ\u031a]", "", best.split(",")[0].split("~")[0])
+        if "Iran" in tags and "dialectal" not in tags and (not best or "formal" in tags and "formal" not in best_tags):
+            best, best_tags = ipa, tags
+    t = re.sub(r"[\[\]/()ˈˌ.‿ʲ'\u031a\u02bc]", "", unicodedata.normalize("NFD", best.split(",")[0].split("~")[0]))
     t = re.sub("[\u0300-\u0360\u0362-\u036f]", "", t)                       # dental, devoiced and similar marks
+    t = re.sub("(?<=[ptkcʃ])ʰ", "", t).replace("ʰ", "h").replace("ʱ", "h")     # tʰ is a plain t; bɒːʰ ends in h
     t = re.sub("([^aeiouɒæɑ])ː", r"\1\1", t).replace("ː", "")               # a long consonant is written twice
     out, i = "", 0
     while i < len(t):
@@ -198,7 +200,15 @@ def from_ipa(sounds):
                 break
         else:
             out, i = out + t[i], i + 1
-    return out.replace("͡", "").strip().lstrip("'")
+    out = out.replace("͡", "").strip().lstrip("'").replace("dj", "jj").replace("khv", "kh")
+    # spelling, not the sounds' effect on each other: donbâl, vaght (said dombâl, vakht)
+    for a, b in (("نب", "b"), ("نف", "f"), ("نو", "v")):
+        if a in word:
+            out = out.replace("m" + b, "n" + b)
+    if "ق" in word and "خ" not in word:
+        out = out.replace("kh", "gh")
+    out = re.sub(r"(?<![^ ])'", "", out)
+    return out if " " in word else out.replace(" ", "")
 
 
 def roman(r, word=""):
@@ -209,9 +219,10 @@ def roman(r, word=""):
     classical = re.search("[āīūēōw]", r) or ("u" in r and "و" not in word) or ("i" in r and "ی" not in word)
     if classical:
         r = re.sub("xw(?=[âāēī])", "x", r).replace("xwa", "xo")
-        r = re.sub("(?<=[^âāaeiou])a(?=$|-)", "e", r) if word.endswith("ه") else r
-        r = r.replace("aw", "ow").replace("ay", "ey").replace("i", "e").replace("u", "o")
+        r = re.sub("aw(?=[aeiouâāēīōū])", "av", r).replace("aw", "ow").replace("ay", "ey")
+        r = re.sub("i(?!y)", "e", r).replace("u", "o")
         r = r.replace("ē", "i").replace("ō", "u").replace("w", "v").replace("ov", "ow")
+    r = re.sub("a$", "e", r) if word.endswith("ه") else r
     r = re.sub("([szkgc])h", r"\1'h", r)                     # two letters, not one sound: eshâl -> es'hâl
     for a, b in (("š", "sh"), ("č", "ch"), ("ž", "zh"), ("x", "kh"), ("ğ", "gh"), ("ġ", "gh"), ("q", "gh"),
                  ("ā", "â"), ("ī", "i"), ("ū", "u"), ("ē", "i"), ("ō", "u"), ("ʾ", "'"), ("ʿ", "'"), ("’", "'"), ("ʔ", "'")):

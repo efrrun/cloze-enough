@@ -230,9 +230,18 @@ def translated_names(pairs, lemmas, form2lemma, share=0.6, cover=0.2):
             continue
         w, c = caps[t].most_common(1)[0]
         glosses = " ".join(g for x in (t, form2lemma.get(t)) for e in lemmas.get(x, []) for g in e["_glosses"]).lower()
-        if c >= share * n and c >= cover * total[w] and lower[w.lower()] < 0.05 * total[w] and w.lower() not in glosses:
+        if c >= share * n and c >= cover * total[w] and lower[w.lower()] < 0.05 * total[w] and w.lower() not in glosses \
+                and not t.endswith("ها"):
             out.add(t)
     return out
+
+
+def add_own_entries(code, lemmas):
+    """Common words the dictionary lacks (اینترنت 'internet') come from overrides/<code>.tsv, meaning and reading included."""
+    for w, (meaning, pos, _) in load_overrides(code).items():
+        if norm(w) not in lemmas:
+            code_pos = next((k for k, v in POS_NAMES.items() if v == pos), pos or "noun")
+            lemmas[norm(w)].append({"word": w, "pos": code_pos, "_glosses": [re.sub(r"\s*\([^)]*\)", "", meaning)]})
 
 
 def add_word_forms(code, pairs, lemmas, form2lemma, raw):
@@ -298,6 +307,7 @@ def build(code):
         for p in pairs:
             p["text"] = JOINERS.sub("", unicodedata.normalize("NFC", p["text"]))
     if MORPH:
+        add_own_entries(code, lemmas)
         for p in pairs:
             p["text"] = MORPH.clean(p["text"])
         all_sents = {k: (MORPH.clean(t), u) for k, (t, u) in all_sents.items()}
@@ -405,7 +415,7 @@ def build(code):
             ipa = romanisation(main) or next((x for x in map(romanisation, ents) if x), "")
             if MORPH:
                 source[w] = f"{ipa} | " + " ".join(s["ipa"] + str(s.get("tags", "")) for s in main.get("sounds", []) if s.get("ipa"))[:200]
-                ipa = MORPH.from_ipa(main.get("sounds", [])) or MORPH.roman(ipa, w)
+                ipa = MORPH.from_ipa(main.get("sounds", []), w) or MORPH.roman(ipa, w)
         rank_of[w] = len(entries) + 1
         # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
         # Persian: of the dictionary's spellings (تأثیر, تاثیر), the one the sentences use most
