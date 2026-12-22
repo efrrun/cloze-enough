@@ -27,6 +27,9 @@ def one(code):
         elif code == "tha":
             import lang_tha
             cfg, entries, sources, people = lang_tha.build()
+        elif code == "tam":
+            import lang_tam
+            cfg, entries, sources, people = lang_tam.build()
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)

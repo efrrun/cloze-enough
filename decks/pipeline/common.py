@@ -61,14 +61,20 @@ def load_tatoeba_audio(lang):
     return out
 
 
+OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-")}     # Afghan recordings: the Persian deck teaches the Tehran accent
+
+
 def load_commons_audio(lang):
     d = os.path.join(DATA, "audio_commons", lang)
     out = {}
     if not os.path.exists(f"{d}/_meta.tsv"):
         return out
     with open(f"{d}/_meta.tsv", encoding="utf-8") as f:
+        other = OTHER_ACCENTS.get(lang)
         for r in csv.DictReader(f, delimiter="\t"):
             p = f"{d}/{r['saved_as']}"
+            if other and other.search(r["file"]):
+                continue
             if os.path.exists(p) and os.path.getsize(p) > 1000:
                 artist = re.sub(r"<[^>]+>", "", html.unescape(r.get("artist") or "")).strip()
                 out.setdefault(r["word"], []).append({"path": p, "file": r["file"], "licence": r["licence"], "artist": artist})
@@ -136,6 +142,8 @@ RUDE = {
                       r"হারামি|হারামজাদ\S*|শুয়োরের বাচ্চা|কুত্তার বাচ্চা)(?![\u0980-\u09ff])"),
     "tha": re.compile(r"เย็ด|หี(?![\u0e00-\u0e7f])|ควย|เหี้ย|สัส|ไอ้สัตว์|อีดอก|กะหรี่(?!ปั๊บ|พัฟ)|ระยำ|แม่ง|เงี่ยน|ข่มขืน|อวัยวะเพศ|"
                       r"ช่วยตัวเอง|ร่วมเพศ|มีเพศสัมพันธ์|โสเภณี|เซ็กส์|เซ็กซ์|น้ำอสุจิ|หัวนม|ช่องคลอด"),
+    "tam": re.compile(r"(?<![\u0b80-\u0bff])(புண்டை\S*|பூலு?|சுன்னி|கூதி\S*|ஓத்தா\S*|ஒம்மா\S*|தேவடியா\S*|தேவிடியா\S*|வேசி\S*|மயிர்|மயிரு|"
+                      r"முலை\S*|பாலியல்|பாலுறவு\S*|உடலுறவு\S*|கற்பழி\S*|வன்புணர்\S*|ஆண்குறி\S*|யோனி\S*|விந்து\S*)(?![\u0b80-\u0bff])"),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
 }
