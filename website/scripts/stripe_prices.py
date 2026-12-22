@@ -34,7 +34,7 @@ API = "https://api.stripe.com/v1"
 ROOT = Path(__file__).resolve().parent.parent
 CURRENCY = "cad"
 # "Digital other news or documents - downloadable - non subscription - with permanent rights".
-# Ethan to confirm (alternatives: txcd_10302000 digital books, txcd_10202001 educational software).
+# Alternatives: txcd_10302000 digital books, txcd_10202001 educational software.
 TAX_CODE = "txcd_10503000"
 
 

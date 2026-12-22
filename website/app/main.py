@@ -62,7 +62,7 @@ def configure() -> None:
 configure()
 
 if not ON_WORKERS:
-    # Locally and in Docker: SQLite, the files/ folder, and static files served by
+    # Locally: SQLite, the files/ folder, and static files served by
     # the app. On Workers, the entry point sets D1 and KV, and Cloudflare serves /static.
     from fastapi.staticfiles import StaticFiles
 

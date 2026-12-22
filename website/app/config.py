@@ -9,7 +9,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-try:  # python-dotenv is only installed for local and Docker runs
+try:  # python-dotenv is only installed for local runs
     from dotenv import load_dotenv
 
     load_dotenv(BASE_DIR / ".env")
@@ -39,7 +39,7 @@ def load(env) -> None:
     g["RESEND_API_KEY"] = get("RESEND_API_KEY")
     g["EMAIL_FROM"] = get("EMAIL_FROM", f"{g['SITE_NAME']} <orders@example.com>")
 
-    # Local and Docker storage. On Cloudflare, orders live in D1 and deck files in KV.
+    # Local storage. On Cloudflare, orders live in D1 and deck files in KV.
     g["DB_PATH"] = Path(get("DB_PATH", BASE_DIR / "data" / "shop.db"))
     g["FILES_DIR"] = Path(get("FILES_DIR", BASE_DIR / "files"))
     g["CATALOG_PATH"] = Path(get("CATALOG_PATH", BASE_DIR / "catalog.json"))
@@ -57,7 +57,7 @@ def load(env) -> None:
 
     # Accounts. Sign-in sessions last this many days.
     g["SESSION_DAYS"] = int(get("SESSION_DAYS", "60"))
-    # Emails that may study and download every deck, on sale or not (Ethan, for
+    # Emails that may study and download every deck, on sale or not (for
     # checking decks), separated by commas, spaces or line breaks. Only
     # Google-verified addresses count.
     g["OWNER_EMAILS"] = {e.lower() for e in re.split(r"[\s,;]+", get("OWNER_EMAILS")) if e}
