@@ -1,7 +1,7 @@
 """Alphabet-script languages (Tagalog, Vietnamese, Spanish, French, German): core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
-import brand
+import brand, persian
 from common import OUT, apply_overrides, load_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
@@ -32,6 +32,10 @@ for _code, _name, _tag in [("hin", "Hindi", "hi")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
                    "file": brand.file_name(_name, "Core 2000"), "template": "Indic / Brahmic", "bcp47": _tag, "size": 2000,
                    "multi": False, "reading": "roman"}
+# Persian: spelling and word forms are handled in persian.py; Arabic-script languages after it can add their own module.
+CFGS["pes"] = {"code": "pes", "name": "Persian", "title": brand.deck_title("Persian", "Core 2000"),
+               "file": brand.file_name("Persian", "Core 2000"), "template": "Right-to-left", "bcp47": "fa", "size": 2000,
+               "multi": False, "reading": "roman", "morph": persian}
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
 ELISIONS = {
     "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
@@ -61,6 +65,7 @@ JOINERS = re.compile(rf"(?<=[{MARKS}])[\u200c\u200d]")      # invisible, and use
 
 
 TURKISH_CASE = False   # set by build() for Turkish: I and İ lower-case to ı and i
+MORPH = None           # set by build(): a language's own spelling and word-form rules (persian.py)
 
 
 def norm(s):
@@ -69,7 +74,8 @@ def norm(s):
         s = s.replace("I", "ı").replace("İ", "i")
     elif "İ" in s:
         s = s.replace("İ", "i")
-    return JOINERS.sub("", s.lower().replace("’", "'"))
+    s = JOINERS.sub("", s.lower().replace("’", "'"))
+    return MORPH.fold(s) if MORPH else s
 
 
 def indic_key(w):
@@ -187,7 +193,7 @@ def load_form_overrides(code):
 
 def find_span(text, surface):
     """Where the token occurs in the sentence (start, end), or None."""
-    pat = re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
+    pat = MORPH.span_pattern(surface) if MORPH else re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
     end = "" if surface.endswith("'") else rf"(?!{LETTER})"   # elided clitic: l' is followed by a letter
     m = re.search(rf"(?<![^\W\d_])(?<![{MARKS}])" + pat + end, unicodedata.normalize("NFC", text), re.I | re.U)
     return m.span() if m else None
@@ -205,10 +211,63 @@ def short_meaning(glosses):
     return m if len(m) <= 110 else m[:107].rsplit(" ", 1)[0] + "…"
 
 
+def translated_names(pairs, lemmas, form2lemma, raw, share=0.6):
+    """Names in a script without capitals: tokens whose translations nearly always hold one same capitalised word
+    (تام 'Tom'), unless the dictionary meaning has that word too (فارسی 'Persian')."""
+    caps, seen = collections.defaultdict(collections.Counter), collections.Counter()
+    for p in pairs:
+        en = {m.group() for m in re.finditer(r"\b[A-Z][a-z]+", p["en"])}
+        for t in set(tokens(p["text"], False, None)):
+            seen[t] += 1
+            caps[t].update(en)
+    starts = collections.Counter(re.findall(r"[A-Za-z]+", p["en"])[0] for p in pairs if re.search("[A-Za-z]", p["en"]))
+    out = set()
+    for t, n in seen.items():
+        if n < 5 or not caps[t]:
+            continue
+        w, c = caps[t].most_common(1)[0]
+        glosses = " ".join(g for x in (t, form2lemma.get(t)) for e in lemmas.get(x, []) for g in e["_glosses"])
+        if c >= share * n and starts[w] < 0.005 * len(pairs) + 5 * (w in ("Tom", "Mary")) * len(pairs) \
+                and w.lower() not in glosses.lower():
+            out.add(t)
+    return out
+
+
+def add_word_forms(code, pairs, lemmas, form2lemma, raw):
+    """Languages with a word-form module (MORPH): link sentence tokens to dictionary words, drop names, and write
+    out/<code>/unmatched.tsv, the commonest tokens no dictionary word was found for."""
+    d = os.path.join(OUT, code)
+    os.makedirs(d, exist_ok=True)
+    keep = set(load_overrides(code)) | {t for t, b in load_form_overrides(code).items() if b != "-"}
+    names = translated_names(pairs, lemmas, form2lemma, raw) - {norm(k) for k in keep}
+    for t in names:
+        raw.pop(t, None)
+    with open(os.path.join(d, "names.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(names)) + "\n")
+    verbs = {w for w, es in lemmas.items() if " " not in w and any(e.get("pos") == "verb" for e in es)}
+    forms = MORPH.verb_forms(verbs)
+    for t in raw:
+        if t in forms:
+            form2lemma[t] = forms[t]
+        elif form2lemma.get(t) not in lemmas or t in lemmas:
+            once = MORPH.bases(t)
+            for b, sure in once + [(b2, s1 and s2) for b1, s1 in once for b2, s2 in MORPH.bases(b1)]:
+                b = b if b in lemmas else forms.get(b) or form2lemma.get(b)
+                if b in lemmas and (sure or raw[b] >= raw[t]):
+                    form2lemma[t] = b
+                    break
+    with open(os.path.join(d, "unmatched.tsv"), "w", encoding="utf-8") as f:
+        left = [(t, n) for t, n in raw.most_common() if t not in lemmas and form2lemma.get(t) not in lemmas]
+        total = sum(raw.values())
+        f.write(f"# {sum(n for _, n in left)} of {total} running words not matched; {len(verbs)} verbs\n")
+        f.writelines(f"{t}\t{n}\n" for t, n in left[:600])
+
+
 def build(code):
-    global TURKISH_CASE
+    global TURKISH_CASE, MORPH
     TURKISH_CASE = code in ("tur", "aze")
     cfg = CFGS[code]
+    MORPH = cfg.get("morph")
     multi = cfg["multi"]
     el = cfg.get("elision", False)
     lemmas, form2lemma = load_wikt(code)
@@ -220,6 +279,10 @@ def build(code):
     if indic:
         for p in pairs:
             p["text"] = JOINERS.sub("", unicodedata.normalize("NFC", p["text"]))
+    if MORPH:
+        for p in pairs:
+            p["text"] = MORPH.clean(p["text"])
+        all_sents = {k: (MORPH.clean(t), u) for k, (t, u) in all_sents.items()}
     vocab = set(lemmas) | set(form2lemma)
     raw = collections.Counter()
     for text, _ in all_sents.values():
@@ -245,6 +308,8 @@ def build(code):
             if t not in vocab and indic_key(t) in by_key:
                 w = by_key[indic_key(t)]
                 form2lemma[t] = w if w in lemmas else form2lemma[w]
+    if MORPH:
+        add_word_forms(code, pairs, lemmas, form2lemma, raw)
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
         # and n-final words take -g: taong = taon + g ("ilang taong gulang"), which can also be tao + ng
@@ -319,9 +384,11 @@ def build(code):
               next((s["ipa"] for e in ents for s in e.get("sounds", []) if s.get("ipa")), "")
         if cfg.get("reading") == "roman":
             ipa = romanisation(main) or next((x for x in map(romanisation, ents) if x), "")
+            if MORPH:
+                ipa = MORPH.roman(ipa)
         rank_of[w] = len(entries) + 1
         # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
-        shown = main.get("word", w) if cfg.get("keep_case") and norm(main.get("word", "")) == w else w
+        shown = main.get("word", w) if (cfg.get("keep_case") or MORPH) and norm(main.get("word", "")) == w else w
         entries.append({"word": shown, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
                         "meaning": mean, "rank": len(entries) + 1, "key": w, "count": c})
         if len(entries) >= int(cfg["size"] * POOL):
@@ -337,6 +404,9 @@ def build(code):
     multi_vocab = {w for w in lemmas if " " in w}
     if indic:     # के लिए, के साथ, की तरफ़: the postposition is taught as its own word, so these don't rule a sentence out
         multi_vocab = {w for w in multi_vocab if w.split(" ")[0] not in ("के", "की", "से")}
+
+    if MORPH:     # به خاطر, کار کردن: phrases with a preposition or a verb don't rule a sentence out
+        multi_vocab = {w for w in multi_vocab if not MORPH.phrase(w)}
 
     noun_mid = [False]
 
