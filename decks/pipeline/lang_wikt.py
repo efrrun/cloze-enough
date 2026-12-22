@@ -58,6 +58,12 @@ MARKS = "".join(chr(c) for c in range(0x0900, 0x0E00) if unicodedata.category(ch
 LETTER = rf"(?:[^\W\d_]|[{MARKS}][\u200c\u200d]?)"
 WORD_RE = re.compile(rf"{LETTER}+(?:[-'’\u200c\u200d]{LETTER}+)*", re.U)   # joiners: Persian می‌روم
 JOINERS = re.compile(rf"(?<=[{MARKS}])[\u200c\u200d]")      # invisible, and used inconsistently: क्‍या = क्या
+# Glosses that only name another word: 'active of beri', 'dative of ben', 'synonym of tidak',
+# 'active nonfinite form of τρώω (tróo)', 'second-person singular simple of mi'. The card shows that
+# word's own meaning instead (resolve_ref_glosses); the word itself stays a card of its own.
+REF_GLOSS = re.compile(r"^(?:[\w-]+ )*(?:active|passive|dative|accusative|genitive|locative|ablative|instrumental|"
+                       r"reciprocal|causative|synonym|simple|single-possession|form) of "
+                       r"([^\W\d_]+)(?:\s*\([^)]*\))?\s*$", re.I | re.U)
 
 
 TURKISH_CASE = False   # set by build() for Turkish: I and İ lower-case to ı and i
@@ -123,7 +129,31 @@ def load_wikt(code):
                 if not f_ or f_ == w or " " in f_ or not tags or tags & BAD_FORM_TAGS:
                     continue
                 form2lemma.setdefault(f_, w)
+    resolve_ref_glosses(lemmas)
     return lemmas, form2lemma
+
+
+def resolve_ref_glosses(lemmas):
+    """Replace each gloss that only names another word with that word's first real gloss, or drop it
+    when that word has none. An entry left with nothing keeps its original glosses."""
+    def own(w):
+        for e in lemmas.get(w, []):
+            for g in e["_glosses"]:
+                if not REF_GLOSS.match(g):
+                    return g
+        return None
+
+    for w, ents in lemmas.items():
+        for e in ents:
+            out = []
+            for g in e["_glosses"]:
+                m = REF_GLOSS.match(g)
+                tgt = own(norm(m.group(1))) if m and norm(m.group(1)) != w else None
+                if not m:
+                    out.append(g)
+                elif tgt and tgt not in out:
+                    out.append(tgt)
+            e["_glosses"] = out or e["_glosses"]
 
 
 def split_elision(toks, lang):
