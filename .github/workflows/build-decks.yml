@@ -40,6 +40,11 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt
 
+      - name: Unlock word files
+        env:
+          WORD_FILES_KEY: ${{ secrets.WORD_FILES_KEY }}
+        run: bash scripts/word_files.sh unlock
+
       - name: Restore downloaded data
         uses: actions/cache/restore@v4
         with:

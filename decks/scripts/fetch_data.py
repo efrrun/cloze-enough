@@ -309,7 +309,7 @@ def commons_credits():
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
-LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-"}
+LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "arz": "LL-Q29919 (arz)-"}
 
 
 def lingua_libre(prefix, words):

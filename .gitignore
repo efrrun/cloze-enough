@@ -6,3 +6,7 @@ cloze_data/
 cloze_data.zip
 *.apkg
 __pycache__/
+
+# kept encrypted, see decks/scripts/word_files.sh
+decks/pipeline/overrides/arz.tsv
+decks/pipeline/overrides/arz_forms.tsv

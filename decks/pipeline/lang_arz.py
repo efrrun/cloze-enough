@@ -1,5 +1,5 @@
-"""Egyptian Arabic (Cairo): words ranked over Tatoeba, SMOL and OLDI Seed, meanings from English Wiktionary (via
-kaikki.org), GATITOS and Cloze Enough, example sentences from the same collections.
+"""Egyptian Arabic (Cairo): words ranked over Tatoeba, SMOL and OLDI Seed, hand-written meanings checked against
+English Wiktionary (via kaikki.org) and GATITOS, example sentences from the same collections.
 
 Three things need care. Spelling is not fixed (ده / دا, النهارده / النهاردة, أنا / انا), so words are compared by a key
 (see fold). One written word can hold several: وبيقولهاله 'and he says it to him', so tokens are taken apart into a
@@ -35,7 +35,7 @@ STANDARD = re.compile(
     r"(?<!\S)[\"(]?[وف]?(?:لقد|قد(?! [إا]يه)|سوف|[ا-ي]?الذي|التي|للتي|الذين|اللذان|اللذين|هذا|هذه|هذان|هؤلاء|ذلك|تلك|لم|لن|ليس|ليست|ليسوا|لست|لسنا|"
     r"ماذا|لماذا|نحن|كيف|أين|متى|الآن|يجب|حيث|إنهما|أيضًا|أيضا|أيضاً|حول|عندما|لكي|كي|لذلك|لذا|يوجد|توجد|أريد|تريد|يريد|نريد|"
     r"ينبغي|بينما|أثناء|كلا|كلتا|سيكون|ستكون|يمكن أن|يمكن إن|من المرجح أن|يمكنك|يمكنني|يمكننا|يمكنه|يمكنها|تمكن|يستطيع|تستطيع|أستطيع|سواء|إذ|لدي|لديه|لديها|لديك|لدينا|"
-    r"لديهم|جدًا|نعم|كما|سيتم|يتم|تتم|هنالك|إلي|حينما|عليك أن|عليه أن|أمي وأبي|إنني|إنك|لأنني|أنني|"
+    r"لديهم|جدًا|نعم|كما|سيتم|يتم|تتم|هنالك|إلي|حينما|مثل|كثير|كثيرة|كثيرا|كثيرًا|بكثير|بالطبع|للغاية|منذ|ثم|بل|امرأة|كانت هناك|كان هناك|من الصعب|ما معنى|والجدير بالذكر|بالخارج|أخذت|لا [تي]\S{3,}|هناك العديد|العديد من|أحد الأيام|أن [ني]جد|يمكنهم|تشاهد|يدخل إلى|حفيدتها|أكثر|دائمًا|دائما|عليك أن|عليه أن|أمي وأبي|إنني|إنك|لأنني|أنني|"
     r"س[ينتأ][\u0621-\u064a]{3,}|[يت][\u0621-\u064a]{2,}ون|[يت][\u0621-\u064a]{2,}ان)(?=[\s،؛.؟?!:,\")]|$)")
 OK_STANDARD_LOOK = {"تعاون", "تليفون", "تلفزيون", "ستات", "سنين", "سنتين", "ستين", "سناني", "سناره", "تهاون", "يونان", "تلفون", "تمان", "تعبان", "سيناء", "سينما", "سينمات", "سيناريو", "ستاير", "ستاره", "سناب", "سياده", "سياره", "تيران", "يابان", "ستايل", "ستوديو", "سندوتش", "سنوي", "سنويا", "سنتي", "سيده", "سيدات", "سيدي", "سياسه", "سياسي", "سياسيه", "سياق", "سياحه", "سياحي"}
 ADVERBS = {"شكرا", "فعلا", "طبعا", "مثلا", "دايما", "ابدا", "اصلا", "اهلا", "سهلا", "حالا", "فورا", "تقريبا", "غالبا", "احيانا", "اخيرا", "جدا", "عموما",
@@ -49,6 +49,8 @@ EGYPTIAN = re.compile(
 
 def standard(text):
     """Does the sentence use words or endings that only Standard Arabic has?"""
+    if re.match(r'"?إنه[ام]?\s', text):
+        return True
     if any(fold(m.group().strip("\"( ")) not in OK_STANDARD_LOOK for m in STANDARD.finditer(text)):
         return True
     ends = (fold(w) for w in re.findall(r"[\u0621-\u0652]+(?:ًا|اً)(?![\u0621-\u064a])", text))     # a case ending: كتابًا
@@ -290,6 +292,8 @@ def presentable(p):
         return False
     if (t[-1:] in "؟?") != (en[-1:] == "?") and p["src"] != "tatoeba":
         return False
+    if len(re.findall(r"[.!?؟]+(?=\s)", t)) > len(re.findall(r"[.!?]+(?=\s)", en)):
+        return False
     a, b = len(WORD_RE.findall(t)), len(en.split())
     return p["src"] in ("tatoeba", "wikt") or 0.4 <= a / max(b, 1) <= 1.5
 
@@ -445,7 +449,7 @@ def build():
             miss = bool(mw) and not mw & english_words(p)
             hard = sum(1 for x in p["keys"] if x != "-" and rank_of.get(x, 10**6) > max(2200, e["rank"]))
             plain = not EGYPTIAN.search(p["text"]) and n > 3
-            score = (6 * miss + 1.5 * hard + SOURCE_COST[p["src"]] + 3 * plain - 2 * (p["id"] in s_audio) + 0.5 * abs(n - 6)
+            score = (6 * miss + 1.5 * hard + SOURCE_COST[p["src"]] + 3 * plain + 3 * (n < 3) + 1.5 * (p["text"][-1:] not in ".!?؟") - 2 * (p["id"] in s_audio) + 0.5 * abs(n - 6)
                      + 2 * used[p["text"]] + 0.5 * (t != fold(e["word"])), len(p["text"]), p["id"])
             if best is None or score < best[0]:
                 best = (score, p, span)
@@ -468,6 +472,10 @@ def build():
         e["tags"] = ([e["pos"].replace(" ", "_")] if e["pos"] else []) + e["tags"]
     out = finalize(out, cfg["size"])
 
+    os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)       # the audio step looks for recordings of these
+    with open(os.path.join(DATA, "wanted", "arz.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(e["word"] for e in out if " " not in e["word"]) + "\n")
+
     # for reviewing the word list
     d = os.path.join(OUT, code)
     os.makedirs(d, exist_ok=True)
@@ -489,7 +497,7 @@ def build():
 
     sources = [
         ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
-         "Meanings, parts of speech, romanisation and some example sentences"),
+         "Help with word forms and meanings, and some example sentences"),
         ("Tatoeba", "https://tatoeba.org", "CC BY 2.0 FR", "Word frequencies, example sentences and translations"),
         ("SMOL and GATITOS, Google (I. Caswell et al., 2025; A. Jones et al., 2023)", "https://huggingface.co/datasets/google/smol",
          "CC BY 4.0", "Word frequencies, example sentences and translations (SMOL), help with word meanings (GATITOS)"),

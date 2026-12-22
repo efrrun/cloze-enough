@@ -127,6 +127,7 @@ RUDE = {
     "ita": re.compile(r"\b(cazz\w*|vaffanculo|stronz\w*|merda|puttan\w*|minchia|coglion\w*|fottut\w*)\b", re.I),
     "nld": re.compile(r"\b(kut\w*|klootzak\w*|godverdomme|tering|kanker\w*|lul|hoer\w*)\b", re.I),
     "swe": re.compile(r"\b(fan|jävla|jävel|helvete|fitta|kuk|hora|skit\w*)\b", re.I),
+    "arz": re.compile(r"(?<![\u0621-\u064a])(?:[وف]?(?:ال|يا)?)(?:كس\s?(?:ك|ام\w*|أم\w*)|شرموط\w*|متناك\w*|خول(?:ات)?|عرص\w*|زبي?|طيز\w*|نيك|خرا|قحب\w*)(?![\u0621-\u064a])"),
     "rus": re.compile(r"(бля\w*|хуй\w*|хуе\w*|пизд\w*|ебат\w*|ёб\w*|еб[ау]\w*|сук[аи]|мудак\w*|говн\w*)", re.I),
     "ukr": re.compile(r"(бля\w*|хуй\w*|пизд\w*|їбат\w*|сук[аи]|мудак\w*|лайно)", re.I),
     "pol": re.compile(r"\b(kurw\w*|pierdol\w*|jeb\w*|chuj\w*|spierdal\w*|skurwysyn\w*|dziwk\w*)\b", re.I),

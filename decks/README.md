@@ -25,10 +25,14 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
 | ben | Bengali - Core 2000 | `lang_ben.py` (endings stripped and verb forms generated, so inflected forms count as their base word) | Tatoeba, Global Voices, MASSIVE, weighted by kind of text (`fetch_ben.py`) | English Wiktionary, romanisation from IPA or spelling | Commons words, Tatoeba sentences |
+| arz | Egyptian Arabic - Core 2000 | `lang_arz.py` with `arabic.py` (spelling, shared by the Arabic decks); verb and noun forms generated, so inflected forms count as their base word | Tatoeba, SMOL, OLDI Seed, weighted by kind of text (`fetch_arz.py`); sentences with Standard Arabic words or endings are left out | hand-written, checked against English Wiktionary and GATITOS | Tatoeba sentences, Commons words |
 
 Persian builds also write `unmatched.tsv` (the commonest sentence words with no dictionary match). For another
 Arabic-script language, add a module like `persian.py` (`clean`, `fold`, `span_pattern`, `verb_forms`, `bases`, `roman`,
 `phrase`) and point the language's `"morph"` setting at it; the "Right-to-left" template needs no changes.
+
+The Egyptian word files (`overrides/arz.tsv` and `arz_forms.tsv`) hold most of the deck, so the repo has them encrypted.
+`scripts/word_files.sh unlock` decrypts them with the key in `WORD_FILES_KEY`, `lock` encrypts them again after a change.
 
 ## Quality checks built into every deck
 
