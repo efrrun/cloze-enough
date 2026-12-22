@@ -21,8 +21,13 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | cmn | Mandarin - Core 2000 (Simplified) | `lang_cmn.py` | Tatoeba, jieba segmentation | CC-CEDICT, pinyin | Tatoeba sentences |
 | jpn | Japanese - Core 2000 | `lang_jpn.py` | Tatoeba, SudachiPy | JMdict (jmdict-simplified) | Tatoeba sentences |
 | kor | Korean - Core 2000 | `lang_kor.py` | Tatoeba, Kiwi | English Wiktionary | Tatoeba sentences, Commons words |
+| pes | Persian - Core 2000 | `lang_wikt.py` with `persian.py` (spelling, half-spaces, verb and noun forms) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
+
+Persian builds also write `unmatched.tsv` (the commonest sentence words with no dictionary match). For another
+Arabic-script language, add a module like `persian.py` (`clean`, `fold`, `span_pattern`, `verb_forms`, `bases`, `roman`,
+`phrase`) and point the language's `"morph"` setting at it; the "Right-to-left" template needs no changes.
 
 ## Quality checks built into every deck
 

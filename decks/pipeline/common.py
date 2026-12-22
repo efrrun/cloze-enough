@@ -130,6 +130,7 @@ RUDE = {
     "hin": re.compile(r"(?<![\u0900-\u097f])(चूतिय\S*|चूत|भोसड़\S*|मादरचोद|बहनचोद|भेनचोद|लंड|लौड़\S*|गांड\S*|गाँड\S*|रंडी|"
                       r"सेक्स|यौन|बलात्कार\S*|मैथुन|हस्तमैथुन|शिश्न|योनि|गुदा|स्तन\S*|वीर्य|"      # Tatoeba has many explicit Hindi sentences
                       r"हरामी|हरामज़ाद\S*|हरामजाद\S*|कुतिया|कमीन[ाेी])(?![\u0900-\u097f])"),
+    "pes": re.compile("(?<![\u0621-\u06d3])(کیر|کیرم|کیری|کونی?|کون[تش]|جنده\\S*|گایید\\S*|حرا?و?مزاده\\S*|لاشی|گوه|عوضی|پدرسگ|مادرجنده|دیوث|کسکش|کس‌کش)(?![\u0621-\u06d3])"),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
 }
@@ -465,7 +466,7 @@ def apply_overrides(code, entries):
 FILLER = {"to", "the", "a", "an", "or", "sb", "sth", "etc", "e", "g", "eg", "something", "someone", "one's", "oneself"}
 SKIP_SENSE = re.compile(r"(name of the .*letter|the letter |^letter |only used in|romanization of|misspelling|"
                         r"abbreviation of|initialism of|surname|given name|alternative (form|spelling) of|"
-                        r"a derogatory way|phonetic |\b(?:ligatured|inflected|plural|conjugated|imperative|participle|"
+                        r"a derogatory way|phonetic |unhamzated |\b(?:ligatured|inflected|plural|conjugated|imperative|participle|"
                         r"infinitive|gerund|contemplative|progressive|completed|aspect|mood|tense) (?:form |mood |aspect )?of )", re.I)
 
 
