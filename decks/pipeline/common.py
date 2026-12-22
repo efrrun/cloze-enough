@@ -153,6 +153,8 @@ RUDE = {
                       r"ਕੁੱਤੀ|ਕਮੀਨ[ਾੇੀ]|ਸੈਕਸ\S*|ਬਲਾਤਕਾਰ\S*|ਯੌਨ|ਜਿਨਸੀ|ਵੇਸਵਾ\S*)(?![\u0a00-\u0a7f])"),
     "ron": re.compile(r"\b(pul[aăei]|pizd\w*|fut\w*|căca\w*|căcat\w*|rahat\w*|curv\w*|cur|curul\w*|muie|coaie\w*|bou|dracu\w*|naiba|"
                       r"târf\w*|jigodi\w*|nenoroci\w*|sex\w*|viol|violat\w*|penis\w*|vagin\w*)\b", re.I),
+    "afr": re.compile(r"\b(kak\w*|gekak|stront\w*|fok\w*|gefok|poes\w*|doos|naai\w*|genaai|hoer\w*|bliksem\w*|donder(?!dag)\w*|moer|"
+                      r"kaffer\w*|kaffir\w*|hotnot\w*|piel\w*|drol\w*|neuk\w*|seks\w*|porno\w*|\w*pornografie|verkrag\w*|selfmoord\w*)\b", re.I),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
 }

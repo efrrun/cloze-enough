@@ -36,6 +36,9 @@ def one(code):
         elif code == "zsm":
             import lang_zsm
             cfg, entries, sources, people = lang_zsm.build()
+        elif code == "afr":
+            import lang_afr
+            cfg, entries, sources, people = lang_afr.build()
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)
