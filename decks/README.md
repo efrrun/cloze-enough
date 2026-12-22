@@ -36,6 +36,11 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
   in `overrides/bad_sentences.tsv`.
 - Each build writes `qa_report.json`, `word_list.csv` and `native_review_sample.csv` (50 cards for a native speaker).
 
+## Script cards
+
+A language with its own script gets a subdeck "00 Script - <title>" when `pipeline/script_cards/<code>.tsv` exists: one
+card per letter or sign, in file order, with its name, sound and an example word (see `common.load_script_cards`).
+
 ## Audio downloads
 
 Tatoeba clips are slow (7-12 s each). Wikimedia rate-limits transcoded files, so originals are downloaded one at a

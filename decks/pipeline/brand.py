@@ -121,6 +121,11 @@ hr#answer {{ margin: 18px 0; border: none; border-top: 1px solid #d8d8d8; }}
 /* Indic / Brahmic and Southeast Asian scripts: taller lines for stacked vowels and marks */
 .s-indic .word, .s-sea .word {{ font-size: 60px; font-weight: 500; line-height: 1.6; }}
 .s-indic .sent, .s-sea .sent {{ font-size: 28px; line-height: 1.8; }}
+/* Script cards (letters, signs, digits): a bigger glyph, their own question, no frequency rank */
+.s-script .word {{ font-size: 96px; }}
+.s-script .hint {{ font-size: 0; }}
+.s-script .hint::after {{ content: "What is it called, and how does it sound?"; font-size: 14px; }}
+.s-script .credit {{ display: none; }}
 """
 
 FOOTER = '<div class="brand">{{Brand}}</div>'
