@@ -24,7 +24,8 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "ron": "Romanian", "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "tam": "Tamil", "tha": "Thai"}
+                "ron": "Romanian", "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "tam": "Tamil", "tha": "Thai",
+                "pan": "Punjabi"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -309,7 +310,8 @@ def commons_credits():
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
-LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-"}
+LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
+                "pan": "LL-Q58635 (pan)-"}
 
 
 def lingua_libre(prefix, words):
