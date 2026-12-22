@@ -21,6 +21,9 @@ def one(code):
         elif code == "swh":
             import lang_swh
             cfg, entries, sources, people = lang_swh.build()
+        elif code == "ben":
+            import lang_ben
+            cfg, entries, sources, people = lang_ben.build()
         else:
             import lang_wikt
             cfg, entries, sources, people = lang_wikt.build(code)
