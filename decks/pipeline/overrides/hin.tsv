@@ -1,0 +1,144 @@
+# word	meaning	part of speech	reading (optional). Hand-written meanings for common words, by Cloze Enough. A word the dictionary lacks also needs a line in hin_forms.tsv.
+होना	to be; to happen	verb
+मैं	I (मुझे = me, to me)	pronoun	ma͠i
+वह	he, she, it; that	pronoun
+वो	he, she, it; that (spoken form of वह)	pronoun
+यह	this; he, she, it	pronoun
+ये	these; they	pronoun
+हम	we (हमें = us)	pronoun
+तुम	you (familiar)	pronoun
+आप	you (polite)	pronoun
+तू	you (intimate)	pronoun
+मेरा	my, mine	pronoun	merā
+तुम्हारा	your, yours (familiar)	pronoun	tumhārā
+हमारा	our, ours	pronoun	hamārā
+आपका	your, yours (polite)	pronoun	āpkā
+उसका	his, her, its	pronoun	uskā
+उनका	their; his, her (polite)	pronoun	unkā
+अपना	one's own (my, your, his, her own)	pronoun
+करना	to do	verb
+का	of; 's (का, के, की agree with the noun that follows)	postposition
+में	in	postposition
+रहना	to live, to stay; to keep (doing)	verb
+जाना	to go	verb
+क्या	what; also begins a yes/no question	pronoun
+को	to; marks the person or thing acted on	postposition
+से	from; with, by; since; than	postposition
+एक	one; a, an	number
+लेना	to take	verb
+सकना	can, to be able (after a verb stem)	verb
+आना	to come	verb
+चाहना	to want	verb
+चाहिए	should; is needed, is wanted	verb	cāhie
+देना	to give; to let	verb
+ने	marks the subject of a past-tense transitive verb	postposition
+पर	on, at; but	postposition
+पे	on, at (spoken form of पर)	postposition
+और	and; more, other	conjunction
+भी	also, too; even	particle
+तो	so, then; as for (adds emphasis)	particle
+लगना	to seem, to feel; to take (time)	verb
+कोई	someone, anyone; some, any	determiner
+कुछ	something; some, a few	pronoun
+ही	only, just (adds emphasis)	particle
+साथ	with, together	adverb
+पास	near; with (मेरे पास = I have)	adverb
+बात	thing said, talk; matter	noun
+सब	all, everyone	determiner
+पसंद	liked, pleasing (मुझे पसंद है = I like)	adjective
+कहना	to say, to tell	verb
+मिलना	to meet; to get, to find	verb
+खाना	to eat; food	verb
+कहाँ	where	adverb
+कहीं	somewhere, anywhere	adverb
+मत	don't (with commands)	particle
+जो	who, which, that (relative)	pronoun
+लिए	for	postposition	lie
+न	not; nor	particle
+पता	address; knowledge (मुझे पता है = I know)	noun
+ज़्यादा	more, too much, very	adjective
+बारे	about (के बारे में)	postposition	bāre
+तक	until, up to; even	postposition
+समय	time	noun
+ऐसा	such, like this	adjective
+वाला	the ... one; one who ...	noun
+पहले	before, earlier; first; ago	adverb
+बाद	after, later	adverb
+सोना	to sleep; gold	verb
+गाना	song; to sing	noun
+मारना	to hit, to beat; to kill	verb
+पढ़ना	to read; to study	verb
+पड़ना	to fall; to have to	verb
+चुकना	to have already done (after a verb stem)	verb
+पाना	to get; to manage to	verb
+याद	memory (याद है = remember)	noun
+शुरू	start, beginning	noun
+वैसे	by the way; like that	adverb
+केवल	only	adverb
+बिना	without	postposition
+चिट्ठी	letter (mail)	noun
+जल्द	soon, quickly	adverb
+नीला	blue	adjective
+लाल	red	adjective
+काला	black	adjective
+चीनी	sugar; Chinese	noun
+अरब	billion (1,000,000,000); Arab	number
+अरबी	Arabic	noun
+दिखाई	being visible (दिखाई देना = to be seen)	noun
+सुनाई	being audible (सुनाई देना = to be heard)	noun
+जान	life; dear	noun
+बीच	between; middle	noun
+ओर	direction, side; towards	noun
+तरफ़	side, direction; towards	noun
+अलावा	besides, apart from	postposition
+दौरान	during	postposition
+बीवी	wife	noun	bīvī
+ख़ुश	happy, glad	adjective
+ख़ुद	oneself, by oneself	pronoun
+भला	good; well-being	adjective
+रूप	form, appearance	noun
+हल	solution; plough	noun
+पृथ्वी	the Earth	noun
+संस्कृत	Sanskrit	noun
+जेल	jail, prison	noun
+नमस्ते	hello; goodbye	interjection
+जन्म	birth	noun	janma
+परमाणु	atom	noun
+कार्ड	card	noun
+उपनाम	surname; pen name	noun
+सलाम	greeting, salute	noun
+मर्द	man, male	noun
+गुना	times (तीन गुना = three times)	noun
+तुलना	comparison	noun
+पालना	to bring up; to keep (an animal)	verb
+निकम्मा	useless, good-for-nothing	adjective
+मंगल	Mars; auspicious	noun
+मौज	fun, enjoyment	noun
+विशेष	special	adjective
+पर्याय	synonym; alternative	noun
+आधा	half	adjective
+भीतर	inside, within	adverb
+बजाय	instead of	postposition
+अनुसार	according to	postposition
+मुताबिक़	according to	postposition
+अभी	now, right now	adverb
+साढ़े	half past; and a half	adjective
+पहलू	side, aspect	noun
+भर्ती	admission, enrolment	noun
+अटैची	suitcase, briefcase	noun
+पत्र	letter (mail)	noun
+सर	sir; head	noun
+नौकरी	job	noun
+ज़ोर	force, strength; loudness	noun
+स्वीकार	accepted; acceptance	noun	svīkār
+अस्वीकार	rejected; rejection	noun	asvīkār
+नज़र	sight, look, glance	noun
+हवाई	air, aerial (हवाई जहाज़ = aeroplane)	adjective
+पूर्व	east; before, former	noun
+मराठी	Marathi	adjective
+उबलना	to boil	verb
+ज़ात	caste; kind	noun
+छह	six	number
+बगल	side; armpit	noun
+पैदा	born; produced	adjective
+राज	rule, reign	noun
