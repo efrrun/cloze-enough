@@ -1,0 +1,162 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1581,
+  "people": [
+   {
+    "name": "M. Kihlstedt, N. Vion",
+    "count": 1467,
+    "licences": [
+     "CC BY 2.0 FR",
+     "CC BY-SA 2.0 FR"
+    ]
+   },
+   {
+    "name": "Moonhouse",
+    "count": 38,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "LA2",
+    "count": 29,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Ainali",
+    "count": 5,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Christoffre",
+    "count": 5,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "LotsofTheories",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Gustavo Henrique de Freitas Silva",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Lydialyla",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "",
+    "count": 33,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY 2.0 FR",
+    "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC BY-SA 2.0 FR",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/fr/"
+   }
+  ]
+ },
+ "sentence_audio": []
+}

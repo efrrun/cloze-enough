@@ -24,6 +24,8 @@ check() {  # check <expected status> <method> <path> [grep pattern]
 check 200 GET /healthz '"ok"'
 check 200 GET / 'Cloze'
 check 200 GET /decks/cantonese-spoken-2000 'More cards from this deck'
+check 200 GET /decks/cantonese-spoken-2000 'Sources and credits'
+check 200 GET /decks/cantonese-spoken-2000/credits 'Tatoeba'
 check 200 GET /about 'About'
 check 200 GET /terms 'clozeenough@gmail.com'
 check 200 GET /privacy 'Privacy policy'

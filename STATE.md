@@ -29,6 +29,11 @@ native reviews: Turkish, Indonesian, Greek.
   run 116 for PR 59 was still running when this was written.
 - Earlier: study cradle (PR 56), 10-card samples for all 16 decks (PR 57), shuffle rework (PR 55).
 
+- 22 Dec: "Sources and credits" table on every deck page and the study page, from
+  `website/credits/<slug>.json` (made by `website/scripts/make_credits.py` from the build's
+  `CREDITS_AND_LICENCE.txt`; a test requires one per catalog deck). Turkish, Indonesian and
+  Greek already have theirs, ready for when they're listed.
+
 ## Next tasks
 
 1. Find why the Build decks and worker-smoke CI fail. As of 21 Dec, the last five Build decks

@@ -1168,12 +1168,32 @@
     var dl = document.querySelector('[data-download]'); if (dl) { dl.href = '/account/download/' + s; dl.hidden = !d.owned; }
     if (form) form.hidden = !d.owned;
     fillSettings(d);
+    showCredits(s);
     showCounts();
     actions.hidden = true; answerEl.replaceChildren();
     if (!d.owned) return startSample();  // a deck the user doesn't own deals its free sample straight away
     if (!live) return showLocked();
     loading();
     load();
+  }
+
+  // The sources table under the card follows the deck. It hides while a new one loads, and stays
+  // hidden if there is none, so one deck's credits never stand under another's name.
+  var credits = document.querySelector('[data-credits]'), creditTables = {};
+  if (credits && !credits.hidden) creditTables[slug] = Promise.resolve(credits.querySelector('[data-credits-body]').innerHTML);
+  function showCredits(s) {
+    if (!credits) return;
+    credits.hidden = true;
+    if (!creditTables[s]) {
+      creditTables[s] = fetch('/decks/' + s + '/credits').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+      creditTables[s].catch(function () { delete creditTables[s]; });
+    }
+    creditTables[s].then(function (table) {
+      if (s !== slug) return;
+      credits.querySelector('[data-credits-body]').innerHTML = table;  // our own template, escaped on the server
+      credits.querySelector('[data-credits-deck]').textContent = decks[s].language;
+      credits.hidden = false;
+    }, function () {});
   }
 
   function setRail(open) {

@@ -120,6 +120,10 @@
   {% endif %}
   <p class="study-links">{% if signed_in %}<a href="/account">All your decks</a> <a href="/account/download/{{ product.slug }}" data-download{% if not owned %} hidden{% endif %}>Download for Anki</a>{% else %}<a href="/signin?next=/study">Sign in to study the decks you own</a>{% endif %}</p>
 </section>
+<section class="study-credits" aria-labelledby="credits-heading" data-credits{% if not product.credits %} hidden{% endif %}>
+  <h2 id="credits-heading">Sources and credits: <span data-credits-deck>{{ product.language }}</span></h2>
+  <div data-credits-body>{% if product.credits %}{% set p = product %}{% include "_credits.html" %}{% endif %}</div>
+</section>
 <script src="/static/apkg.js" defer></script>
 <script src="/static/study.js" defer></script>
 {% endif %}
