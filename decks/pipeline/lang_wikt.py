@@ -142,19 +142,19 @@ def load_wikt(code):
 def resolve_ref_glosses(lemmas):
     """Replace each gloss that only names another word with that word's first real gloss, or drop it
     when that word has none. An entry left with nothing keeps its original glosses."""
-    def own(w):
-        for e in lemmas.get(w, []):
-            for g in e["_glosses"]:
-                if not REF_GLOSS.match(g):
-                    return g
-        return None
+    def own(w, verb=False):
+        real = [g for e in lemmas.get(w, []) for g in e["_glosses"] if not REF_GLOSS.match(g)]
+        if verb:   # 'active of beri': beri is also 'berry', so take its verb sense ('to give') when it has one
+            real = [g for g in real if g.lower().startswith("to ")] or real
+        return real[0] if real else None
 
     for w, ents in lemmas.items():
         for e in ents:
             out = []
             for g in e["_glosses"]:
                 m = REF_GLOSS.match(g)
-                tgt = own(norm(m.group(1))) if m and norm(m.group(1)) != w else None
+                verb = bool(m) and re.search(r"\b(?:active|passive|reciprocal|causative|nonfinite)\b", g, re.I) is not None
+                tgt = own(norm(m.group(1)), verb) if m and norm(m.group(1)) != w else None
                 if not m:
                     out.append(g)
                 elif tgt and tgt not in out:
