@@ -1,7 +1,7 @@
 """Alphabet-script languages (Tagalog, Vietnamese, Spanish, French, German): core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
-import brand, persian, romanian
+import brand, hungarian, persian, romanian
 from common import OUT, apply_overrides, load_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
@@ -22,10 +22,12 @@ CFGS = {
 for _code, _name, _tag in [("por", "Portuguese", "pt"), ("tur", "Turkish", "tr"), ("nld", "Dutch", "nl"),
                            ("swe", "Swedish", "sv"), ("ind", "Indonesian", "id"), ("rus", "Russian", "ru"),
                            ("swh", "Swahili", "sw"), ("ita", "Italian", "it"), ("pol", "Polish", "pl"),
-                           ("ukr", "Ukrainian", "uk"), ("ell", "Greek", "el")]:
+                           ("ukr", "Ukrainian", "uk"), ("ell", "Greek", "el"), ("hun", "Hungarian", "hu")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
                    "file": brand.file_name(_name, "Core 2000"), "template": "Alphabet", "bcp47": _tag, "size": 2000,
                    "multi": False, "elision": "ita" if _code == "ita" else False}
+# Hungarian: over a third of the sentences come from one contributor, mostly untranslated and on few topics
+CFGS["hun"]["translated_only"] = True
 # Indic languages: Wiktionary's romanisation as the reading, spelling variants merged (see indic_key).
 for _code, _name, _tag in [("hin", "Hindi", "hi")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
@@ -131,7 +133,12 @@ def load_wikt(code):
                 if fm:      # 'ligatured form of tao', 'imperative mood of dumating': an inflection, not a meaning
                     form2lemma.setdefault(w, norm(fm.group(1)))
                     continue
-                if gl:
+                if code == "hun" and gl:
+                    if hungarian.possessor(gl[-1]):
+                        form2lemma.setdefault(w, norm(hungarian.possessor(gl[-1])))
+                        continue
+                    gl[-1] = hungarian.plain_gloss(gl[-1])
+                if gl and gl[-1]:
                     good.append(gl[-1])
             if good:
                 e["_glosses"] = good
@@ -363,8 +370,10 @@ def build(code):
                      if not SPELLING.typed_without_marks(t, tokens(t, multi, vocab), plain)}
         pairs = [{**p, "text": all_sents[p["id"]][0]} for p in pairs if p["id"] in all_sents]
     raw = collections.Counter()
-    for text, _ in all_sents.values():
-        raw.update(tokens(text, multi, vocab, elision=el))
+    counted = {p["id"] for p in pairs} if cfg.get("translated_only") else all_sents
+    for sid, (text, _) in all_sents.items():
+        if sid in counted:
+            raw.update(tokens(text, multi, vocab, elision=el))
     # names and places are not vocabulary (German capitalises every noun, Vietnamese splits names into syllables)
     if not multi and not cfg.get("keep_case"):
         keep = set(load_overrides(code)) | {t for t, b in load_form_overrides(code).items() if b != "-"}
@@ -396,6 +405,12 @@ def build(code):
     if MORPH:
         add_word_forms(code, pairs, lemmas, form2lemma, raw)
     linked = SPELLING.link_forms(raw, lemmas, form2lemma, load_form_overrides(code)) if SPELLING else set()
+    if code == "hun":
+        add_own_entries(code, lemmas)
+        missing = hungarian.link(raw, lemmas, form2lemma)
+        with open(os.path.join(OUT, code, "missing_verbs.tsv"), "w", encoding="utf-8") as f:
+            for w, c in sorted(missing.items(), key=lambda x: -sum(x[1].values()))[:400]:
+                f.write(f"{w}\t{sum(c.values())}\t{' '.join(t for t, _ in c.most_common(5))}\n")
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
         # and n-final words take -g: taong = taon + g ("ilang taong gulang"), which can also be tao + ng
