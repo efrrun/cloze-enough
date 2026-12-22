@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Publish a build folder (decks, reports, review samples) to Ethan's Google Drive, in
-# "Cloze Enough/Deck builds/<out or out_noaudio>/<code>/", so Claude can read it with the Drive
-# connector. The GitHub repo is public and built decks are paid content, so builds never go to git
-# or to Actions artifacts.
+# Publish a build folder (decks, reports, review samples) to Google Drive, in
+# "Cloze Enough/Deck builds/<out or out_noaudio>/<code>/".
+# Built decks are paid content, so they never go to git or to Actions artifacts.
 #
 # Files are POSTed to the Apps Script web app in drive_upload.gs. Needs the DRIVE_UPLOAD_URL and
 # DRIVE_UPLOAD_KEY secrets; without both, nothing is published. Each language folder is replaced as a

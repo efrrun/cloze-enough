@@ -129,7 +129,7 @@ async def end_session(token: str | None) -> None:
 
 
 def is_owner_account(user: dict) -> bool:
-    """Accounts listed in OWNER_EMAILS (Ethan) can study and download every deck,
+    """Accounts listed in OWNER_EMAILS can study and download every deck,
     including ones not on sale yet. Only verified addresses count."""
     if user.get("preview"):
         return False  # an owner looking at the site as a buyer

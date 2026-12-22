@@ -506,7 +506,7 @@ def main():
                 p = os.path.join(root, fn)
                 z.write(p, os.path.relpath(p, "."))
     mb = os.path.getsize("cloze_data.zip") / 1e6
-    log(f"\nDone. Send this file back to Claude: {os.path.abspath('cloze_data.zip')} ({mb:.0f} MB)")
+    log(f"\nDone: {os.path.abspath('cloze_data.zip')} ({mb:.0f} MB)")
     log("You can delete the cloze_data/_raw folder afterwards.")
 
 

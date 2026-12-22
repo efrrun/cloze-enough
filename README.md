@@ -1,23 +1,19 @@
 # Cloze Enough
 
-Anki vocabulary decks built from openly licensed data, one shared design for every language.
+Anki vocabulary decks built from openly licensed data, and the shop that sells them.
 
-## Layout
+**Live site:** https://cloze-enough.clozeenough.workers.dev
 
-Everything for building decks lives in `decks/`. Other parts of the project (such as the website) get their own top-level folders.
+- [`decks/`](decks/README.md): the Python pipeline that turns open corpora and dictionaries into frequency-ordered
+  Anki decks. One shared note type and design, with a builder per language family.
+- [`website/`](website/README.md): the storefront. FastAPI and Jinja on Cloudflare Workers (D1 and KV), Stripe
+  Checkout, Google sign-in, and an in-browser study page that reads `.apkg` files directly and schedules with FSRS.
 
-- `decks/scripts/fetch_data.py`: downloads the open data for the languages in `CLOZE_LANGS` (Tatoeba, English Wiktionary via kaikki.org, Wikimedia Commons audio, CC-Canto / CC-CEDICT for Cantonese).
-- `decks/scripts/prep_yue_freq.py`: Cantonese word frequencies from HKCanCor and CTCPC (bundled with PyCantonese).
-- `decks/pipeline/brand.py`: name, version, colours, fonts, deck naming, storefront link, and the seven script templates.
-- `decks/pipeline/common.py`: the shared note type, deck assembly, credits card, QA report and native-review sample.
-- `decks/pipeline/lang_*.py`: one builder per language family.
-- `website/`: the storefront (FastAPI, Stripe Checkout with Managed Payments, downloads tied to Google accounts). See `website/README.md`. Tests run in `.github/workflows/website-tests.yml`.
-- `.github/workflows/build-decks.yml`: run from the Actions tab (or `gh workflow run build-decks.yml -f languages="yue tgl vie"`). Built decks are paid content: they go to Google Drive (see `decks/README.md`), never to this public repo.
+Built decks are not in this repo.
 
-## Licence rules
+## Licences
 
-Only sources that allow commercial use and adaptation: CC0, public domain, CC BY, CC BY-SA. Anything NC, ND or unlicensed is skipped, including audio. Decks are released under CC BY-SA 4.0 with a credits card inside each deck.
-
-## Status
-
-Tracked in the "Cloze Enough language tracker" Google Sheet (Languages, Deck templates, Data sources, Update log).
+Decks use only CC0, public domain, CC BY and CC BY-SA sources, and are released under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sources are credited on each deck's page
+(`website/credits/`) and inside the deck. Fonts in `website/static/fonts/` are under the SIL Open Font License;
+their licence texts are in the same folder.
