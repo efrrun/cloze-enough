@@ -50,10 +50,15 @@ def log(*a):
 LAST_ERROR = [""]
 
 
+def ascii_url(url):
+    """Some Wiktionary recording links hold plain Thai (or other) letters, which urllib refuses: percent-encode those."""
+    return re.sub(r"[^\x00-\x7f]+", lambda m: urllib.parse.quote(m.group()), url)
+
+
 def get(url, tries=4, timeout=120, data=None):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA, data=data)
+            req = urllib.request.Request(ascii_url(url), headers=UA, data=data)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
@@ -77,7 +82,7 @@ def download(url, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     log("  downloading", url)
     tmp = path + ".part"
-    req = urllib.request.Request(url, headers=UA)
+    req = urllib.request.Request(ascii_url(url), headers=UA)
     with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
     os.replace(tmp, path)
@@ -338,8 +343,9 @@ def lingua_libre(prefix, words):
 
 
 def commons_audio():
+    # v4: earlier runs could finish with some recordings missing, so check each language once more (saved files are kept)
     for L, name in LANGS.items():
-        if not name or done("commons_v3_" + L):
+        if not name or done("commons_v4_" + L):
             continue
         files = {}
         with gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "rt", encoding="utf-8") as f:
@@ -405,7 +411,7 @@ def commons_audio():
                        workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
                        delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
-            mark("commons_v3_" + L)
+            mark("commons_v4_" + L)
 
 
 # ---------------------------------------------------------------- Chinese dictionaries
