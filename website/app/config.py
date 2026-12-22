@@ -45,6 +45,8 @@ def load(env) -> None:
     g["CATALOG_PATH"] = Path(get("CATALOG_PATH", BASE_DIR / "catalog.json"))
     # Sample cards picked from built decks by scripts/make_previews.py.
     g["PREVIEWS_DIR"] = Path(get("PREVIEWS_DIR", BASE_DIR / "previews"))
+    # Each deck's sources, written from its build by scripts/make_credits.py.
+    g["CREDITS_DIR"] = Path(get("CREDITS_DIR", BASE_DIR / "credits"))
 
     # Shown on the terms and privacy pages.
     g["BUSINESS_LOCATION"] = get("BUSINESS_LOCATION", "British Columbia, Canada")

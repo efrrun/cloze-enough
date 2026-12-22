@@ -1,0 +1,84 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "JMdict (Electronic Dictionary Research and Development Group), via jmdict-simplified",
+     "url": "https://www.edrdg.org/edrdg/licence.html",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Kana readings",
+   "sources": [
+    {
+     "name": "JMdict (Electronic Dictionary Research and Development Group), via jmdict-simplified",
+     "url": "https://www.edrdg.org/edrdg/licence.html",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Splitting sentences into words",
+   "sources": [
+    {
+     "name": "SudachiPy and SudachiDict (Works Applications)",
+     "url": "https://github.com/WorksApplications/SudachiPy",
+     "licence": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 0,
+  "people": [],
+  "licences": []
+ },
+ "sentence_audio": [
+  {
+   "name": "fal",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  }
+ ]
+}

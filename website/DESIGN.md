@@ -132,6 +132,10 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
 - **Public view bar** (owners only): ink strip, sticky at the top of every page while an owner sees the site as a
   visitor or a buyer; pill buttons for the two views (current one filled) and an Exit link. Started from the Public
   view block on Your decks; the `ce_view` cookie lasts a day.
+- **Sources table** (`_credits.html`, `.credits`; data in `credits/<slug>.json`): the last section of a deck page
+  (`#credits`) and of the study page, where it follows the open deck. Three columns, part of the deck, where it
+  comes from, licence, on hairlines with no fill, links in the usual blue. "Who recorded them" opens the list of
+  people in place (native `details`, two columns). Under 40rem each row stacks: part, source, then licence in muted small text.
 - **Skip link**: first tab stop, ivory pill on the felt.
 
 - **Customer lookup** (`/owner/customers`, owners only): a search row (44px field and quiet button), then each
