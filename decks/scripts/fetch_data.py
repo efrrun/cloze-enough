@@ -14,7 +14,7 @@ Needs only Python 3. Run:  python3 cloze_fetch_data.py
 Output: cloze_data.zip in the folder you run it from (roughly 100-300 MB).
 Safe to stop (Ctrl+C) and re-run: finished steps and files are skipped.
 """
-import bz2, csv, hashlib, re, gzip, io, json, os, shutil, sys, tarfile, time, urllib.parse, urllib.request, urllib.error
+import bz2, csv, hashlib, re, gzip, io, json, os, shutil, sys, tarfile, time, unicodedata, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
@@ -23,7 +23,8 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 # Tatoeba code -> English Wiktionary (kaikki.org) language name; None = no Wiktionary download needed
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
-                "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek"}
+                "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
+                "hin": "Hindi"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -245,9 +246,10 @@ def commons_audio():
         if os.path.exists(sp):
             with open(sp, encoding="utf-8") as f:
                 for line in f:
-                    for w in re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", line.split("\t", 1)[-1].lower()):
+                    for w in re.findall(r"(?:[^\W\d_]|[\u0900-\u0963\u0980-\u0dff])+(?:['’-][^\W\d_]+)*", line.split("\t", 1)[-1].lower()):
+                        w = unicodedata.normalize("NFC", w)
                         freq[w] = freq.get(w, 0) + 1
-        names = sorted(files, key=lambda fn: -freq.get(files[fn][1].lower(), 0))[:COMMONS_CAP]
+        names = sorted(files, key=lambda fn: -freq.get(unicodedata.normalize("NFC", files[fn][1].lower()), 0))[:COMMONS_CAP]
         log(f"  Commons {name}: {len(names)} pronunciation files listed")
         meta = {}
         for i in range(0, len(names), 25):

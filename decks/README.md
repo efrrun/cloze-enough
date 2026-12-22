@@ -21,6 +21,7 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | cmn | Mandarin - Core 2000 (Simplified) | `lang_cmn.py` | Tatoeba, jieba segmentation | CC-CEDICT, pinyin | Tatoeba sentences |
 | jpn | Japanese - Core 2000 | `lang_jpn.py` | Tatoeba, SudachiPy | JMdict (jmdict-simplified) | Tatoeba sentences |
 | kor | Korean - Core 2000 | `lang_kor.py` | Tatoeba, Kiwi | English Wiktionary | Tatoeba sentences, Commons words |
+| hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 
 ## Quality checks built into every deck
 
