@@ -27,6 +27,11 @@ for _code, _name, _tag in [("por", "Portuguese", "pt"), ("tur", "Turkish", "tr")
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
                    "file": brand.file_name(_name, "Core 2000"), "template": "Alphabet", "bcp47": _tag, "size": 2000,
                    "multi": False, "elision": "ita" if _code == "ita" else False}
+# Indic languages: Wiktionary's romanisation as the reading, spelling variants merged (see indic_key).
+for _code, _name, _tag in [("hin", "Hindi", "hi")]:
+    CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
+                   "file": brand.file_name(_name, "Core 2000"), "template": "Indic / Brahmic", "bcp47": _tag, "size": 2000,
+                   "multi": False, "reading": "roman"}
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
 ELISIONS = {
     "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
@@ -48,7 +53,11 @@ BAD_FORM_TAGS = {"romanization", "canonical", "Baybayin", "alternative", "obsole
                  "dialectal", "nonstandard", "misspelling", "table-tags", "inflection-template", "class"}
 FORM_GLOSS = re.compile(r"^(?!(?:a|an|the|any|some|one)\b)(?:[\w-]+ )+(?:form|mood|aspect|tense|participle|infinitive|gerund|plural|singular) of "
                         r"([^\W\d_]+(?:[-' ][^\W\d_]+)*)\s*$", re.I | re.U)
-WORD_RE = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*", re.U)
+# Indic vowel signs, viramas and nuktas are combining marks, which \w leaves out: they are part of the word (की, not क).
+MARKS = "".join(chr(c) for c in range(0x0900, 0x0E00) if unicodedata.category(chr(c)) in ("Mn", "Mc"))
+LETTER = rf"(?:[^\W\d_]|[{MARKS}][\u200c\u200d]?)"
+WORD_RE = re.compile(rf"{LETTER}+(?:[-'’\u200c\u200d]{LETTER}+)*", re.U)   # joiners: Persian می‌روم
+JOINERS = re.compile(rf"(?<=[{MARKS}])[\u200c\u200d]")      # invisible, and used inconsistently: क्‍या = क्या
 # Glosses that only name another word: 'active of beri', 'dative of ben', 'synonym of tidak',
 # 'active nonfinite form of τρώω (tróo)', 'second-person singular simple of mi'. The card shows that
 # word's own meaning instead (resolve_ref_glosses); the word itself stays a card of its own.
@@ -66,7 +75,24 @@ def norm(s):
         s = s.replace("I", "ı").replace("İ", "i")
     elif "İ" in s:
         s = s.replace("İ", "i")
-    return s.lower().replace("’", "'")
+    return JOINERS.sub("", s.lower().replace("’", "'"))
+
+
+def indic_key(w):
+    """Spellings of one Hindi word that differ only in marks people often leave out: ज़रूरत / जरूरत, माँ / मां."""
+    return re.sub("(?<=[कखगजफ])\u093c", "", w).replace("\u0901", "\u0902")
+
+
+def romanisation(entry):
+    """'ghar' for घर, from the dictionary entry."""
+    for f in entry.get("forms", []):
+        if "romanization" in f.get("tags", []) and f.get("form"):
+            return f["form"]
+    for h in entry.get("head_templates", []):
+        m = re.search(r"\(([^()]*[^\W\d_][^()]*)\)", h.get("expansion", ""))
+        if m:
+            return m.group(1).split(",")[0].strip()
+    return ""
 
 
 def load_wikt(code):
@@ -192,8 +218,8 @@ def load_form_overrides(code):
 def find_span(text, surface):
     """Where the token occurs in the sentence (start, end), or None."""
     pat = re.escape(surface).replace(r"\ ", r"\s+").replace("'", "['’]")
-    end = "" if surface.endswith("'") else r"(?![^\W\d_])"   # elided clitic: l' is followed by a letter
-    m = re.search(r"(?<![^\W\d_])" + pat + end, unicodedata.normalize("NFC", text), re.I | re.U)
+    end = "" if surface.endswith("'") else rf"(?!{LETTER})"   # elided clitic: l' is followed by a letter
+    m = re.search(rf"(?<![^\W\d_])(?<![{MARKS}])" + pat + end, unicodedata.normalize("NFC", text), re.I | re.U)
     return m.span() if m else None
 
 
@@ -220,6 +246,10 @@ def build(code):
         for k, v in ELISIONS[el].items():
             form2lemma.setdefault(k, v)
     pairs, all_sents = load_tatoeba(code)
+    indic = cfg["template"] == "Indic / Brahmic"
+    if indic:
+        for p in pairs:
+            p["text"] = JOINERS.sub("", unicodedata.normalize("NFC", p["text"]))
     vocab = set(lemmas) | set(form2lemma)
     raw = collections.Counter()
     for text, _ in all_sents.values():
@@ -236,6 +266,15 @@ def build(code):
         os.makedirs(os.path.join(OUT, code), exist_ok=True)
         with open(os.path.join(OUT, code, "names.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(sorted(names)) + "\n")
+    if indic:
+        # a spelling the dictionary lacks counts as the listed spelling that differs only in nukta or nasal mark
+        by_key = {}
+        for w in sorted(vocab, key=lambda w: (w not in lemmas, -raw[w])):
+            by_key.setdefault(indic_key(w), w)
+        for t in raw:
+            if t not in vocab and indic_key(t) in by_key:
+                w = by_key[indic_key(t)]
+                form2lemma[t] = w if w in lemmas else form2lemma[w]
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
         # and n-final words take -g: taong = taon + g ("ilang taong gulang"), which can also be tao + ng
@@ -308,6 +347,8 @@ def build(code):
         main = ents[idx]
         ipa = next((s["ipa"] for s in main.get("sounds", []) if s.get("ipa")), "") or \
               next((s["ipa"] for e in ents for s in e.get("sounds", []) if s.get("ipa")), "")
+        if cfg.get("reading") == "roman":
+            ipa = romanisation(main) or next((x for x in map(romanisation, ents) if x), "")
         rank_of[w] = len(entries) + 1
         # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
         shown = main.get("word", w) if cfg.get("keep_case") and norm(main.get("word", "")) == w else w
@@ -324,6 +365,8 @@ def build(code):
             if lt in rank_of:
                 by_word[lt].append((p, lem_toks, t))
     multi_vocab = {w for w in lemmas if " " in w}
+    if indic:     # के लिए, के साथ, की तरफ़: the postposition is taught as its own word, so these don't rule a sentence out
+        multi_vocab = {w for w in multi_vocab if w.split(" ")[0] not in ("के", "की", "से")}
 
     noun_mid = [False]
 

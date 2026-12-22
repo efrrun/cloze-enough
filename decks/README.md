@@ -21,6 +21,7 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | cmn | Mandarin - Core 2000 (Simplified) | `lang_cmn.py` | Tatoeba, jieba segmentation | CC-CEDICT, pinyin | Tatoeba sentences |
 | jpn | Japanese - Core 2000 | `lang_jpn.py` | Tatoeba, SudachiPy | JMdict (jmdict-simplified) | Tatoeba sentences |
 | kor | Korean - Core 2000 | `lang_kor.py` | Tatoeba, Kiwi | English Wiktionary | Tatoeba sentences, Commons words |
+| hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 
 ## Quality checks built into every deck
 
@@ -35,6 +36,11 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
   recording. Skipped: profanity (`common.RUDE_EN`, `common.RUDE`), words inside a longer dictionary word, sentence IDs
   in `overrides/bad_sentences.tsv`.
 - Each build writes `qa_report.json`, `word_list.csv` and `native_review_sample.csv` (50 cards for a native speaker).
+
+## Script cards
+
+A language with its own script gets a subdeck "00 Script - <title>" when `pipeline/script_cards/<code>.tsv` exists: one
+card per letter or sign, in file order, with its name, sound and an example word (see `common.load_script_cards`).
 
 ## Audio downloads
 

@@ -127,6 +127,8 @@ RUDE = {
     "tur": re.compile(r"\b(siktir\w*|amına|orospu\w*|piç\w*|göt\w*|lanet)\b", re.I),
     "ind": re.compile(r"\b(anjing|bangsat|kontol|memek|ngentot|bajingan|tai)\b", re.I),
     "ell": re.compile(r"(γαμ\w*|μαλάκ\w*|πουτάν\w*|σκατ\w*)", re.I),
+    "hin": re.compile(r"(?<![\u0900-\u097f])(चूतिय\S*|चूत|भोसड़\S*|मादरचोद|बहनचोद|भेनचोद|लंड|लौड़\S*|गांड\S*|गाँड\S*|रंडी|"
+                      r"हरामी|हरामज़ाद\S*|हरामजाद\S*|कुतिया|कमीन[ाेी])(?![\u0900-\u097f])"),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
 }
@@ -242,6 +244,55 @@ class GuidNote(genanki.Note):
         return genanki.guid_for("cloze-enough", self._key)
 
 
+# ------------------------------------------------------------------ script cards
+def load_script_cards(code):
+    """script_cards/<code>.tsv: symbol, reading, type (letter, vowel sign, ...), name and sound, example word,
+    example reading, example meaning; one card per row, in study order. The optional header line
+    '# title: Persian alphabet' names the subdeck. Written by Cloze Enough. No file, no script subdeck."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "script_cards", f"{code}.tsv")
+    title, rows = "Letters and sounds", []
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            if line.lower().startswith("# title:"):
+                title = line.split(":", 1)[1].strip()
+            if line.startswith("#") or not line.strip():
+                continue
+            rows.append((line.rstrip("\n").split("\t") + [""] * 7)[:7])
+    return title, rows
+
+
+def script_deck(cfg, model, desc, footer, media):
+    """The '00 Script - <title>' subdeck, or None. Same note type as the word cards, Recognise card only (no cloze
+    sentence). Ranks run -n..-1, so the letters come before word 1 wherever cards are sorted by rank."""
+    code = cfg["code"]
+    title, rows = load_script_cards(code)
+    if not rows:
+        return None
+    deck = genanki.Deck(stable_id("deck", code, "script"), f"{cfg['title']}::00 Script - {title}", description=desc)
+    recordings = load_commons_audio(code)
+    for i, (symbol, reading, kind, sound, ex, ex_reading, ex_meaning) in enumerate(rows):
+        audio = ""
+        if recordings.get(ex):
+            src = recordings[ex][0]["path"]
+            fn = f"ce_{code}_x_{i + 1:03d}" + os.path.splitext(src)[1]
+            media.append((src, fn)); audio = f"[sound:{fn}]"
+        n = GuidNote(f"{code}|script|{symbol}", model=model, fields=[
+            esc(symbol), esc(reading), esc(kind), esc(sound), esc(ex), "",
+            esc(" - ".join(x for x in (ex_reading, ex_meaning) if x)),
+            audio, "", str(i - len(rows)), "", brand.TEMPLATES[cfg["template"]]["cls"] + " s-script",
+            cfg.get("bcp47", ""), "", footer], tags=["script"])
+        n.due = i + 1
+        deck.add_note(n)
+    return deck
+
+
+def script_audio_people(code):
+    """Credits for the recordings used on the script cards."""
+    recordings = load_commons_audio(code)
+    used = [recordings[r[4]][0] for r in load_script_cards(code)[1] if recordings.get(r[4])]
+    return [(a["artist"] or "Unknown", a["licence"], f"Wikimedia Commons, File:{a['file']}") for a in used]
+
+
 # ------------------------------------------------------------------ build
 def build_deck(cfg, entries, credits_html, credits_txt):
     """entries: list of dicts with keys word, reading, pos, meaning, sentence(html), cloze(html), sentence_en,
@@ -282,6 +333,7 @@ def build_deck(cfg, entries, credits_html, credits_txt):
             tags=e.get("tags", []))
         n.due = e["rank"]          # new cards come in frequency order
         tiers[b].add_note(n)
+    script = script_deck(cfg, model, desc, bf, media)
     # copy media under the names used in the notes
     mdir = os.path.join(OUT, code, "media"); os.makedirs(mdir, exist_ok=True)
     files = []
@@ -290,7 +342,7 @@ def build_deck(cfg, entries, credits_html, credits_txt):
         if not os.path.exists(dst):
             shutil.copyfile(src, dst)
         files.append(dst)
-    pkg = genanki.Package([info_deck] + [tiers[k] for k in sorted(tiers)])
+    pkg = genanki.Package([info_deck] + ([script] if script else []) + [tiers[k] for k in sorted(tiers)])
     pkg.media_files = files
     os.makedirs(os.path.join(OUT, code), exist_ok=True)
     path = os.path.join(OUT, code, cfg["file"])
