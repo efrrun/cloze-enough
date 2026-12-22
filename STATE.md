@@ -35,6 +35,8 @@ native reviews: Turkish, Indonesian, Greek.
   Greek already have theirs, ready for when they're listed.
 - 22 Dec: "In the Anki app" on every deck page: three real screenshots per deck in `website/static/shots/`, taken by
   `website/scripts/anki_shots.py`. Swahili, Persian and Hindi need theirs once they have catalog entries and previews.
+- 22 Dec: Swahili - Core 2000 has its own builder (`decks/pipeline/lang_swh.py`): 2,000 words, all with a sentence.
+  Native review skipped at Ethan's request; no catalog entry yet.
 
 ## Next tasks
 

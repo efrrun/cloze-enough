@@ -1,0 +1,581 @@
+# word	meaning	part of speech (optional)	reading (optional). Hand-written meanings, by Cloze Enough. "-" as meaning: not a card.
+-a	of (agrees with what is owned: wa, ya, la, cha, za...)	particle
+-na	to have (nina, una, ana...; infinitive kuwa na)	verb
+na	and; with; by (someone, in passives)	conjunction
+ni	am, is, are	verb
+si	am not, is not, are not	verb
+sio	is not, are not; not	verb
+-wa	to be; to become	verb
+kwa	for; by, with, by means of; at (someone's place)	preposition
+kuna	there is, there are	verb
+hakuna	there is not, there are not; none	verb
+kuwa	that (after say, know, think)	conjunction
+kwamba	that (after say, know, think)	conjunction
+amba-	who, which, that (ambaye, ambayo, ambao...)	pronoun
+-li-	who is, which is, as it is (aliye, iliyo, ilivyo...)	verb
+-siyo	who is not, which is not (asiye, isiyo...)	verb
+ndi-	it is (this one) that (ndiye, ndio, ndipo...)	verb
+ndiyo	yes; that is so	interjection
+-ko	to be somewhere (yuko, iko, ziko...)	verb
+-po	to be here, to be there (yupo, ipo, zipo...)	verb
+-mo	to be inside (yumo, imo, zimo...)	verb
+-wepo	to be present, to be there, to exist	verb
+-wemo	to be in, to be included in	verb
+moja	one	number
+mbili	two	number
+tatu	three	number
+nne	four	number
+tano	five	number
+sita	six	number
+saba	seven	number
+nane	eight	number
+tisa	nine	number
+kumi	ten	number
+huyu	this (person or animal), he, she	determiner
+hawa	these (people or animals), they	determiner
+huu	this (u- words: mti huu, this tree)	determiner
+hii	this; these (nyumba hii, this house; miti hii, these trees)	determiner
+hili	this (ji- and ma- words: gari hili, this car)	determiner
+haya	these (ma- words: maji haya, this water)	determiner
+hiki	this (ki- words: kitabu hiki, this book)	determiner
+hivi	these (vi- words: vitabu hivi); like this, this way	determiner
+hizi	these (nyumba hizi, these houses)	determiner
+hapa	here	adverb
+huku	here, around here; while	adverb
+humu	in here	adverb
+huyo	that (person or animal just mentioned)	determiner
+hao	those (people or animals just mentioned)	determiner
+huo	that (u- words, just mentioned)	determiner
+hiyo	that; those (just mentioned)	determiner
+hilo	that (ji- and ma- words, just mentioned)	determiner
+hayo	those (ma- words, just mentioned)	determiner
+hicho	that (ki- words, just mentioned)	determiner
+hivyo	so, thus, that way; those (vi- words, just mentioned)	adverb
+hizo	those (just mentioned)	determiner
+hapo	there (near you); then	adverb
+huko	there, over there	adverb
+humo	in there	adverb
+yule	that (person or animal), that one over there	determiner
+wale	those (people or animals)	determiner
+ule	that (u- words: mti ule, that tree)	determiner
+ile	that; those (nyumba ile, that house)	determiner
+lile	that (ji- and ma- words: gari lile, that car)	determiner
+yale	those (ma- words)	determiner
+kile	that (ki- words: kitabu kile, that book)	determiner
+vile	those (vi- words); like that, that way	determiner
+zile	those (nyumba zile, those houses)	determiner
+pale	there, over there (a definite place)	adverb
+kule	there, over there (a wide area)	adverb
+mle	in there	adverb
+-o -ote	any (yeyote, yoyote, chochote...)	determiner
+-pi	which (yupi, ipi, zipi...)	pronoun
+-enye	having, with (mwenye, yenye, lenye...)	adjective
+-enyewe	self, oneself, itself	adjective
+-ingine	other, another; some	adjective
+-ingi	many, much, a lot of	adjective
+-ote	all, every, whole	adjective
+kwenye	in, at, on, to	preposition
+kati	between, among (kati ya)	preposition
+katikati	in the middle, in the centre	adverb
+wao	they, them	pronoun
+yeye	he, she, him, her	pronoun
+nyinyi	you (plural)	pronoun
+ninyi	you (plural)	pronoun
+je	(starts a question); how about, what about	particle
+vipi	how; what's up?	adverb
+kila	every, each	determiner
+kama	like, as; if	conjunction
+ila	except, but	conjunction
+wala	nor, neither; not even	conjunction
+basi	so, well then; enough; bus	adverb
+tu	only, just	adverb
+bi	Miss, Ms, Mrs	noun
+bibi	grandmother; Mrs, lady
+bw	Mr (short for bwana)	noun
+bwana	Mr, sir; husband, gentleman
+barua	letter (post)	noun
+pepe	(in barua pepe) electronic: email	adjective
+afrika	Africa	noun
+jumatatu	Monday	noun
+jumanne	Tuesday	noun
+jumatano	Wednesday	noun
+alhamisi	Thursday	noun
+ijumaa	Friday	noun
+jumamosi	Saturday	noun
+jumapili	Sunday	noun
+januari	January	noun
+februari	February	noun
+machi	March	noun
+aprili	April	noun
+mei	May	noun
+juni	June	noun
+julai	July	noun
+agosti	August	noun
+septemba	September	noun
+oktoba	October	noun
+novemba	November	noun
+desemba	December	noun
+krismasi	Christmas	noun
+kiswahili	Swahili (language)	noun
+kiingereza	English (language)	noun
+kifaransa	French (language)	noun
+kiarabu	Arabic (language)	noun
+mungu	God	noun, plural miungu
+mujibu	(in kwa mujibu wa) according to	noun
+herufi	letter (of the alphabet)	noun
+muongo	decade	noun, plural miongo
+-badilisha	to change (something)	verb
+-kumbusha	to remind	verb
+-shughulikia	to deal with, to work on	verb
+-zungumzia	to talk about	verb
+-andalia	to prepare for (someone)	verb
+-fanyia	to do to, to do for (someone)	verb
+-fungia	to lock in, to shut in	verb
+-sikika	to be heard	verb
+-valia	to be dressed in, to wear	verb
+-kosea	to make a mistake, to be wrong	verb
+-angukia	to fall on, to fall into	verb
+-fahamika	to be known, to be understood	verb
+-wekea	to put (something) for, to set for	verb
+-tafutia	to look for (something) for someone	verb
+-kusanyika	to gather, to come together	verb
+-pelekea	to send to, to take to; to lead to	verb
+-komesha	to put an end to, to stop	verb
+-endea	to go to, to go for	verb
+-jia	to come to (someone)	verb
+-simamisha	to stop (something); to set upright	verb
+-umia	to be hurt, to be injured	verb
+-lalia	to lie on, to sleep on	verb
+-hakikishia	to assure (someone)	verb
+-tumai	to hope	verb
+-ngojea	to wait for	verb
+-changanyikia	-
+-mwagika	to be spilled, to spill	verb
+-rejelea	to refer to	verb
+-kodolea	to stare at (with macho, eyes)	verb
+-hofia	to fear for, to worry about	verb
+-nusurika	to survive, to escape narrowly	verb
+-bakisha	to leave over, to leave behind	verb
+-pandisha	to raise, to put up	verb
+-pigania	to fight for	verb
+-umiza	to hurt (someone)	verb
+-jalisha	to matter (haijalishi, it doesn't matter)	verb
+-levya	to make drunk	verb
+-itikia	to answer (a call), to respond	verb
+-geukia	to turn to, to turn towards	verb
+-aminika	to be trusted, to be believable	verb
+-kosekana	to be missing, to be lacking	verb
+-shikana	to hold each other, to hold hands	verb
+-ombea	to pray for; to ask for (on someone's behalf)	verb
+-badilishana	to exchange	verb
+-kusudia	to intend	verb
+-itana	to call each other	verb
+-inulia	-
+-dhoofika	to become weak	verb
+-hudumia	to serve	verb
+-ondosha	to remove, to take away	verb
+-ambatana	to go together, to be attached (with na)	verb
+-angazia	to shine on; to highlight	verb
+-itisha	to call for, to call (a meeting)	verb
+-chipuka	to sprout, to spring up	verb
+-staajabisha	to amaze, to astonish	verb
+-shirikisha	to involve, to share with	verb
+-tuhumia	to accuse, to suspect	verb
+-kagulia	-
+-zimika	to go out (light, fire), to be switched off	verb
+-shikia	to hold for (someone)	verb
+-hifadhia	to keep (something) in, to store for	verb
+-teulia	-
+-kazia	to fix firmly, to stress	verb
+-dhibitisha	to confirm, to prove	verb
+-fananisha	to compare, to liken	verb
+-ratibia	to schedule for (someone)	verb
+-potelea	to disappear into, to be lost in	verb
+-kumbatiana	to hug each other	verb
+-zalia	to give birth to (a child) for	verb
+-athirika	to be affected	verb
+-lilia	to cry for, to cry about	verb
+-ng'ara	to shine	verb
+-tetemeka	to tremble, to shiver	verb
+-vutana	to pull each other	verb
+-sukumana	to push each other	verb
+-fukuzia	-
+-gawanyika	to be divided, to split	verb
+-salimisha	to hand over, to surrender	verb
+-loweka	to soak	verb
+-jengea	to build for (someone)	verb
+-lalamikia	to complain about	verb
+-heshimika	to be respected	verb
+-chelewesha	to delay	verb
+-pangia	to plan for (someone)	verb
+-salimia	to greet	verb
+-zimia	to faint	verb
+-ambatanisha	to attach	verb
+-afikiana	to agree, to reach an agreement	verb
+-rejeshea	to give back to (someone)	verb
+-chumbiana	to date (each other)	verb
+-agizia	to order for (someone)	verb
+-safiria	to travel by, to travel on	verb
+-chomea	to burn (something) for or in	verb
+-yeyusha	to melt (something)	verb
+-rushia	to throw to, to throw at	verb
+-sogeza	to move (something) nearer or aside	verb
+-subiria	to wait for	verb
+-farijika	to be comforted	verb
+-inuka	to rise, to get up	verb
+-kereka	to be annoyed	verb
+-fuatana	to follow each other, to go with	verb
+-valisha	to dress (someone)	verb
+-changanyika	to be mixed, to mix	verb
+-gombana	to quarrel	verb
+-zamisha	to sink (something)	verb
+-pinduka	to turn over, to overturn	verb
+-tikisika	to shake, to be shaken	verb
+-gandisha	to freeze (something)	verb
+-zidisha	to increase; to multiply	verb
+-tofautiana	to differ	verb
+kilima	hill	noun, plural vilima
+makao	home, residence; headquarters	noun
+siku	day
+nchi	country; land
+-fanya	to do, to make
+-enda	to go
+-weza	to be able to, can
+mama	mother
+-ja	to come
+chini	down, below, under
+juu	up, above; about
+-ingia	to enter, to go in
+kuliko	than, more than	conjunction
+mbali	far, far away
+mbalimbali	various, different	adjective
+mji	town, city
+karibuni	recently; soon; welcome (to more than one person)
+ajili	(kwa ajili ya) for, for the sake of
+mpaka	until, up to; border, boundary	preposition
+kura	vote, ballot
+jana	yesterday	adverb
+kesho	tomorrow	adverb
+leo	today	adverb
+nyuma	behind, back
+iliyopita	last, past (of time)
+chombo	tool, instrument; container, vessel
+-shindwa	to fail, to be defeated
+-wahi	to have ever (done something); to be on time
+-tokea	to happen, to occur; to appear
+-fikia	to reach, to arrive at
+-elekea	to head for, to go towards
+hatua	step, stage; measure, action
+mtandao	network; internet
+uhusiano	relationship, connection
+-kubali	to agree, to accept
+-gundua	to discover, to find out
+taarifa	report, information, statement
+-futa	to delete, to erase, to wipe
+kwanza	first; at first	adverb
+-jifunza	to learn, to study	verb
+-funza	to teach, to educate	verb
+-jiunga	to join (jiunga na)	verb
+-unga	to join together, to connect	verb
+-shika	to hold, to grab
+-beba	to carry
+bora	better, best
+sawa	equal, the same; OK, all right
+zamani	long ago, in the past	adverb
+mahali	place	noun
+kawaida	usual thing, habit; (kwa kawaida) usually
+kabisa	completely; (after a negative) at all	adverb
+wiki	week
+fulani	a certain, so-and-so	adjective
+-amua	to decide
+kituo	station, stop, centre
+suala	issue, matter, question
+moto	fire; heat; hot
+kweli	true; truly, really
+karibu	near, close; almost; welcome	adverb
+hewa	air; (hali ya hewa) weather
+mzee	old person, elder
+-pita	to pass, to go by
+-kosa	to miss, to lack; to do wrong
+-onekana	to be seen, to be visible; to seem
+mwana	son, daughter, child
+shamba	farm, field
+juma	week
+mashua	boat
+gurudumu	wheel; tyre
+wivu	jealousy, envy	noun
+nafuu	relief; cheaper, better	noun
+pengine	perhaps, maybe; sometimes
+-safirisha	to transport
+-linda	to protect, to guard
+ua	flower
+-huzunika	to be sad, to grieve
+kishindo	thud, bang; landslide (big victory)
+kinyume	opposite, contrary
+-jumuisha	to include
+mwitu	forest; (ya mwitu) wild
+uchumi	economy; economics
+-athiri	to affect, to influence
+licha	(licha ya) despite, in spite of	preposition
+dhati	(ya dhati) sincere; essence
+-kumbana	to run into, to be faced with
+kipaza	(kipaza sauti) microphone, loudspeaker
+mbizi	(kupiga mbizi) to dive; a dive
+-kita	to plant firmly; (kujikita) to focus on
+-tanda	to spread over, to cover
+-lea	to bring up, to raise (a child)
+uteuzi	selection, appointment
+-peana	to give each other
+msingi	foundation, base
+kitambulisho	identity card, ID
+kuhusu	about, concerning	preposition
+-husu	to concern, to be about
+kutokana	(kutokana na) because of, as a result of	preposition
+kulingana	(kulingana na) according to	preposition
+kufuatia	following, as a result of	preposition
+ikiwemo	including	preposition
+vizuri	well, nicely	adverb
+vibaya	badly	adverb
+vigumu	hard, difficult (to do)	adverb
+kwanini	why	adverb
+chamcha	lunch	noun
+chajio	dinner, evening meal	noun
+iwapo	if, in case	conjunction
+kana	(kana kwamba) as if, as though	conjunction
+ama	or, either	conjunction
+nyayo	footprints, footsteps	noun
+mwongo	liar	noun, plural waongo
+maelezo	explanation, description, details	noun
+matokeo	results, outcome	noun
+mabadiliko	changes, change	noun
+mahitaji	needs, requirements	noun
+mazoezi	exercise, practice, training	noun
+manyoya	feathers; fur	noun
+mashtaka	charges, accusations	noun
+mapambano	struggle, fight	noun
+mapumziko	rest, break	noun
+mafunzo	training, lessons	noun
+malalamiko	complaints	noun
+machozi	tears	noun
+maonyesho	exhibition, show	noun
+madai	claims, demands	noun
+mapigano	fighting, battle	noun
+tofaa	apple	noun, plural matofaa
+klabu	club	noun, plural vilabu
+muuzaji	seller, vendor	noun, plural wauzaji
+mtaalamu	expert, specialist	noun, plural wataalamu
+muswada	bill (proposed law)	noun, plural miswada
+jumuiya	community, association, union	noun
+mwanaume	man	noun, plural wanaume
+sala	prayer	noun
+waziri	minister (government)	noun, plural mawaziri
+katibu	secretary	noun, plural makatibu
+mheshimiwa	honourable; Your Honour, sir, madam	noun
+profesa	professor
+kaskazini	north	noun
+kusini	south	noun
+mashariki	east	noun
+magharibi	west	noun
+simba	lion	noun
+wizara	ministry (government)	noun
+ubalozi	embassy	noun
+jenerali	general (army)	noun
+kanali	colonel	noun
+gavana	governor	noun
+jamhuri	republic	noun
+shirikisho	federation	noun
+tume	commission	noun
+baraza	council; veranda	noun
+ukimwi	AIDS	noun
+ulaya	Europe	noun
+mwafrika	African (person)	noun, plural waafrika
+mmarekani	American (person)	noun, plural wamarekani
+mwislamu	Muslim	noun, plural waislamu
+mkristo	Christian	noun, plural wakristo
+kijerumani	German (language)	noun
+kichina	Chinese (language)	noun
+kihispania	Spanish (language)	noun
+wanyamapori	wild animals, wildlife	noun
+hatari	danger, risk; dangerous
+nguvu	strength, power, force
+-rejesha	to return, to give back; to restore
+-tafuta	to look for, to search for
+nani	who
+-ngapi	how many
+peke	(peke yake) alone, by himself, by herself
+-ema	good, kind
+-tisha	to frighten, to threaten
+thamani	value, worth
+hujambo	hello, how are you
+-wezesha	to enable, to make possible
+mpiga	(mpiga picha) photographer; one who hits or plays
+taasisi	institution, institute
+-iva	to ripen, to be ripe; to be cooked
+ufuo	beach, shore
+kitoweo	side dish eaten with ugali or rice, relish
+data	data
+unyanyasaji	abuse, harassment
+ala	(muziki wa ala) instrumental music; instrument, tool	noun
+-oza	to rot, to go bad
+-elea	to float
+-bichi	raw; unripe; fresh; green
+-tolea	to give out for; (kujitolea) to volunteer
+-pagawa	to be possessed (by a spirit)
+-chomoza	to rise, to come up (sun)	verb
+-ulizia	to ask about	verb
+-olewa	to get married (of a woman)	verb
+-patwa	to be struck by, to suffer (an illness, trouble)
+-isha	to end, to finish; to have already (done)
+akina	(before a name) and family, and company
+-endeleza	to develop, to carry forward
+-chukulia	to regard as, to take for
+-songa	to press, to crowd; to move forward
+-onea	to feel towards someone (-onea huruma, to feel sorry for; -onea wivu, to envy); to bully	verb
+-pigia	to phone, to call (someone)
+-shuka	to go down, to come down, to get off
+mbona	why (surprised)
+budi	(hakuna budi) there is no choice, must
+hadhara	(hadharani) in public
+kiume	male, masculine	adjective
+kike	female, feminine	adjective
+jamaa	relative, family member; guy
+jamani	(plea or surprise) oh my!, come on!, friends!
+-vutia	to attract, to interest
+-tulia	to calm down, to settle
+-tuliza	to calm, to soothe
+-ungana	to unite, to join together
+-husisha	to involve, to include
+-rekebisha	to repair, to adjust, to correct
+-endesha	to drive; to run, to operate
+-sitisha	to stop, to suspend
+-anzisha	to start, to establish
+-tendea	to treat, to do to (someone)
+-gawa	to divide, to share out
+-fikisha	to deliver, to bring to
+-jitahidi	to try hard, to make an effort
+-shauri	to advise
+-patikana	to be available, to be found
+-bidi	(ilibidi) to be necessary, must
+-takia	to wish (someone something)
+madhubuti	firm, solid, reliable
+mwendo	pace, speed; distance, journey
+-semekana	(inasemekana) it is said, apparently
+ajabu	wonder, surprise; (ya ajabu) strange, amazing
+-tilia	to put in, to add; (tilia mkazo) to stress
+maana	meaning, sense; because	noun
+nyuzi	degrees (temperature); strings, threads
+-angaliana	to look at each other	verb
+-sikia	to hear; to feel
+-angalia	to look at, to watch
+-ondoa	to remove, to take away
+-tegemea	to depend on, to rely on
+kamwe	never; ever
+-zidi	to increase; to exceed
+-washa	to light; to turn on
+kulia	right (side)
+hakika	certainty; (kwa hakika) certainly
+badala	(badala ya) instead of; substitute
+-nyesha	to rain
+ngoma	drum; dance
+hisa	share (of a company), stock
+-kusanya	to collect, to gather
+hapana	no	interjection
+kali	-
+mno	too much, very much
+-shikilia	to hold tight, to hold on to
+kosa	mistake, fault, offence
+-harakisha	to hurry, to speed up
+-tokeza	to appear, to stick out
+-kabili	to face, to confront
+-achilia	to let go, to release
+-tetea	to defend, to stand up for
+-ungwana	-
+kisasi	revenge
+-pitisha	to pass, to let through; to approve
+-enea	to spread, to be widespread
+shauku	eagerness, longing
+upigaji	hitting, striking; (upigaji kura) voting
+wito	call, appeal; calling
+-ishia	to end up, to end in
+fikira	thought, idea
+gongo	club, big stick
+-tambulisha	to introduce (someone)
+-chapa	to beat, to hit; to print
+mhanga	victim; aardvark
+uma	fork
+kiuchumi	economic, economically
+mtawala	ruler
+kanda	strap, tape; zone
+ngono	-
+shoga	-
+titi	-
+-pa	to give (someone)
+-lala	to sleep, to lie down
+wakati	time; when, while
+dunia	world, earth
+ulimwengu	world, universe
+kundi	group; herd, flock
+bei	price, cost
+kelele	noise, shouting
+tukio	event, incident
+-tuma	to send
+mkuu	chief, head, leader
+-panga	to plan, to arrange; to rent
+kipindi	period, time; programme (radio, TV)
+usiku	night; at night
+jamii	community, society; (ya kijamii) social
+-toka	to come from; to go out
+wazi	open; clear, obvious
+nusu	half
+utani	joking, teasing
+shughuli	activity, business, occupation
+-ruhusu	to allow, to permit
+awali	first, initial; at first
+-julikana	to be known
+halisi	real, genuine; exact
+-rejea	to return, to go back
+-ota	to dream; to grow (plants)
+huzuni	sadness, grief
+lengo	aim, goal, target
+heri	good fortune, blessing; better
+-tupu	empty; bare
+kando	aside; (kando ya) beside
+-uma	to hurt, to ache; to bite, to sting
+-tenda	to do, to act
+tovuti	website	noun
+kwaheri	goodbye	interjection
+sivyo	not so; (at the end) isn't it?, right?	adverb
+kindi	squirrel	noun
+kipekee	unique, special	adjective
+kipengee	item, element	noun, plural vipengee
+kikamilifu	fully, completely	adverb
+kikundi	small group	noun, plural vikundi
+kikumbusho	reminder	noun, plural vikumbusho
+kijito	stream, brook	noun, plural vijito
+machungwa	orange (colour: rangi ya machungwa)	noun
+-vuma	to blow (of wind); to roar, to hum	verb
+-chimba	to dig, to excavate	verb
+-husika	to be involved; to be concerned, to be relevant	verb
+chungu	clay pot, cooking pot
+mnamo	in, on, at (a date or time)	preposition
+-somea	to read to someone; to study (a subject)	verb
+majira	season; period of time	noun
+-tua	to land, to settle; to set (of the sun)	verb
+adhabu	punishment	noun
+kibuyu	gourd, calabash	noun
+kiungo	link; joint, body part; spice
+urembo	beauty; decoration, ornament	noun
+kifalme	royal	adjective
+-ongezeka	to increase, to grow	verb
+furushi	bundle, package
+-kumba	to hit, to strike (of a disaster or problem); to shove	verb
+shauri	matter, affair; advice; lawsuit
+mbadala	alternative, substitute	noun
+ibada	worship; religious service	noun
+mvuto	pull; attraction	noun
+urais	presidency; (ya urais) presidential	noun
+wavuti	the web	noun
+-poromoka	to collapse, to come crashing down	verb
+nyara	(-teka nyara) to kidnap, to take hostage; trophy	noun
+-hamisha	to move, to transfer, to evacuate	verb
+pindi	as soon as, when; moment	conjunction

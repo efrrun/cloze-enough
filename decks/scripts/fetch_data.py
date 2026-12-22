@@ -331,6 +331,10 @@ def commons_audio():
                     for w in re.findall(r"(?:[^\W\d_]|[\u0900-\u0963\u0980-\u0dff])+(?:['’-][^\W\d_]+)*", line.split("\t", 1)[-1].lower()):
                         w = unicodedata.normalize("NFC", w)
                         freq[w] = freq.get(w, 0) + 1
+        wanted = f"{OUT}/wanted/{L}.txt"             # a builder's list of the deck's own words (Swahili stems): those first
+        if os.path.exists(wanted):
+            with open(wanted, encoding="utf-8") as f:
+                freq.update({w: 10**9 - i for i, w in enumerate(f.read().split())})
         names = sorted(files, key=lambda fn: -freq.get(unicodedata.normalize("NFC", files[fn][1].lower()), 0))[:COMMONS_CAP]
         log(f"  Commons {name}: {len(names)} pronunciation files listed")
         meta = commons_meta(names)
@@ -388,6 +392,14 @@ def jmdict():
     download(asset["browser_download_url"], f"{OUT}/dict/{asset['name']}")
     log(f"  JMdict: {asset['name']}")
     mark("jmdict")
+
+
+def swahili():
+    if "swh" not in LANGS or done("swahili"):
+        return
+    import fetch_swh
+    log("  Swahili sentences:", fetch_swh.fetch(OUT, download))
+    mark("swahili")
 
 
 # ---------------------------------------------------------------- helpers
@@ -457,7 +469,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
-             ("Chinese dictionaries", dictionaries), ("JMdict", jmdict)]
+             ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
+             ("More Swahili sentences", swahili)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:

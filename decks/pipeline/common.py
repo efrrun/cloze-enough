@@ -422,9 +422,10 @@ def credits_block(cfg, sources, audio_people):
             lines_h.append(f"<li>{esc(who)} ({esc(l)}), {esc(where)}</li>")
             lines_t.append(f"- {who} ({l}), {where}")
         lines_h.append("</ul>")
-    lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor. "
+    note = cfg.get("sentence_note", "each card shows the Tatoeba sentence number and contributor.")
+    lines_h.append(f"<p>Example sentences: {esc(note)} "
                    "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited).</p>" + store_h)
-    lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor.",
+    lines_t += ["", f"Example sentences: {note}",
                 "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited)."]
     return "".join(lines_h), "\n".join(lines_t) + "\n"
 
