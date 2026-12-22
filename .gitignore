@@ -6,3 +6,6 @@ cloze_data/
 cloze_data.zip
 *.apkg
 __pycache__/
+
+# holds a whole deck, see decks/pipeline/lang_pan.py
+decks/pipeline/overrides/pan_words.tsv

@@ -61,7 +61,8 @@ def load_tatoeba_audio(lang):
     return out
 
 
-OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-")}     # Afghan recordings: the Persian deck teaches the Tehran accent
+OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-"),      # Afghan recordings: the Persian deck teaches the Tehran accent
+                 "pan": re.compile(r"^LL-(?!Q58635\b)")}      # Hindi and Urdu speakers, linked from Punjabi entries
 
 
 def load_commons_audio(lang):
@@ -146,6 +147,8 @@ RUDE = {
                       r"ช่วยตัวเอง|ร่วมเพศ|มีเพศสัมพันธ์|โสเภณี|เซ็กส์|เซ็กซ์|น้ำอสุจิ|หัวนม|ช่องคลอด"),
     "tam": re.compile(r"(?<![\u0b80-\u0bff])(புண்டை\S*|பூலு?|சுன்னி|கூதி\S*|ஓத்தா\S*|ஒம்மா\S*|தேவடியா\S*|தேவிடியா\S*|வேசி\S*|மயிர்|மயிரு|"
                       r"முலை\S*|பாலியல்|பாலுறவு\S*|உடலுறவு\S*|கற்பழி\S*|வன்புணர்\S*|ஆண்குறி\S*|யோனி\S*|விந்து\S*)(?![\u0b80-\u0bff])"),
+    "pan": re.compile(r"(?<![\u0a00-\u0a7f])(ਚੂਤ\S*|ਲੰਡ|ਲੌੜ\S*|ਫੁੱਦ\S*|ਗਾਂਡ\S*|ਗਾਂਡੂ|ਭੈਣਚੋ\S*|ਮਾਦਰਚੋ\S*|ਰੰਡੀ|ਕੰਜਰ\S*|ਹਰਾਮੀ|ਹਰਾਮਜ਼ਾਦ\S*|"
+                      r"ਕੁੱਤੀ|ਕਮੀਨ[ਾੇੀ]|ਸੈਕਸ\S*|ਬਲਾਤਕਾਰ\S*|ਯੌਨ|ਜਿਨਸੀ|ਵੇਸਵਾ\S*)(?![\u0a00-\u0a7f])"),
     "ron": re.compile(r"\b(pul[aăei]|pizd\w*|fut\w*|căca\w*|căcat\w*|rahat\w*|curv\w*|cur|curul\w*|muie|coaie\w*|bou|dracu\w*|naiba|"
                       r"târf\w*|jigodi\w*|nenoroci\w*|sex\w*|viol|violat\w*|penis\w*|vagin\w*)\b", re.I),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
