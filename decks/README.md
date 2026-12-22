@@ -22,6 +22,7 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | jpn | Japanese - Core 2000 | `lang_jpn.py` | Tatoeba, SudachiPy | JMdict (jmdict-simplified) | Tatoeba sentences |
 | kor | Korean - Core 2000 | `lang_kor.py` | Tatoeba, Kiwi | English Wiktionary | Tatoeba sentences, Commons words |
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
+| swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
 
 ## Quality checks built into every deck
 

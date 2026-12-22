@@ -71,7 +71,7 @@ cp .env.example .env        # Windows: copy .env.example .env
    bundles a copy of the catalog with `stripe_price_id` and `price_display` filled in. Changing
    `price_cents` makes a new price on the next deploy. With a test key, ready decks stay Coming
    soon on the public site; for a local test purchase run
-   `STRIPE_SECRET_KEY=sk_test_... python scripts/stripe_prices.py catalog.local.json --allow-test`. Add screenshots to `static/`, listed under `screenshots`. A new deck also
+   `STRIPE_SECRET_KEY=sk_test_... python scripts/stripe_prices.py catalog.local.json --allow-test`. A new deck also
    needs `sample_words`: one list per set in `SAMPLE_MEANINGS` (`app/catalog.py`), each with
    the deck's own words for those five meanings in that order, taken from the deck's word list.
 4. Refresh the deck page's sample cards from the reviewed build:
@@ -80,6 +80,10 @@ cp .env.example .env        # Windows: copy .env.example .env
    printing them so you can check them. Use `--ranks 276,234,...` to choose cards by hand (the
    first one becomes the tap-to-reveal card). A deck without a previews file falls back to
    `sample_sentence` in `catalog.json`.
+   Then take the "In the Anki app" pictures from the same build with `scripts/anki_shots.py` (Linux, runs the
+   real Anki desktop app; setup is at the top of the script). It writes three pictures to `static/shots/`; list
+   them in the deck's `screenshots` in `catalog.json` as question, answer, deck list. Retake them whenever the
+   sample cards or the card design change.
    The same file's "sample" (those cards plus more, 10 in all) is the free sample anyone can try
    on the study page; without it the study page samples the 8 deck-page cards. To add it without
    changing the deck page, pass the current cards back with `--ranks`.
@@ -88,7 +92,11 @@ cp .env.example .env        # Windows: copy .env.example .env
    (the day turns over at midnight Pacific; the server picks it, so the page stays static).
    After those decks are rebuilt, refresh it with `python scripts/make_daily.py` (see its
    docstring for the ranks in use). It also re-cuts the tiny Japanese and Korean tile fonts.
-5. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
+5. Write the deck's sources table from the same build's credits file:
+   `python scripts/make_credits.py path/to/CREDITS_AND_LICENCE.txt tagalog-core-2000`.
+   It writes `credits/<slug>.json`, which the deck page and study page show as "Sources and
+   credits". Every deck in `catalog.json` needs one (a test checks). Run it again after a rebuild.
+6. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
    rebuild the decks, so each deck's About card links back to the store.
 
 ## 4. Test a purchase end to end

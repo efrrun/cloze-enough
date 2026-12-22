@@ -365,8 +365,31 @@ html:not(.js) .swap > .alt:not(:first-child) { display: none; }  /* scripts off:
 .mini-card .cue { font-size: var(--text-sm); color: var(--color-muted); align-self: center; }
 .mini-card .answer .reading { color: var(--color-blue); }
 .mini-card .answer .meaning { color: var(--color-muted); }
-.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); padding-top: var(--section-gap-s); }
-.shots img { border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+/* Pictures of the deck in the Anki app: the tracks follow the pictures' own widths, so all three stand equally tall */
+.anki-shots { padding-top: var(--section-gap-s); }
+.shots { display: grid; grid-template-columns: minmax(0, 920fr) minmax(0, 920fr) minmax(0, 1240fr); gap: var(--space-lg); }
+.shots figure { margin: 0; min-width: 0; }
+.shots a { display: block; border-radius: var(--radius-card); }
+.shots a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.shots figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* Sources table: a deck page's last section, and under the card on the study page */
+.deck-credits { padding-top: var(--section-gap-s); }
+.deck-credits .section-title { margin-bottom: var(--space-lg); }
+.study-credits { padding-top: var(--space-2xl); }
+.study-credits h2 { font: 700 var(--text-xl)/1.2 var(--font-display); color: var(--color-green); margin-bottom: var(--space-sm); }
+.credits { inline-size: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: var(--space-md); }
+.credits th, .credits td { text-align: left; vertical-align: top; padding: var(--space-sm) var(--space-lg) var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); overflow-wrap: break-word; }
+.credits th { font-weight: 600; }
+.credits td { color: var(--color-ink-2); }
+.credits thead th { font-size: var(--text-sm); color: var(--color-muted); }
+.credits thead th:first-child { inline-size: 28%; } .credits thead th:last-child { inline-size: 20%; }
+.credit-line { display: block; }
+.credits a:focus-visible, .credit-people summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.credit-people summary { inline-size: fit-content; padding-block: var(--space-2xs); color: var(--color-blue); cursor: pointer; }
+.credit-people ul { margin: var(--space-2xs) 0 0; padding: 0; list-style: none; columns: 2; column-gap: var(--space-lg); font-size: var(--text-sm); }
+.credit-people li { break-inside: avoid; padding-bottom: var(--space-2xs); }
 
 /* Text pages */
 .prose { max-width: 68ch; padding-top: var(--space-2xl); }
@@ -637,6 +660,15 @@ html:not(.js) [data-autosample] { display: none; }
   .rack-meta { justify-items: start; }
 }
 @media (max-width: 40rem) {
+  /* the sources table stacks: the part as a small heading, then its source and licence */
+  .credits, .credits tbody, .credits tr, .credits tbody th, .credits td { display: block; }
+  .credits thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .credits tr { padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .credits tbody th, .credits td { padding: 0; border: 0; }
+  .credits td:last-child { font-size: var(--text-sm); color: var(--color-muted); }
+  .credits td:last-child .credit-line { display: inline-block; margin-inline-end: var(--space-sm); }
+  .credit-people summary { padding-block: var(--space-sm); }
+  .credit-people ul { columns: 1; }
   .site-header { flex-wrap: wrap; padding-block: var(--space-sm); }
   .site-header nav { justify-content: flex-start; gap: 0 var(--space-md); }
   .site-header nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-block: 0; }

@@ -1,5 +1,17 @@
 # Changelog (design)
 
+## 2026-12-22, the decks in the Anki app
+
+- `templates/product.html`, `static/style.css`: "In the Anki app" section (`.anki-shots`, `.shots`) on every deck page.
+- `static/shots/`: three pictures per deck, taken by the new `scripts/anki_shots.py`; listed in `catalog.json`.
+
+## 2026-12-22, sources and credits on deck and study pages
+
+- `templates/_credits.html` (new), `product.html`, `study.html`: a "Sources and credits" table for each deck: word choice,
+  meanings, readings, sentences, audio (with everyone who recorded it) and each source's licence.
+- `static/study.js` (`showCredits`): the table follows the deck when you switch, from `/decks/<slug>/credits`.
+- `scripts/make_credits.py` (new) writes `credits/<slug>.json` from the build's `CREDITS_AND_LICENCE.txt`.
+
 ## 2026-12-21, the wash, after a real wash video
 
 - `static/study.js` (`Wash.P`): palms scrub in small quick circles (`stroke` 0.7s, `loop` 0.5 palm radii) while they

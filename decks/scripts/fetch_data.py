@@ -14,7 +14,7 @@ Needs only Python 3. Run:  python3 cloze_fetch_data.py
 Output: cloze_data.zip in the folder you run it from (roughly 100-300 MB).
 Safe to stop (Ctrl+C) and re-run: finished steps and files are skipped.
 """
-import bz2, csv, hashlib, re, gzip, io, json, os, shutil, sys, tarfile, time, unicodedata, urllib.parse, urllib.request, urllib.error
+import bz2, csv, hashlib, html, re, gzip, io, json, os, shutil, sys, tarfile, time, unicodedata, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = os.environ.get("CLOZE_FETCH_OUT", "cloze_data")
@@ -226,6 +226,88 @@ def commons_name(fn):
     return "h" + hashlib.sha1(fn.encode("utf-8")).hexdigest()[:16] + ".mp3"
 
 
+GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader)\.?$")
+
+
+def plain(v):
+    """Commons metadata value as one line of plain text."""
+    v = re.sub(r"<[^>]+>", " ", html.unescape(v or ""))
+    return " ".join(v.replace("\t", " ").replace('"', "'").split())   # _meta.tsv is read as plain TSV
+
+
+def commons_author(m):
+    """Who to credit for a Commons file: Artist, else a Credit or Attribution line that names someone.
+    Some uploads (e.g. the Shtooka Russian collection) leave Artist empty and name the speaker elsewhere."""
+    for key in ("artist", "attribution", "credit"):
+        v = plain(m.get(key, ""))
+        if v and not GENERIC_CREDIT.match(v):
+            return v
+    return ""
+
+
+def commons_meta(names):
+    """Licence and author details for Commons files, 25 per request."""
+    meta = {}
+    for i in range(0, len(names), 25):
+        batch = names[i:i + 25]
+        q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo", "maxlag": "5",
+                                    "iiprop": "extmetadata|user",
+                                    "iiextmetadatafilter": "LicenseShortName|Artist|Credit|Attribution",
+                                    "titles": "|".join("File:" + n for n in batch)})
+        try:
+            data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q, tries=6))
+        except Exception as ex:
+            log("   metadata batch failed:", ex); continue
+        for p in data.get("query", {}).get("pages", {}).values():
+            info = (p.get("imageinfo") or [{}])[0]
+            ii = info.get("extmetadata", {})
+            title = p.get("title", "")[5:]
+            m = {k.lower(): ii.get(k, {}).get("value", "") for k in ("Artist", "Credit", "Attribution")}
+            m["licence"] = ii.get("LicenseShortName", {}).get("value", "")
+            m["uploader"] = info.get("user", "")
+            m["author"] = commons_author(m)
+            meta[title.replace(" ", "_")] = meta[title] = m
+        time.sleep(1.0)
+    return meta
+
+
+def commons_credits():
+    """Re-read the author of every Commons recording already saved, without downloading audio again.
+    Before Dec 2026 only the Artist field was read, which left many recordings uncredited."""
+    for L, name in LANGS.items():
+        meta_path = f"{OUT}/audio_commons/{L}/_meta.tsv"
+        if not name or done("commons_credit_v1_" + L) or not os.path.exists(meta_path):
+            continue
+        with open(meta_path, encoding="utf-8") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        meta = commons_meta([r["file"] for r in rows])
+        got = sum(1 for r in rows if r["file"] in meta or r["file"].replace("_", " ") in meta)
+        if got < len(rows) * 0.98:
+            log(f"  Commons {name}: author details for only {got} of {len(rows)} files, will retry"); continue
+        found, nobody, uploaders = {"artist": 0, "attribution": 0, "credit": 0}, 0, {}
+        for r in rows:
+            m = meta.get(r["file"]) or meta.get(r["file"].replace("_", " ")) or {}
+            r["artist"] = m.get("author", "") or r.get("artist", "")
+            if not r["artist"]:
+                nobody += 1
+                uploaders[m.get("uploader", "?")] = uploaders.get(m.get("uploader", "?"), 0) + 1
+            else:
+                for key in found:
+                    if plain(m.get(key, "")) == r["artist"]:
+                        found[key] += 1; break
+        tmp = meta_path + ".part"
+        cols = ["file", "word", "licence", "artist", "saved_as"]
+        with open(tmp, "w", encoding="utf-8") as o:
+            o.write("\t".join(cols) + "\n")
+            for r in rows:
+                o.write("\t".join(plain(r.get(c, "")) if c == "artist" else r.get(c, "") for c in cols) + "\n")
+        os.replace(tmp, meta_path)
+        top = ", ".join(f"{u} ({n})" for u, n in sorted(uploaders.items(), key=lambda x: -x[1])[:5])
+        log(f"  Commons {name}: authors from Artist {found['artist']}, Attribution {found['attribution']}, "
+            f"Credit {found['credit']}; no author named {nobody}" + (f" (uploaded by {top})" if nobody else ""))
+        mark("commons_credit_v1_" + L)
+
+
 def commons_audio():
     for L, name in LANGS.items():
         if not name or done("commons_v3_" + L):
@@ -249,27 +331,13 @@ def commons_audio():
                     for w in re.findall(r"(?:[^\W\d_]|[\u0900-\u0963\u0980-\u0dff])+(?:['’-][^\W\d_]+)*", line.split("\t", 1)[-1].lower()):
                         w = unicodedata.normalize("NFC", w)
                         freq[w] = freq.get(w, 0) + 1
+        wanted = f"{OUT}/wanted/{L}.txt"             # a builder's list of the deck's own words (Swahili stems): those first
+        if os.path.exists(wanted):
+            with open(wanted, encoding="utf-8") as f:
+                freq.update({w: 10**9 - i for i, w in enumerate(f.read().split())})
         names = sorted(files, key=lambda fn: -freq.get(unicodedata.normalize("NFC", files[fn][1].lower()), 0))[:COMMONS_CAP]
         log(f"  Commons {name}: {len(names)} pronunciation files listed")
-        meta = {}
-        for i in range(0, len(names), 25):
-            batch = names[i:i + 25]
-            q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo", "maxlag": "5",
-                                        "iiprop": "extmetadata", "iiextmetadatafilter": "LicenseShortName|Artist|Credit",
-                                        "titles": "|".join("File:" + n for n in batch)})
-            try:
-                data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q, tries=6))
-            except Exception as ex:
-                log("   metadata batch failed:", ex); continue
-            for p in data.get("query", {}).get("pages", {}).values():
-                ii = (p.get("imageinfo") or [{}])[0].get("extmetadata", {})
-                title = p.get("title", "")[5:]
-                meta[title.replace(" ", "_")] = meta[title] = {
-                    "licence": ii.get("LicenseShortName", {}).get("value", ""),
-                    "artist": ii.get("Artist", {}).get("value", ""),
-                    "credit": ii.get("Credit", {}).get("value", ""),
-                }
-            time.sleep(1.0)
+        meta = commons_meta(names)
         log(f"  Commons {name}: licence details for {len(meta) // 2} of {len(names)} files")
         d = f"{OUT}/audio_commons/{L}"
         os.makedirs(d, exist_ok=True)
@@ -287,7 +355,7 @@ def commons_audio():
                     continue
                 url, word = files[fn]
                 saved = commons_name(fn)
-                artist = " ".join(m.get("artist", "").replace("\t", " ").split())
+                artist = m.get("author", "")
                 o.write(f"{fn}\t{word}\t{lic}\t{artist}\t{saved}\n")
                 # The original upload first: Wikimedia rate-limits its transcoded copies (HTTP 429) much harder.
                 # Originals (often WAV or FLAC) are converted to small MP3s with ffmpeg below.
@@ -400,7 +468,7 @@ def fetch_many(jobs, workers=None, delay=None, minutes=None):
 def main():
     os.makedirs(OUT, exist_ok=True)
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
-             ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio),
+             ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
              ("More Swahili sentences", swahili)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()

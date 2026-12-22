@@ -31,11 +31,13 @@ class Product:
     script_note: str = ""
     features: list[str] = field(default_factory=list)
     sample_sentence: dict = field(default_factory=dict)  # {"before","word","after","translation"}
-    screenshots: list[str] = field(default_factory=list)  # paths under /static
+    # Pictures of the deck in the Anki app, paths under /static: question, answer, deck list (scripts/anki_shots.py)
+    screenshots: list[str] = field(default_factory=list)
     preview_cards: list[dict] = field(default_factory=list)  # from previews/<slug>.json
     sample_cards: list[dict] = field(default_factory=list)  # previews/<slug>.json "sample", for the study page
     # The deck's own words for each set in SAMPLE_MEANINGS, in the same order, shown on the home page's deck rows
     sample_words: list[list[str]] = field(default_factory=list)
+    credits: dict = field(default_factory=dict)  # from credits/<slug>.json: where the deck's content comes from
     hidden: bool = False  # left off the home page and sitemap, and not indexed
 
     @property
@@ -70,22 +72,26 @@ class Product:
         return bool(self.stripe_price_id)
 
 
+def _read_dir(path) -> dict[str, str]:
+    return {f.stem: f.read_text(encoding="utf-8") for f in path.glob("*.json")} if path.is_dir() else {}
+
+
 def load_catalog() -> dict[str, Product]:
     try:  # On Cloudflare Workers, catalog and previews are bundled into a module.
         from . import _bundle
 
-        raw, previews = json.loads(_bundle.CATALOG), _bundle.PREVIEWS
+        raw, previews, credits = json.loads(_bundle.CATALOG), _bundle.PREVIEWS, _bundle.CREDITS
     except ImportError:
         with open(config.CATALOG_PATH, encoding="utf-8") as f:
             raw = json.load(f)
-        previews = {
-            f.stem: f.read_text(encoding="utf-8") for f in config.PREVIEWS_DIR.glob("*.json")
-        } if config.PREVIEWS_DIR.is_dir() else {}
+        previews, credits = _read_dir(config.PREVIEWS_DIR), _read_dir(config.CREDITS_DIR)
     products = {}
     for item in raw["products"]:
         if item["slug"] in previews:
             data = json.loads(previews[item["slug"]])
             item = {**item, "preview_cards": data["cards"], "sample_cards": data.get("sample", [])}
+        if item["slug"] in credits:
+            item = {**item, "credits": json.loads(credits[item["slug"]])}
         p = Product(**item)
         products[p.slug] = p
     return products

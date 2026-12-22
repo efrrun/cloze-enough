@@ -128,6 +128,7 @@ RUDE = {
     "ind": re.compile(r"\b(anjing|bangsat|kontol|memek|ngentot|bajingan|tai)\b", re.I),
     "ell": re.compile(r"(γαμ\w*|μαλάκ\w*|πουτάν\w*|σκατ\w*)", re.I),
     "hin": re.compile(r"(?<![\u0900-\u097f])(चूतिय\S*|चूत|भोसड़\S*|मादरचोद|बहनचोद|भेनचोद|लंड|लौड़\S*|गांड\S*|गाँड\S*|रंडी|"
+                      r"सेक्स|यौन|बलात्कार\S*|मैथुन|हस्तमैथुन|शिश्न|योनि|गुदा|स्तन\S*|वीर्य|"      # Tatoeba has many explicit Hindi sentences
                       r"हरामी|हरामज़ाद\S*|हरामजाद\S*|कुतिया|कमीन[ाेी])(?![\u0900-\u097f])"),
     "jpn": re.compile(r"くそ|クソ|糞|ちくしょう|畜生|ぶっ殺|殺すぞ|てめえ|死ね"),
     "kor": re.compile(r"씨발|시발|개새끼|병신|좆|존나|지랄|썅|미친놈|미친년"),
@@ -421,9 +422,10 @@ def credits_block(cfg, sources, audio_people):
             lines_h.append(f"<li>{esc(who)} ({esc(l)}), {esc(where)}</li>")
             lines_t.append(f"- {who} ({l}), {where}")
         lines_h.append("</ul>")
-    lines_h.append("<p>Example sentences: each card shows the Tatoeba sentence number and contributor. "
+    note = cfg.get("sentence_note", "each card shows the Tatoeba sentence number and contributor.")
+    lines_h.append(f"<p>Example sentences: {esc(note)} "
                    "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited).</p>" + store_h)
-    lines_t += ["", "Example sentences: each card shows the Tatoeba sentence number and contributor.",
+    lines_t += ["", f"Example sentences: {note}",
                 "Meanings of some very common grammar words were written by Cloze Enough (tagged meaning_edited)."]
     return "".join(lines_h), "\n".join(lines_t) + "\n"
 

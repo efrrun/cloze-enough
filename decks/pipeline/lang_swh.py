@@ -15,7 +15,7 @@ from lang_wikt import POS_NAMES, SKIP_TAGS, WORD_RE, find_span, load_form_overri
 CFG = {"code": "swh", "name": "Swahili", "title": brand.deck_title("Swahili", "Core 2000"),
        "file": brand.file_name("Swahili", "Core 2000"), "template": "Alphabet", "bcp47": "sw", "size": 2000,
        "sentence_note": "each card names the source of its sentence: a Tatoeba number and contributor, an African "
-                        "Storybook story with its author and translator, a Global Voices story, or a MASSIVE number."}
+                        "Storybook story with its author and translator, the address of a Global Voices story, or a MASSIVE number."}
 # How much each kind of text counts towards a word's frequency, whatever its size: MASSIVE is nearly all alarms,
 # e-mail and music, and Global Voices is mostly politics.
 WEIGHTS = {"tatoeba": 0.35, "asp": 0.30, "gv": 0.25, "massive": 0.10}
@@ -122,7 +122,7 @@ def analyse(token, stems):
                     for lemma, final in stems.get(body, ()):
                         if lemma in KEEPS_KU and final == "a":
                             out[lemma] = min(out.get(lemma, (9, 0)), (0.2, -len(body)))
-    return sorted(out, key=out.get)
+    return sorted(out, key=lambda v: (out[v], -len(v), v))          # ties: -ambiwa before -ambia, the same in every run
 
 
 # ------------------------------------------------------------------ dictionary
@@ -223,6 +223,8 @@ def presentable(p):
     """The pair as printed on a card, or None if it can't be one."""
     t, en = (re.sub(r"\s+([.,!?])", r"\1", " ".join(x.split())) for x in (p["text"], p["en"]))
     if not en or re.search(r"\b(Bw|Bi|Dkt|Mr|Mrs|Dr)\.$", t):      # cut off after 'Mr.'
+        return None
+    if "shilingi" in t.lower() and "shilling" not in en.lower():    # MASSIVE swapped in Kenyan money only on the Swahili side
         return None
     if p["src"] == "massive":
         if bool(QUESTION.search(t)) != bool(EN_QUESTION.match(en)):
@@ -454,7 +456,7 @@ def build():
             f.write(f"ambiguous\t{t}\t{c:.0f}\t{best} <- " + " ".join(f"{k}:{v:.2f}" for k, v in score.items()) + "\n")
     os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)
     with open(os.path.join(DATA, "wanted", "swh.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(e["word"].split(" ")[0].strip("-") for e in out) + "\n")
+        f.write("\n".join(w for e in out for w in dict.fromkeys((e["word"].split(" ")[0].strip("-"), e["word"].split(" ")[0]))) + "\n")
 
     sources = [
         ("English Wiktionary, extracted by Wiktextract / kaikki.org", "https://kaikki.org", "CC BY-SA 4.0",
@@ -474,5 +476,4 @@ def build():
         if e.get("word_audio"):
             a = e["word_audio"]
             people.add((a["artist"] or "Unknown", a["licence"], f"Wikimedia Commons, File:{a['file']}"))
-    cfg = dict(cfg, story_links=sorted({e["link"] for e in out if e.get("src") == "gv"}))
     return cfg, out, sources, sorted(people)

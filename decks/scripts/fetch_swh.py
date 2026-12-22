@@ -70,7 +70,7 @@ def global_voices(raw):
     if len(docs) != len(sw) - 1:
         raise RuntimeError(f"Global Voices: {len(docs)} links but {len(sw) - 1} lines")
     for i, (doc, a, b) in enumerate(zip(docs, sw, en), 1):
-        yield f"gv{i}", "gv", clean(a), clean(b), f"Global Voices, {doc[:7]}", "https://sw.globalvoices.org/" + doc
+        yield f"gv{i}", "gv", clean(a), clean(b), f"Global Voices: sw.globalvoices.org/{doc}", "https://sw.globalvoices.org/" + doc
 
 
 def massive(raw):
