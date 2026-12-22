@@ -37,12 +37,20 @@ class Product:
     sample_cards: list[dict] = field(default_factory=list)  # previews/<slug>.json "sample", for the study page
     # The deck's own words for each set in SAMPLE_MEANINGS, in the same order, shown on the home page's deck rows
     sample_words: list[list[str]] = field(default_factory=list)
+    # Other names people may type in the home page's deck search: "Filipino" for Tagalog, the language's own name, places.
+    # Optional: the language and product are always searched.
+    search_terms: list[str] = field(default_factory=list)
     credits: dict = field(default_factory=dict)  # from credits/<slug>.json: where the deck's content comes from
     hidden: bool = False  # left off the home page and sitemap, and not indexed
 
     @property
     def name(self) -> str:
         return f"{self.language} - {self.product}"
+
+    @property
+    def search_text(self) -> str:
+        """What the deck search on the home page looks through (static/deck-search.js)."""
+        return " ".join([self.language, self.product, *self.search_terms])
 
     @property
     def hero_card(self) -> dict:

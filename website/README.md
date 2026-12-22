@@ -48,6 +48,7 @@ download link. For local tests run `stripe listen --forward-to localhost:8000/we
 5. To sell it, set `"ready": true` and `"price_cents"`. Never type `stripe_price_id`: the deploy runs
    `scripts/stripe_prices.py`, which creates the Stripe product and price.
 
+The home page's search finds a deck by language and product; `search_terms` in its catalog entry adds other names.
 `scripts/make_daily.py` refreshes the home page's daily puzzle. The "Build decks" workflow puts each deck online for
 owners; by hand, that is `python scripts/make_study.py "<deck>.apkg" <slug> --upload`. Never commit decks or
 `build/study/`.
