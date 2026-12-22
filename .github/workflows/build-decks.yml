@@ -9,7 +9,7 @@ on:
         default: "yue tgl vie"
 
 permissions:
-  contents: read   # builds go to Google Drive, never to this public repo
+  contents: read   # builds go to Google Drive, never to the repo or to artifacts
 
 jobs:
   build:
@@ -25,7 +25,7 @@ jobs:
       CLOZE_OUT: out
       CLOZE_NO_ZIP: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Built decks are paid content and this repo is public: builds go to Google Drive instead (see publish_build.sh).
+      # Built decks are paid content: they go to Google Drive, not to artifacts (see publish_build.sh).
       DRIVE_UPLOAD_URL: ${{ secrets.DRIVE_UPLOAD_URL }}
       DRIVE_UPLOAD_KEY: ${{ secrets.DRIVE_UPLOAD_KEY }}
     steps:
@@ -65,15 +65,6 @@ jobs:
         run: |
           mkdir -p ../out_noaudio
           python run.py $CLOZE_LANGS | tee ../out_noaudio/build_log.txt
-
-      - name: Upload decks without audio
-        # Artifacts of a public repo can be downloaded by anyone, so only upload while the repo is private.
-        if: github.event.repository.private
-        uses: actions/upload-artifact@v4
-        with:
-          name: decks-noaudio-${{ github.run_number }}
-          path: decks/out_noaudio
-          retention-days: 14
 
       - name: Publish no-audio build to Google Drive
         run: bash scripts/publish_build.sh out_noaudio "no audio, run ${{ github.run_number }}"
@@ -120,11 +111,3 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python ../website/scripts/make_study.py --all out --upload
-
-      - name: Upload decks and reports
-        if: always() && github.event.repository.private
-        uses: actions/upload-artifact@v4
-        with:
-          name: decks-${{ github.run_number }}
-          path: decks/out
-          retention-days: 14

@@ -1,9 +1,9 @@
-// Google Apps Script web app that saves deck builds into "Cloze Enough/Deck builds" on Ethan's Drive.
+// Google Apps Script web app that saves deck builds into "Cloze Enough/Deck builds" on Google Drive.
 // decks/scripts/publish_build.sh POSTs each file to it. Setup steps are in decks/README.md.
 // KEY must match the DRIVE_UPLOAD_KEY GitHub secret. Never commit the real key: it lives only in
-// Ethan's copy of this script and in the secret.
+// the deployed copy of this script and in the secret.
 const KEY = 'PASTE-THE-KEY-HERE';
-const ROOT = '1_NNozNNvQoGTh8vGX74p6Ni05mNlgr6a';  // "Cloze Enough/Deck builds"
+const ROOT = 'PASTE-THE-FOLDER-ID-HERE';  // "Cloze Enough/Deck builds"
 
 function doPost(e) {
   const p = e.parameter;

@@ -134,8 +134,8 @@ def test_settings_are_clamped(study_client):
 def test_owner_emails_see_every_deck(study_client, monkeypatch):
     c, _ = study_client
     from app import config
-    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
-    sign_in(c, "ethan@example.com")
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"owner@example.com"})
+    sign_in(c, "owner@example.com")
     assert set(c.get("/api/me").json()["decks"]) >= {"test-deck", "soon-deck"}
 
 
@@ -337,8 +337,8 @@ def test_owner_emails_split_on_commas_spaces_and_line_breaks():
 def test_owner_public_view(study_client, monkeypatch):
     c, _ = study_client
     from app import config
-    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
-    sign_in(c, "ethan@example.com")
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"owner@example.com"})
+    sign_in(c, "owner@example.com")
     assert "Public view" in c.get("/account").text
     # As a visitor who isn't signed in
     r = c.post("/owner/view", data={"view": "guest", "next": "/"}, headers=ORIGIN, follow_redirects=False)
@@ -485,14 +485,14 @@ def test_signed_in_checkout_tags_the_account(study_client, monkeypatch):
 def test_owner_own_purchases_view_shows_only_bought_decks(study_client, monkeypatch):
     c, _ = study_client
     from app import config
-    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
-    sign_in(c, "ethan@example.com")
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"owner@example.com"})
+    sign_in(c, "owner@example.com")
     assert "soon-deck" in c.get("/api/me").json()["decks"]  # owner sees all
     c.post("/owner/view", data={"view": "own"}, headers=ORIGIN)
     assert c.get("/api/me").json()["decks"] == []
     assert "only the decks this account bought" in c.get("/").text
-    give_order(email="ethan@example.com", session_id="cs_e")
-    sign_in(c, "ethan@example.com")  # files the order by verified email
+    give_order(email="owner@example.com", session_id="cs_e")
+    sign_in(c, "owner@example.com")  # files the order by verified email
     c.post("/owner/view", data={"view": "own"}, headers=ORIGIN)
     assert c.get("/api/me").json()["decks"] == ["test-deck"]
 
@@ -508,15 +508,15 @@ def test_customer_lookup_is_owner_only(study_client):
 def test_customer_lookup_diagnoses_and_links_orders(study_client, monkeypatch):
     c, _ = study_client
     from app import config
-    monkeypatch.setattr(config, "OWNER_EMAILS", {"ethan@example.com"})
+    monkeypatch.setattr(config, "OWNER_EMAILS", {"owner@example.com"})
     sign_in(c, "buyer@gmail.example")  # the buyer's Google account
     give_order(email="buyer@work.example", session_id="cs_w")  # paid with another email
-    sign_in(c, "ethan@example.com")
+    sign_in(c, "owner@example.com")
     landing = c.get("/owner/customers").text
     assert "Orders not in any account" in landing and "buyer@work.example" in landing
     page = c.get("/owner/customers", params={"q": "buyer@work"}).text
     assert "Nobody has signed in with buyer@work.example" in page
-    # Ethan files it in the buyer's Google account.
+    # The owner files it in the buyer's Google account.
     page = c.get("/owner/customers", params={"q": "buyer@"}).text
     assert "buyer@gmail.example" in page and "No orders are filed in this account" in page
     from app import storage
@@ -529,7 +529,7 @@ def test_customer_lookup_diagnoses_and_links_orders(study_client, monkeypatch):
     page = c.get("/owner/customers", params={"q": "buyer@", "done": "linked"}).text
     assert "Order filed in the account" in page and "Paid with buyer@work.example" in page
     # The owner's own record shows real purchases, with the owner-access note.
-    page = c.get("/owner/customers", params={"q": "ethan@"}).text
+    page = c.get("/owner/customers", params={"q": "owner@"}).text
     assert "Owner account" in page
     # Unlink
     c.post(f"/owner/orders/{oid}/link", data={"user_id": "none"}, headers=ORIGIN)

@@ -9,7 +9,6 @@ CFGS = {
             "file": brand.file_name("Tagalog", "Core 2000"), "template": "Alphabet", "bcp47": "tl", "size": 2000, "multi": False},
     "vie": {"code": "vie", "name": "Vietnamese", "title": brand.deck_title("Vietnamese", "Core 2000"),
             "file": brand.file_name("Vietnamese", "Core 2000"), "template": "Alphabet", "bcp47": "vi", "size": 2000, "multi": True},
-    # Next High-priority batch. Product names are placeholders until Ethan picks each language's angle.
     "spa": {"code": "spa", "name": "Spanish", "title": brand.deck_title("Spanish", "Core 2000"),
             "file": brand.file_name("Spanish", "Core 2000"), "template": "Alphabet", "bcp47": "es", "size": 2000, "multi": False},
     "fra": {"code": "fra", "name": "French", "title": brand.deck_title("French", "Core 2000"),

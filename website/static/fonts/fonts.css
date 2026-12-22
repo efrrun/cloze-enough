@@ -2,7 +2,7 @@
    Noto Serif HK is split by Unicode range, so a browser only downloads the slices a page uses. */
 /* Metric-matched fallbacks: while the web fonts load, Times New Roman and Arial (or their metric twins Liberation
    Serif and Liberation Sans) are scaled to Alegreya's and Hanken Grotesk's widths and line boxes, so text doesn't
-   move when the real fonts swap in. Values from the font files (scripts in docs/design-pass-2026-12-16). */
+   move when the real fonts swap in. Values from the font files. */
 @font-face { font-family: "Alegreya Fallback"; font-weight: 600 700;
   src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold");
   size-adjust: 96.37%; ascent-override: 105.42%; descent-override: 35.80%; line-gap-override: 0%; }

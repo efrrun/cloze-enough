@@ -1,6 +1,6 @@
 """Orders: one row per paid Checkout Session.
 
-Works the same on SQLite (local, tests, Docker) and Cloudflare D1, through
+Works the same on SQLite (local, tests) and Cloudflare D1, through
 app.storage. Every function is async because D1 is.
 """
 import secrets
@@ -106,7 +106,7 @@ async def mark_email_sent(order_id: int) -> None:
 async def claim_download(token: str):
     """Look up a download token and count the download.
 
-    Links never expire and have no download cap (Ethan, Dec 2026): the count is
+    Links never expire and have no download cap: the count is
     kept only so the owner tools can show whether a buyer has downloaded.
     Returns the order row, or the string "not_found".
     """

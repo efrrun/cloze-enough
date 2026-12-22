@@ -1,7 +1,7 @@
 """Where orders and deck files are kept.
 
 Two interchangeable backends, so the same app runs in both places:
-- SQLite and a folder of .apkg files, for local runs, tests and Docker.
+- SQLite and a folder of .apkg files, for local runs and tests.
 - Cloudflare D1 (orders) and Workers KV (deck files), on Cloudflare Workers.
 """
 from contextlib import closing
