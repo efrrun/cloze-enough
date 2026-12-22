@@ -154,6 +154,16 @@ async def product_page(request: Request, slug: str):
     return response
 
 
+@app.get("/decks/{slug}/credits", response_class=HTMLResponse)
+async def deck_credits(request: Request, slug: str):
+    """Just the sources table, for the study page to swap in when the deck changes."""
+    product = CATALOG.get(slug)
+    if product is None or not product.credits:
+        raise HTTPException(404)
+    return templates.TemplateResponse(request, "_credits.html", {"p": product},
+                                      headers={"X-Robots-Tag": "noindex"})
+
+
 @app.get("/about", response_class=HTMLResponse)
 async def about(request: Request):
     return templates.TemplateResponse(request, "about.html", {})

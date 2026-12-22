@@ -1,0 +1,410 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1384,
+  "people": [
+   {
+    "name": "Jeuwre",
+    "count": 718,
+    "licences": [
+     "CC BY-SA 4.0",
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Kampy",
+    "count": 280,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Alexandra Poelzlbauers, Vion Nicolas",
+    "count": 80,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Joni",
+    "count": 58,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Priwo",
+    "count": 58,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Dinock90",
+    "count": 41,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Katrin Boxberger, Bernadette Perrin-Riou",
+    "count": 20,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
+    "name": "Tosca",
+    "count": 19,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Bleibein",
+    "count": 15,
+    "licences": [
+     "CC BY-SA 3.0",
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Pill",
+    "count": 6,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "StMH",
+    "count": 5,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Cyrotux",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 2.5"
+    ]
+   },
+   {
+    "name": "Edward Montgomery Harrington",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Holunder Gabriel",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Redlinux",
+    "count": 3,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Sicherlich",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "T.Voekler",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Timwi",
+    "count": 3,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Anhezu",
+    "count": 2,
+    "licences": [
+     "CC BY 3.0",
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Arnim Faryn",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Fojhtirf",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Hans-Joachim Fröde; alias Acf; native speaker",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Leni Berlin",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 2.5"
+    ]
+   },
+   {
+    "name": "MiER",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Oceancetaceen Alice Chodura",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Sebastian Wallroth",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Association Shtooka, Alexandra Poelzlbauers",
+    "count": 1,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
+    "name": "Association Shtooka, Katrin Boxberger",
+    "count": 1,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
+    "name": "Balû",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Bigbossfarin",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Frank C. Müller",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Gbeckmann",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Jberkel",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Katharina Liebert",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Lars Engelmann",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Lucas Werkmeister",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "S.",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Sebastian Negraszus",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Yeti",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "",
+    "count": 34,
+    "licences": [
+     "CC BY-SA 3.0",
+     "Public domain",
+     "CC BY-SA 4.0"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "name": "CC BY 2.0 FR",
+    "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+   },
+   {
+    "name": "Public domain",
+    "url": ""
+   },
+   {
+    "name": "CC BY 3.0 US",
+    "url": "https://creativecommons.org/licenses/by/3.0/us/"
+   },
+   {
+    "name": "CC BY-SA 2.5",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   }
+  ]
+ },
+ "sentence_audio": [
+  {
+   "name": "MisterTrouser",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "name": "Yeti",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  }
+ ]
+}

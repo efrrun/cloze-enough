@@ -1,0 +1,95 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Hong Kong Cantonese Corpus (HKCanCor), via PyCantonese",
+     "url": "https://github.com/fcbond/hkcancor",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    {
+     "name": "Cantonese-Traditional Chinese Parallel Corpus (CTCPC)",
+     "url": "https://huggingface.co/datasets/raptorkwok/cantonese-traditional-chinese-parallel-corpus",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "CC-Canto",
+     "url": "https://cantonese.org",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     }
+    },
+    {
+     "name": "CC-CEDICT",
+     "url": "https://cc-cedict.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Jyutping",
+   "sources": [
+    {
+     "name": "CC-CEDICT Cantonese readings (cantonese.org)",
+     "url": "https://cantonese.org",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     }
+    },
+    {
+     "name": "rime-cantonese (via PyCantonese)",
+     "url": "https://github.com/rime/rime-cantonese",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 0,
+  "people": [],
+  "licences": []
+ },
+ "sentence_audio": [
+  {
+   "name": "cantonesespoken",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  }
+ ]
+}

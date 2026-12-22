@@ -1,0 +1,368 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1880,
+  "people": [
+   {
+    "name": "1640max",
+    "count": 283,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Сергей Сахно, Vion Nicolas",
+    "count": 91,
+    "licences": [
+     "CC BY 3.0 US",
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Gulnara Streit",
+    "count": 43,
+    "licences": [
+     "CC BY 2.0 FR",
+     "CC BY 3.0 FR"
+    ]
+   },
+   {
+    "name": "The Shtooka Project",
+    "count": 31,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Aleksey Pogrebnoj-Alexandroff",
+    "count": 15,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Pogrebnoj-Alexandroff",
+    "count": 15,
+    "licences": [
+     "CC BY-SA 2.5",
+     "CC BY-SA 3.0",
+     "CC BY 3.0"
+    ]
+   },
+   {
+    "name": "Cinemantique",
+    "count": 13,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Rominf",
+    "count": 10,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Tatiana Kerbush",
+    "count": 6,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Myrkur",
+    "count": 5,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Alexander Mikhalenko",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Cherus",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "520Rob82",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Lvova",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "A.Savin",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "DomesticFrog",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Elena Krizhanovsky",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Infovarius",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Jordónus",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "KnightMirko",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Pacha Tchernof",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Recorded by Сергей Сахно (RU / Свердловская область)",
+    "count": 1,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
+    "name": "Rovdyr",
+    "count": 1,
+    "licences": [
+     "CC BY 2.5"
+    ]
+   },
+   {
+    "name": "Streit Goula, Streit Eric, Vion Nicolas (Shtooka Project)",
+    "count": 1,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Travailen",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Tsca.bot",
+    "count": 1,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Vahagn Petrosyan",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Wanjuscha",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "YourAverageMax",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "",
+    "count": 1343,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY 2.0 FR",
+    "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+   },
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC BY 3.0 US",
+    "url": "https://creativecommons.org/licenses/by/3.0/us/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "name": "CC BY-SA 2.5",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5/"
+   },
+   {
+    "name": "Public domain",
+    "url": ""
+   },
+   {
+    "name": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY 3.0 FR",
+    "url": "https://creativecommons.org/licenses/by/3.0/fr/"
+   },
+   {
+    "name": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   }
+  ]
+ },
+ "sentence_audio": [
+  {
+   "name": "Alex_M",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "name": "EugeneGS",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "name": "Inego",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "name": "fjay69",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "name": "retr0ra1n",
+   "licence": {
+    "name": "CC0 1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  }
+ ]
+}

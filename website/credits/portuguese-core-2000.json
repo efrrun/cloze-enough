@@ -1,0 +1,363 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1308,
+  "people": [
+   {
+    "name": "Santamarcanda",
+    "count": 862,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "MedK1",
+    "count": 238,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Memie",
+    "count": 32,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Nelson Ricardo 2500",
+    "count": 29,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "JnpoJuwan",
+    "count": 26,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Juliano P. Junho (recorded by Jjunho)",
+    "count": 26,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Sillim",
+    "count": 9,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Sérgio R R Santos",
+    "count": 8,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Izaias Rodrigues",
+    "count": 7,
+    "licences": [
+     "CC BY-SA 4.0",
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Myriam Dechamps",
+    "count": 7,
+    "licences": [
+     "CC BY-SA 4.0",
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Ed Guimaraes",
+    "count": 4,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Zuska",
+    "count": 4,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Cathodography",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Davi6596",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "FilipeFalcão",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "NMaia",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Pereru",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Stríðsdrengur",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Wiktionairy",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Iohanen",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Lucyin",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Luiz.torro",
+    "count": 2,
+    "licences": [
+     "CC BY 3.0"
+    ]
+   },
+   {
+    "name": "Lukenji",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Philosophysushi",
+    "count": 2,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Aliphee",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "D6596",
+    "count": 1,
+    "licences": [
+     "CC BY 4.0"
+    ]
+   },
+   {
+    "name": "Fernando Maia Jr.",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Malafaya",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Mano Paiva",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "OneFinalWhisper",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Ortsacordep",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Paulo rsmenezes",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Pierre de Fermat1",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Trooper57",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Ungoliant MMDCCLXIV",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Waldyrious",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "",
+    "count": 13,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "name": "Public domain",
+    "url": ""
+   },
+   {
+    "name": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  ]
+ },
+ "sentence_audio": []
+}

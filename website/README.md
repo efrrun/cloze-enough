@@ -88,7 +88,11 @@ cp .env.example .env        # Windows: copy .env.example .env
    (the day turns over at midnight Pacific; the server picks it, so the page stays static).
    After those decks are rebuilt, refresh it with `python scripts/make_daily.py` (see its
    docstring for the ranks in use). It also re-cuts the tiny Japanese and Korean tile fonts.
-5. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
+5. Write the deck's sources table from the same build's credits file:
+   `python scripts/make_credits.py path/to/CREDITS_AND_LICENCE.txt tagalog-core-2000`.
+   It writes `credits/<slug>.json`, which the deck page and study page show as "Sources and
+   credits". Every deck in `catalog.json` needs one (a test checks). Run it again after a rebuild.
+6. Once the site has a public address, set `STORE_URL` in `decks/pipeline/brand.py` and
    rebuild the decks, so each deck's About card links back to the store.
 
 ## 4. Test a purchase end to end

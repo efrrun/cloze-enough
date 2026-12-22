@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY templates ./templates
 COPY static ./static
+COPY credits ./credits
 COPY catalog.json .
 
 RUN useradd --create-home shop && mkdir -p /srv/data /srv/files && chown -R shop /srv/data
