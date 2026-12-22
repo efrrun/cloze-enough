@@ -131,6 +131,8 @@ RUDE = {
     "rus": re.compile(r"(бля\w*|хуй\w*|хуе\w*|пизд\w*|ебат\w*|ёб\w*|еб[ау]\w*|сук[аи]|мудак\w*|говн\w*)", re.I),
     "ukr": re.compile(r"(бля\w*|хуй\w*|пизд\w*|їбат\w*|сук[аи]|мудак\w*|лайно)", re.I),
     "pol": re.compile(r"\b(kurw\w*|pierdol\w*|jeb\w*|chuj\w*|spierdal\w*|skurwysyn\w*|dziwk\w*)\b", re.I),
+    "ces": re.compile(r"\b(kurv\w*|píč\w*|kokot\w*|čurák\w*|mrd\w*|jeb\w*|zjeb\w*|sr[aá][tč]\w*|sere\w*|nasr\w*|posr\w*|vysr\w*|hovn\w*|"
+                      r"prdel\w*|děvk\w*|šuk\w*|buzerant\w*|zmrd\w*|debil\w*|sex\w*|znásiln\w*|penis\w*|vagín\w*|prostitut\w*)\b", re.I),
     "tur": re.compile(r"\b(siktir\w*|amına|orospu\w*|piç\w*|göt\w*|lanet)\b", re.I),
     "ind": re.compile(r"\b(anjing|bangsat|kontol|memek|ngentot|bajingan|tai)\b", re.I),
     "ell": re.compile(r"(γαμ\w*|μαλάκ\w*|πουτάν\w*|σκατ\w*)", re.I),

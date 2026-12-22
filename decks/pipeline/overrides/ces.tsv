@@ -1,0 +1,960 @@
+# word	meaning	part of speech (optional). Hand-written meanings for very common words, by Cloze Enough.
+se	oneself (myself, yourself, ...); each other; part of many verbs (bát se, dívat se)	pronoun	[sɛ]
+si	to or for oneself; to each other; part of some verbs (myslet si, všimnout si)	pronoun	[sɪ]
+lidé	people	noun	[ˈlɪdɛː]
+domů	home (going home)	adverb
+nejspíš	most likely, probably	adverb	[ˈnɛjspiːʃ]
+nedaleko	not far (from), near	adverb	[ˈnɛdalɛko]
+Vánoce	Christmas	noun	[ˈvaːnot͡sɛ]
+větší	bigger, larger	adjective	[ˈvjɛtʃiː]
+pan	Mr; sir	noun	[ˈpan]
+začínat	to begin, to start (imperfective of začít)	verb	[ˈzat͡ʃiːnat]
+zůstávat	to stay, to remain (imperfective of zůstat)	verb	[ˈzuːstaːvat]
+odmítat	to refuse, to reject (imperfective of odmítnout)	verb	[ˈodmiːtat]
+vstávat	to get up (imperfective of vstát)	verb	[ˈfstaːvat]
+umírat	to die, to be dying (imperfective of umřít)	verb	[ˈumiːrat]
+vycházet	to go out; to rise (sun, moon); to work out	verb	[ˈvɪxaːzɛt]
+překládat	to translate (imperfective of přeložit)	verb	[ˈpr̝̊ɛklaːdat]
+dodržovat	to keep, to follow (rules, promises)	verb	[ˈdodr̩ʒovat]
+odložit	to put off, to postpone; to put down	verb	[ˈodloʒɪt]
+opravovat	to repair, to fix; to correct (imperfective of opravit)	verb	[ˈopravovat]
+nechávat	to leave; to let (imperfective of nechat)	verb	[ˈnɛxaːvat]
+spolehnout	(spolehnout se na) to rely on, to count on	verb	[ˈspolɛɦnou̯t]
+přiznat	to admit, to confess	verb
+seznámit	to introduce; (seznámit se) to meet, to get to know	verb
+rozvést	to divorce; (rozvést se) to get divorced	verb
+předstírat	to pretend	verb
+vyzvednout	to pick up, to collect	verb	[ˈvɪzvɛdnou̯t]
+uspět	to succeed	verb
+podvádět	to cheat, to deceive	verb	[ˈpodvaːɟɛt]
+nakrmit	to feed (perfective of krmit)	verb	[ˈnakr̩mɪt]
+půjčovat	to lend; (půjčovat si) to borrow	verb	[ˈpuːjt͡ʃovat]
+najíst	(najíst se) to eat, to eat one's fill	verb	[ˈnajiːst]
+postrádat	to lack; to miss	verb
+vypůjčit	(vypůjčit si) to borrow	verb	[ˈvɪpuːjt͡ʃɪt]
+docházet	to run out; to go regularly	verb
+uvažovat	to consider, to think (about)	verb
+vydělávat	to earn, to make money	verb	[ˈvɪɟɛlaːvat]
+vyžadovat	to require, to demand	verb
+přinášet	to bring (imperfective of přinést)	verb	[ˈpr̝̊ɪnaːʃɛt]
+usmívat	(usmívat se) to smile	verb	[ˈusmiːvat]
+urážet	to insult, to offend	verb
+nesnášet	to hate, can't stand	verb	[ˈnɛsnaːʃɛt]
+zodpovědět	to answer (a question)	verb	[ˈzotpovjɛɟɛt]
+zaklepat	to knock	verb	[ˈzaklɛpat]
+překvapovat	to surprise (imperfective of překvapit)	verb	[ˈpr̝̊ɛkvapovat]
+dostávat	to get, to receive (imperfective of dostat)	verb	[ˈdostaːvat]
+zkontrolovat	to check	verb
+i	and, as well as; even, also	conjunction	[ˈɪ]
+copak	what (on earth)?; (makes a question sound surprised)	particle	[ˈt͡sopak]
+cožpak	(surprised question) really?, don't you ...?	particle	[ˈt͡soʃpak]
+hele	hey, look	interjection
+mnohokrát	many times; very much (děkuji mnohokrát)	adverb	[ˈmnoɦokraːt]
+zapotřebí	necessary, needed	adverb	[ˈzapotr̝̊ɛbiː]
+ledaže	unless	conjunction
+být	to be	verb
+sebe	oneself (stressed form of se); each other	pronoun
+ten	that, this; the	pronoun
+na	on, onto; at; for	preposition
+mít	to have; (with a verb) should, to be supposed to	verb
+v	in, at; on (a day)	preposition
+já	I; me (mě, mně, mi)	pronoun
+ty	you (one person, informal)	pronoun
+moct	can, to be able to	verb
+o	about; at (a time: o půlnoci)	preposition
+z	from, out of	preposition
+s	with	preposition
+do	to, into; until, by	preposition
+k	to, towards; for	preposition
+za	in (after some time); for; behind	preposition
+po	after; along; each	preposition
+pro	for	preposition
+před	before; in front of; ago	preposition
+u	at, by, near; at someone's place	preposition
+od	from; since; by	preposition
+jako	as; like	adverb
+by	would (bych, bys, by, bychom, byste)	particle
+rád	glad; (mít rád) to like; (with a verb) to like doing	adjective
+chtít	to want	verb
+jít	to go (on foot), to walk	verb
+muset	must, to have to	verb
+udělat	to do; to make (perfective of dělat)	verb
+aby	so that, in order to; (after to want, to ask) that	conjunction
+už	already; (with a negative) no longer, not anymore	adverb
+jak	how; as	adverb
+my	we; us	pronoun
+vy	you (several people, or one person politely)	pronoun
+on	he; him	pronoun
+ona	she; her	pronoun
+oni	they; them	pronoun
+tento	this	pronoun
+tenhle	this, this one	pronoun
+myslet	to think (myslet si, že: to think that)	verb
+tak	so; like this; then	adverb
+mluvit	to speak, to talk	verb
+když	when; if	conjunction
+dát	to give; to put; (dát si) to have (food, drink)	verb
+který	which; who, that	pronoun
+nic	nothing, anything	pronoun
+tam	there	adverb
+vědět	to know (a fact)	verb
+znát	to know (a person, place or thing)	verb
+nikdo	nobody, no one	pronoun
+nikdy	never	adverb
+jeho	his; its	pronoun
+její	her, hers; its	determiner
+jejich	their, theirs	pronoun
+sám	alone; by oneself	adjective
+stát	to stand; to cost; (stát se) to happen, to become	verb
+přijít	to come, to arrive (on foot); (přijít o) to lose	verb
+dobře	well; all right	adverb
+pes	dog	noun
+jen	only, just	adverb
+moc	very, a lot; too, too much	adverb
+hodně	a lot, many, much; very	adverb
+pracovat	to work	verb
+jaký	what, what kind of; what ... like	pronoun
+prosím	please; you're welcome	interjection
+říkat	to say, to tell (repeatedly, imperfective of říct)	verb
+říct	to say, to tell	verb
+žít	to live	verb
+čekat	to wait; to expect	verb
+pomoct	to help	verb
+dobrý	good	adjective
+žádný	no, none, not any	pronoun
+kdyby	if (imagined situations: kdybych, kdybys, kdyby, ...)	particle
+jestli	if, whether	conjunction
+žena	woman; wife	noun
+dostat	to get, to receive; (dostat se) to get somewhere	verb
+vrátit	to return, to give back; (vrátit se) to come back	verb
+učit	to teach; (učit se) to learn, to study	verb
+spát	to sleep	verb
+nechat	to let; to leave	verb
+ani	not even; neither, nor	conjunction
+líbit	(líbit se) to be liked: líbí se mi = I like it	verb
+nebo	or	conjunction
+vzít	to take; (vzít si) to marry	verb
+jazyk	language; tongue	noun
+včera	yesterday	adverb
+věc	thing	noun
+vypadat	to look, to seem	verb
+až	when, once (in the future); until; as far as	conjunction
+dlouho	for a long time, long	adverb
+bát	(bát se) to be afraid	verb
+stále	still; always	adverb
+chodit	to go (regularly), to walk; to go out (with someone)	verb
+také	also, too (spoken: taky)	adverb
+jet	to go, to ride, to drive (by vehicle)	verb
+starý	old	adjective
+hrát	to play	verb
+rok	year (after five and up: let)	noun
+číst	to read	verb
+umět	can, to know how to; to speak (a language)	verb
+těžký	heavy; difficult, hard	adjective
+takový	such, like that	determiner
+zdát	(zdát se) to seem; to appear in a dream	verb
+místo	place; seat; space	noun
+muž	man; husband	noun
+jídlo	food; meal	noun
+sestra	sister; nurse	noun
+dít	(dít se) to happen, to go on	verb
+dost	enough; quite	adverb
+naučit	to teach; (naučit se) to learn (perfective of učit)	verb
+rodič	parent	noun
+zeptat	(zeptat se) to ask	verb
+ráno	morning; in the morning	noun
+večer	evening; in the evening	noun
+cesta	way, road, path; journey, trip	noun
+snažit	(snažit se) to try	verb
+zavolat	to call; to phone (perfective of volat)	verb
+francouzsky	in French	adverb
+anglicky	in English	adverb
+rusky	in Russian	adverb
+německy	in German	adverb
+maďarsky	in Hungarian	adverb
+česky	in Czech	adverb
+ztratit	to lose; (ztratit se) to get lost	verb
+bývat	to be (often or usually); used to be	verb
+požádat	to ask (požádat o: to ask for)	verb
+právě	just, right now; exactly	adverb
+malý	small, little; short (person)	adjective
+podívat	(podívat se) to look, to take a look	verb
+dívat	(dívat se) to look, to watch	verb
+některý	some; one of	determiner
+kam	where (to)	adverb
+sem	here (to this place)	adverb
+tady	here	adverb
+zde	here (formal)	adverb
+jistý	certain, sure	adjective
+oko	eye (plural: oči)	noun
+cítit	to feel; to smell	verb
+sedět	to sit	verb
+zabít	to kill	verb
+jméno	name	noun
+rozhodnout	to decide (often rozhodnout se)	verb
+lepší	better	adjective
+nejlepší	best	adjective
+další	another; next, further	adjective
+ukázat	to show; to point	verb
+připravit	to prepare	verb
+při	during, at; by, near	preposition
+zajímat	to interest; (zajímat se) to be interested	verb
+pocházet	to come from	verb
+země	country; land; earth, ground	noun
+dokázat	to manage, to be able to; to prove	verb
+ať	let ...; may ...; whether	particle
+známý	known, well-known; (as a noun) acquaintance	adjective
+kvůli	because of; for the sake of	preposition
+druhý	second; other	adjective
+poslouchat	to listen; to obey	verb
+pod	under, below	preposition
+jediný	only, single	adjective
+klíč	key	noun
+hlad	hunger (mít hlad: to be hungry)	noun
+žízeň	thirst (mít žízeň: to be thirsty)	noun
+jednou	once; one day	adverb
+kéž	if only, I wish	particle
+plavat	to swim	verb
+vysoký	high; tall	adjective
+pamatovat	(pamatovat si) to remember	verb
+asi	probably; about, roughly	adverb
+cena	price; prize	noun
+jmenovat	(jmenovat se) to be called; to name	verb
+chybět	to be missing; to be missed: chybíš mi = I miss you	verb
+unavený	tired	adjective
+minulý	last (week, year); past	adjective
+bohatý	rich	adjective
+ven	out, outside (going out)	adverb
+venku	outside, outdoors	adverb
+květina	flower	noun
+poslat	to send	verb
+brát	to take	verb
+narodit	(narodit se) to be born	verb
+hlava	head	noun
+půjčit	to lend; (půjčit si) to borrow	verb
+řídit	to drive; to manage, to run	verb
+řízení	driving; management; proceedings	noun
+souhlasit	to agree	verb
+přes	across, over; through; in spite of	preposition
+štěstí	luck; happiness	noun
+skončit	to end, to finish; to end up	verb
+zastavit	to stop	verb
+jezdit	to go, to travel, to ride (regularly, by vehicle)	verb
+strávit	to spend (time); to digest	verb
+dovolit	to allow; (dovolit si) to dare, to afford	verb
+potkat	to meet (by chance)	verb
+opustit	to leave, to abandon	verb
+zavřít	to close, to shut	verb
+sníst	to eat (up)	verb
+pár	a few; pair, couple	noun
+dříve	earlier; formerly, before	adverb
+kolo	bicycle; wheel	noun
+místnost	room	noun
+přeložit	to translate; to fold	verb
+zkouška	exam, test; rehearsal	noun
+volat	to call; to phone	verb
+přát	to wish (often přát si)	verb
+chovat	(chovat se) to behave; to keep, to breed	verb
+třeba	maybe, for example; (je třeba) it is necessary	adverb
+sníh	snow	noun
+úkol	task; homework	noun
+ptát	(ptát se) to ask	verb
+vlasy	hair (on the head)	noun
+drahý	expensive; dear	adjective
+používat	to use	verb
+noha	leg; foot	noun
+konec	end	noun
+možný	possible	adjective
+promluvit	to speak, to talk (perfective of mluvit)	verb
+proto	that's why, therefore	adverb
+kancelář	office	noun
+pozvat	to invite	verb
+bavit	to entertain: baví mě to = I enjoy it; (bavit se) to have fun, to chat	verb
+prostě	simply, just	adverb
+nerad	not gladly: nerad vstávám = I don't like getting up	adjective
+smutný	sad	adjective
+oblíbený	favourite, popular	adjective
+sledovat	to watch, to follow	verb
+daleko	far	adverb
+mnohem	much, far (mnohem lepší: much better)	adverb
+rada	advice	noun
+vstát	to get up, to stand up	verb
+nosit	to wear; to carry	verb
+postavit	to build; to put, to stand (something)	verb
+dojít	to get to, to reach; to run out: došly nám peníze	verb
+buď	either (buď ... nebo: either ... or)	conjunction
+naštvaný	angry, annoyed	adjective
+vyhodit	to throw away; to fire (from a job)	verb
+setkat	(setkat se) to meet	verb
+dorazit	to arrive	verb
+přijmout	to accept; to receive	verb
+vařit	to cook; to boil	verb
+kafe	coffee (everyday word)	noun
+káva	coffee	noun
+jednoduchý	simple, easy	adjective
+chvíle	while, moment	noun
+strana	side; page; (political) party	noun
+zvládnout	to manage, to cope with	verb
+způsob	way, manner	noun
+vyjít	to go out, to come out; to work out	verb
+kamarád	friend, mate	noun
+ostatní	the others, the rest; other	adjective
+hrozný	terrible, awful	adjective
+hrozně	terribly, awfully	adverb
+smysl	sense; meaning	noun
+přítelkyně	girlfriend; (female) friend	noun
+přítel	friend; boyfriend	noun
+vést	to lead; to run (a business)	verb
+knihovna	library; bookcase	noun
+třída	class; classroom	noun
+domácí	home, homemade; domestic	adjective
+držet	to hold; to keep	verb
+obraz	picture, painting	noun
+kluk	boy; boyfriend	noun
+patřit	to belong	verb
+hodinky	watch	noun
+knížka	book (everyday word)	noun
+kniha	book	noun
+znamenat	to mean	verb
+stěžovat	(stěžovat si) to complain	verb
+zlobit	to misbehave, to annoy; (zlobit se) to be angry	verb
+pán	man, gentleman; master, lord	noun
+představit	to introduce; (představit si) to imagine	verb
+chystat	to prepare; (chystat se) to be about to	verb
+chuť	taste; appetite (mít chuť na: to feel like)	noun
+pozor	attention; watch out!	noun
+poznat	to recognise; to get to know	verb
+chytrý	clever, smart	adjective
+červený	red	adjective
+vzpomínat	to remember, to think back	verb
+žádat	to ask for, to request	verb
+trpět	to suffer	verb
+omluvit	to excuse; (omluvit se) to apologise	verb
+omlouvat	to excuse; (omlouvat se) to apologise	verb
+pokusit	(pokusit se) to try, to attempt	verb
+sklenice	glass; jar	noun
+právo	right; law	noun
+dokud	while, as long as; (with a negative) until	conjunction
+propustit	to release; to lay off, to dismiss	verb
+podat	to hand, to pass	verb
+společnost	company; society	noun
+oheň	fire	noun
+měnit	to change	verb
+projít	to go through, to pass; (projít se) to go for a walk	verb
+šaty	dress; clothes	noun
+smát	(smát se) to laugh	verb
+sejít	(sejít se) to meet; to go down	verb
+kolem	around, about; past	adverb
+smět	to be allowed to, may	verb
+hádat	to guess; (hádat se) to argue	verb
+těšit	(těšit se na) to look forward to; to please	verb
+nudit	to bore; (nudit se) to be bored	verb
+lehký	light; easy	adjective
+cokoli	anything, whatever	pronoun
+síla	strength, power, force	noun
+sto	hundred	noun
+čistý	clean; pure	adjective
+zrovna	just now, right now; exactly	adverb
+nyní	now (formal)	adverb
+schovat	to hide	verb
+hodit	to throw; (hodit se) to be suitable	verb
+nakupovat	to shop, to do the shopping	verb
+obávat	(obávat se) to be afraid, to worry	verb
+bránit	to defend; to prevent	verb
+záležet	to depend (záležet na); to matter	verb
+živý	alive; lively	adjective
+zvyknout	(zvyknout si) to get used to	verb
+horko	hot (weather); heat	adverb
+holka	girl; girlfriend (informal)	noun
+lidský	human	adjective
+jednat	to act; to negotiate; to treat (someone)	verb
+prosit	to ask, to beg	verb
+tvář	face; cheek	noun
+trávit	to spend (time)	verb
+alkohol	alcohol	noun
+škoda	pity; damage	noun
+potíž	trouble, difficulty	noun
+pravý	right (side); real, genuine	adjective
+mýlit	(mýlit se) to be wrong	verb
+kousek	(small) piece, bit	noun
+kus	piece	noun
+zbavit	to rid; (zbavit se) to get rid of	verb
+odjíždět	to leave (by vehicle)	verb
+nacházet	to find; (nacházet se) to be located	verb
+posadit	to seat; (posadit se) to sit down	verb
+napadnout	to attack; to occur to: napadlo mě = it occurred to me	verb
+svobodný	free; single, unmarried	adjective
+tisíc	thousand	noun
+lístek	ticket; slip of paper	noun
+opozdit	(opozdit se) to be late	verb
+těžko	hardly; with difficulty	adverb
+tlustý	fat; thick	adjective
+pustit	to let go; to let in; to turn on (music, TV)	verb
+koláč	(round) cake, pie	noun
+král	king	noun
+slon	elephant	noun
+objevit	to discover; (objevit se) to appear	verb
+sednout	(sednout si) to sit down	verb
+splnit	to fulfil, to complete	verb
+urazit	to offend; (urazit se) to take offence	verb
+sehnat	to get hold of, to find	verb
+řeč	speech; language	noun
+teplota	temperature	noun
+líto	sorry (je mi líto: I'm sorry)	noun
+volno	time off, free time	noun
+klást	to put, to lay; to ask (a question)	verb
+kufr	suitcase; boot, trunk (of a car)	noun
+přivést	to bring (a person)	verb
+hračka	toy; child's play (easy thing)	noun
+přece	after all, surely; still, yet	adverb
+akorát	just right; only	adverb
+nastoupit	to get on, to board; to start (a job)	verb
+volba	choice; (volby) elections	noun
+hodný	kind, good	adjective
+přímo	directly, straight	adverb
+příbuzný	relative	noun
+letět	to fly	verb
+no	well (filler word)	interjection
+nechutný	disgusting	adjective
+osobně	in person; personally	adverb
+teplo	warm (weather); warmth	adverb
+stávat	(stávat se) to happen (repeatedly); to become	verb
+blízko	near, close	adverb
+pokoušet	(pokoušet se) to try, to attempt; to tempt	verb
+myš	mouse	noun
+věčný	eternal	adjective
+pas	passport	noun
+mnohý	many a, many	adjective
+brečet	to cry	verb
+usmát	(usmát se) to smile	verb
+vyrazit	to set off; to knock out	verb
+upadnout	to fall, to fall over	verb
+zábava	fun, entertainment	noun
+promiň	sorry (promiňte: polite or to several people)	interjection
+spánek	sleep	noun
+rozbitý	broken	adjective
+droga	drug	noun
+podepsat	to sign	verb
+zapálit	to light, to set on fire	verb
+dřevo	wood	noun
+hezky	nicely	interjection
+ujet	to leave; to miss: ujel mi vlak = I missed my train	verb
+připomínat	to remind (of)	verb
+mrzet	to make sorry: mrzí mě to = I'm sorry	verb
+vydat	to publish, to release; (vydat se) to set out	verb
+zanechat	to leave (behind)	verb
+trápit	to trouble, to worry; (trápit se) to worry	verb
+vadit	to bother, to matter: to nevadí = it doesn't matter	verb
+naplnit	to fill	verb
+řada	row, line; series; turn (jsem na řadě: it's my turn)	noun
+fuk	(je mi to fuk) I don't care	adverb
+zlepšit	to improve	verb
+matematika	mathematics	noun
+politika	politics; policy	noun
+politik	politician	noun
+dovést	to know how to; to bring, to lead to	verb
+radit	to advise	verb
+nevlastní	step- (nevlastní bratr: stepbrother)	adjective
+úroveň	level	noun
+odcházet	to leave, to go away (imperfective of odejít)	verb
+uzavřít	to close; to conclude (an agreement)	verb
+kamarádka	(female) friend	noun
+uznat	to acknowledge, to admit	verb
+můra	moth; nightmare	noun
+hoch	boy	noun
+zahynout	to die, to be killed	verb
+dopadnout	to turn out	verb
+obrázek	picture	noun
+předmět	subject; object, thing	noun
+karty	(playing) cards	noun
+kašlat	to cough; not to care (kašlat na)	verb
+skládat	to compose; to fold; (skládat se z) to consist of	verb
+spojit	to connect, to join	verb
+uzdravit	to cure; (uzdravit se) to get well	verb
+závod	race, competition; plant, factory	noun
+dojem	impression	noun
+okolí	surroundings, neighbourhood	noun
+rozplakat	(rozplakat se) to start crying; to make cry	verb
+kachna	duck	noun
+vajíčko	egg	noun
+levý	left	adjective
+vteřina	second (of time)	noun
+lišit	(lišit se) to differ	verb
+dařit	(dařit se) to go well: daří se mi = I'm doing well	verb
+padák	parachute; (dostat padáka) to be fired	noun
+vyučování	lessons, classes	noun
+paní	lady; Mrs	noun
+talent	talent	noun
+ponětí	idea (nemám ponětí: I have no idea)	noun
+růže	rose	noun
+tvrdit	to claim	verb
+scházet	to be missing; (scházet se) to meet	verb
+význam	meaning; importance	noun
+nejbližší	nearest, closest; next	noun
+ozvat	(ozvat se) to get in touch, to be heard	verb
+domluvit	to arrange; (domluvit se) to agree, to make oneself understood	verb
+drak	dragon; kite	noun
+rovný	straight; equal	adjective
+hledět	to look, to gaze	verb
+baterie	battery	noun
+přízvuk	accent; stress	noun
+otvírat	to open (imperfective of otevřít)	verb
+odpovídat	to answer; to correspond	verb
+starat	(starat se o) to take care of	verb
+postarat	(postarat se o) to take care of	verb
+vybraný	selected, chosen	adjective
+všímat	(všímat si) to notice, to pay attention to	verb
+všimnout	(všimnout si) to notice	verb
+zmizet	to disappear	verb
+týkat	(týkat se) to concern, to be about	verb
+podařit	(podařit se) to succeed, to work out: podařilo se mi = I managed to	verb
+stydět	(stydět se) to be ashamed, to be shy	verb
+postel	bed	noun
+dnešek	today	noun
+vdaný	married (of a woman)	adjective
+ženatý	married (of a man)	adjective
+vdát	(vdát se) to get married (of a woman)	verb
+vdávat	(vdávat se) to get married (of a woman)	verb
+oženit	(oženit se) to get married (of a man)	verb
+ženit	(ženit se) to get married (of a man)	verb
+modlit	(modlit se) to pray	verb
+zamilovat	(zamilovat se) to fall in love	verb
+zbláznit	(zbláznit se) to go crazy	verb
+vyhnout	(vyhnout se) to avoid	verb
+vyhýbat	(vyhýbat se) to avoid	verb
+dozvědět	(dozvědět se) to find out, to learn	verb
+starost	worry, concern	noun
+probudit	to wake (someone); (probudit se) to wake up	verb
+vzbudit	to wake (someone); (vzbudit se) to wake up	verb
+rozloučit	(rozloučit se) to say goodbye	verb
+soustředit	(soustředit se) to concentrate	verb
+zúčastnit	(zúčastnit se) to take part, to attend	verb
+uvědomit	(uvědomit si) to realise	verb
+odpočinout	(odpočinout si) to rest	verb
+dotknout	(dotknout se) to touch	verb
+vzdát	(vzdát se) to give up	verb
+přestěhovat	to move; (přestěhovat se) to move house	verb
+napít	(napít se) to have a drink	verb
+vyspat	(vyspat se) to get a good sleep	verb
+zdráhat	(zdráhat se) to hesitate, to be reluctant	verb
+sprchovat	(sprchovat se) to shower	verb
+dočkat	(dočkat se) to live to see; to wait until	verb
+celkem	quite, fairly; in total	adverb
+nevinný	innocent	adjective
+váza	vase	noun
+smlouva	contract	noun
+tvůj	your, yours (to one person, informal)
+kde	where
+ano	yes
+minuta	minute
+přinést	to bring (carrying it)
+srdce	heart
+barva	colour; paint
+pokračovat	to continue, to go on
+kupovat	to buy (imperfective of koupit)
+později	later
+použít	to use
+vážit	to weigh; (vážit si) to respect, to value
+povědět	to tell, to say
+obědvat	to have lunch
+vstoupit	to enter
+nůž	knife
+člověk	person, human being
+tělo	body
+zdravý	healthy
+rádio	radio
+odkud	from where
+neděle	Sunday
+léto	summer
+provést	to carry out, to do; to guide through
+samotný	on its own; himself, itself; lonely
+nádobí	dishes
+plést	to knit; to confuse; (plést se do) to meddle in
+porušit	to break (a rule, a law)
+představovat	to present, to represent; (představovat si) to imagine
+posílat	to send (imperfective of poslat)
+podobat	(podobat se) to resemble
+riskovat	to risk
+požadavek	request, demand; requirement
+klidně	calmly; (with a verb) feel free to
+železo	iron
+nejdříve	first (of all); at the earliest
+čas	time
+dno	bottom
+nějaký	some, some kind of
+přestat	to stop, to quit
+město	city, town
+kočka	cat
+pít	to drink
+lhát	to lie (tell lies)
+stůl	table
+slovo	word
+poslední	last
+šťastný	happy; lucky
+kouřit	to smoke
+proti	against; opposite
+student	student (at a university)
+nehoda	accident
+existovat	to exist
+důvod	reason
+firma	company, firm
+platit	to pay; to be valid
+bolet	to hurt, to ache
+nápad	idea
+příběh	story
+pravidlo	rule
+situace	situation
+narozeniny	birthday
+odjet	to leave, to depart (by vehicle)
+letadlo	plane, aircraft
+málo	little, few
+soused	neighbour
+hra	game; play
+políbit	to kiss
+docela	quite, fairly
+věk	age
+usnout	to fall asleep
+krabice	box
+byt	flat, apartment
+zachránit	to save, to rescue
+deštník	umbrella
+manžel	husband
+ležet	to lie (be lying down)
+židle	chair
+stačit	to be enough; to have time to, to manage
+řešení	solution
+včas	in time, on time
+dovnitř	inside (going in)
+jaro	spring
+třicet	thirty
+volný	free; vacant
+rozhodnutí	decision
+skvělý	great, excellent
+pero	pen; feather
+noviny	newspaper
+tušit	to suspect, to have an idea
+láhev	bottle
+dovolená	holiday, vacation (from work)
+taška	bag
+zájem	interest
+pravděpodobně	probably
+radost	joy
+společný	common, shared
+zatímco	while; whereas
+banka	bank
+zvláštní	strange, peculiar; special
+málem	nearly, almost
+zpět	back
+chutnat	to taste good; to taste
+zákon	law
+esperanto	Esperanto
+poradit	to advise; (poradit se) to consult
+minulost	past
+šálek	cup
+večírek	party
+pití	drink; drinking
+uklidit	to tidy up; to put away
+řidič	driver
+vzhůru	up; awake
+snadno	easily
+zklamat	to disappoint
+vítr	wind
+ruský	Russian
+cíl	goal, target; destination
+nelze	it is not possible, one cannot
+seznam	list
+adresa	address
+zastávka	stop (bus, tram)
+špinavý	dirty
+známka	stamp; grade, mark
+vtip	joke
+část	part
+vydělat	to earn
+zavřený	closed
+obtížný	difficult
+účet	bill; account
+zvědavý	curious
+bojovat	to fight
+žák	pupil
+sotva	hardly, barely; as soon as
+obléct	to put on (clothes); (obléct se) to get dressed
+zamknout	to lock
+pošta	post office; mail
+poslechnout	to obey; to listen to
+lež	lie
+nikam	nowhere (going nowhere)
+fotbal	football, soccer
+slepý	blind
+procházka	walk, stroll
+nebe	sky; heaven
+nešťastný	unhappy; unlucky
+přítomnost	presence; the present
+pozorovat	to observe, to watch
+menší	smaller; minor
+duch	ghost; spirit
+podmínka	condition
+dotaz	question, enquiry
+zhasnout	to turn off (the light); to go out
+bezpečný	safe
+chlap	guy, man
+důvěřovat	to trust
+schod	step, stair
+výtah	lift, elevator
+teprve	only, just (not until)
+děvče	girl
+odchod	departure, leaving
+projekt	project
+metro	metro, underground
+sýr	cheese
+duše	soul
+porazit	to defeat, to beat
+důchod	pension, retirement
+bezpečí	safety
+zvednout	to raise, to lift; to pick up (the phone)
+čtyřicet	forty
+sůl	salt
+máslo	butter
+zlomit	to break
+západ	west; sunset
+odpočívat	to rest
+zmeškat	to miss (a train, a chance)
+divadlo	theatre
+setkání	meeting, encounter
+přimět	to make (someone do something)
+utratit	to spend (money)
+štěkat	to bark
+pizza	pizza
+prádlo	laundry; underwear
+spálit	to burn
+pohled	look, glance; view
+časopis	magazine
+spáchat	to commit (a crime)
+ukazovat	to show; to point
+rozum	reason, sense
+zastřelit	to shoot dead
+pomeranč	orange (fruit)
+sebevražda	suicide
+někam	somewhere (to some place)
+nervózní	nervous
+pozornost	attention
+stav	state, condition
+centrum	centre
+čerstvý	fresh
+vláda	government; rule
+kámen	stone
+blázen	fool, madman
+osamělý	lonely
+patnáct	fifteen
+sprcha	shower
+míč	ball
+zajít	to go, to drop in; to go behind
+potěšit	to please
+přítomný	present
+vyděsit	to frighten, to scare
+odvézt	to take, to drive (somewhere)
+článek	article
+učinit	to make; to do
+dvanáct	twelve
+zřejmě	apparently, probably
+směr	direction
+slepice	hen
+důvěra	trust
+hrubý	rough, rude, coarse
+plyn	gas
+padesát	fifty
+vypadnout	to fall out; (informal) to get out, to clear off
+venkov	countryside
+chladný	cold, cool
+pneumatika	tyre
+díra	hole
+probrat	to discuss, to talk over
+tvrdý	hard
+program	programme, program
+lžíce	spoon
+hloupost	stupidity; nonsense
+zápas	match, fight
+potvrdit	to confirm
+pokrok	progress
+talíř	plate
+klidný	calm, quiet
+ukončit	to end, to finish
+následek	consequence
+ostrov	island
+veliký	big; great
+potrvat	to take (time), to last
+vyloučit	to rule out; to expel
+téct	to flow
+těhotný	pregnant
+uklízet	to tidy, to clean up
+obejmout	to hug, to embrace
+sloužit	to serve
+listí	leaves
+lavička	bench
+vychovat	to bring up, to raise
+třináct	thirteen
+počet	number, count
+snést	to bear, to put up with; to lay (eggs)
+činit	to do, to make
+toužit	to long, to desire
+obálka	envelope; cover (of a book)
+čtvrt	quarter
+ostrý	sharp; spicy, hot
+rána	wound; blow
+plavání	swimming
+utopit	to drown; (utopit se) to be drowned
+banán	banana
+tentýž	the same
+přinutit	to force, to make (someone do something)
+doprava	to the right; traffic, transport
+hruška	pear
+svátek	holiday; name day
+prázdniny	holidays, vacation (from school)
+sbírat	to collect; to pick
+rozsvítit	to turn on the light
+napřed	first; ahead
+písek	sand
+vídat	to see (often)
+užít	to enjoy (užít si); to use, to take
+čepice	cap
+kuře	chicken, chick
+hráč	player
+vytvořit	to create
+kritizovat	to criticise
+neštěstí	misfortune, accident; unhappiness
+východ	east; exit; sunrise
+pravdivý	true, truthful
+historie	history
+běžný	common, usual
+bytost	being, creature
+malovat	to paint; to put make-up on
+liška	fox
+bledý	pale
+poměr	ratio; relationship, affair
+zámek	lock; château
+zkazit	to spoil, to ruin
+narazit	to hit, to run into; to come across
+popřít	to deny
+popsat	to describe
+rozeznat	to distinguish, to tell apart
+podlehnout	to succumb, to give in
+pověsit	to hang, to hang up
+nakreslit	to draw
+století	century
+čistit	to clean
+roh	corner; horn
+namalovat	to paint
+velryba	whale
+nesmysl	nonsense
+kurz	course; exchange rate
+penze	pension, retirement
+soudit	to judge
+stáhnout	to download; to pull down, to withdraw
+zaplavat	(zaplavat si) to have a swim
+naproti	opposite
+letní	summer
+facka	slap
+natřít	to paint (a surface)
+jízdenka	ticket (for a bus or train)
+vůně	smell, scent
+fotoaparát	camera
+hladovět	to starve, to go hungry
+zavírat	to close, to shut
+stihnout	to manage in time; to catch (a train)
+přihlásit	(přihlásit se) to log in; to sign up, to register
+diskutovat	to discuss
+spokojit	(spokojit se s) to settle for, to be satisfied with
+sebrat	to pick up; to take away
+blížit	(blížit se) to approach, to get closer
+nahoru	up, upwards
+dolů	down, downwards
+žárlit	to be jealous
+hmyz	insects
+zabývat	(zabývat se) to deal with, to be engaged in
+mívat	to have (often or usually)
+vydržet	to last, to hold out; to bear
+tu	here	adverb	[ˈtu]
+španělsky	in Spanish	adverb	[ˈʃpaɲɛlskɪ]
+italsky	in Italian	adverb	[ˈɪtalskɪ]
+japonsky	in Japanese	adverb	[ˈjaponskɪ]
+čínsky	in Chinese	adverb	[ˈt͡ʃiːnskɪ]
+den	day	noun	[ˈdɛn]
+druh	kind, type; species
+oběd	lunch
+televize	television, TV
+zemřít	to die
+rozumět	to understand
+doktor	doctor
+divný	strange, odd
+schůzka	appointment, meeting; date
+šance	chance
+hodina	hour; o'clock; lesson
+autobus	bus
+vztah	relationship, relation
+prý	supposedly, they say
+zahraničí	abroad, foreign countries
+střední	middle; secondary (school)
+uvidět	to see, to spot
+ztrácet	to lose; to waste
+zmatený	confused
+přicházet	to come, to arrive; (přicházet o) to lose
+film	film, movie
+benzín	petrol, gasoline
+milovat	to love
+možnost	possibility, option
+zkoušet	to try; to test
+zaměstnání	job, employment
+připravovat	to prepare
+vyjádřit	to express
+způsobit	to cause
+vypnout	to turn off
+zrušit	to cancel, to abolish
+ošklivý	ugly, nasty
+chytit	to catch, to grab
+moudrost	wisdom
+manželství	marriage
+chování	behaviour
+projev	speech, address; expression, sign
+právník	lawyer
+obava	worry, fear
+úmyslně	on purpose, deliberately
+marně	in vain
+skříň	cupboard, wardrobe
+obor	field, branch (of study or work)
+upřímný	sincere, honest
+výpověď	notice (leaving a job); testimony
+udeřit	to hit, to strike
+složit	to put together; to pass (an exam); to fold
+nastartovat	to start (an engine)
+králík	rabbit
+dělník	worker, labourer
+bratranec	cousin (male)
+motorka	motorbike
+vůči	towards, to
+vyřídit	to deal with, to settle; to pass on (a message)
+anebo	or, or else
+přednost	priority; advantage
+koníček	hobby
+herec	actor
+hlasitě	loudly
+fronta	queue, line; front
+oblast	area, region
+řidičský	driver's
+stručný	brief, concise
+provokovat	to provoke
+kráčet	to walk, to stride
+porozumět	to understand
+naštvat	to annoy, to make angry
+řvát	to yell, to roar
+střílet	to shoot
+koukat	to look, to watch
+zvýšit	to increase, to raise
+zabíjet	to kill
+účel	purpose
+snídat	to have breakfast
+spoléhat	(spoléhat na) to rely on
+vlastně	actually, in fact
+hodlat	to intend
+mateřský	maternal, mother's; mateřská = maternity leave
+chodívat	to go, to walk (often or usually)
+hrávat	to play (often or usually)
+umění	art
