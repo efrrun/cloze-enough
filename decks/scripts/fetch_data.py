@@ -24,7 +24,7 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "ara": "Arabic"}
+                "ron": "Romanian", "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "ara": "Arabic", "tam": "Tamil", "tha": "Thai"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -308,6 +308,31 @@ def commons_credits():
         mark("commons_credit_v1_" + L)
 
 
+# Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
+LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-"}
+
+
+def lingua_libre(prefix, words):
+    """{file name: (address, word)} for the given words, one each, from the speaker with the most recordings."""
+    found, speakers, more = {}, {}, {}
+    while True:
+        q = urllib.parse.urlencode({"action": "query", "format": "json", "list": "allimages", "aiprefix": prefix,
+                                    "aiprop": "url", "ailimit": "500", "maxlag": "5", **more})
+        data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q, tries=6))
+        for im in data.get("query", {}).get("allimages", []):
+            speaker, _, word = im["name"][len(prefix):].rsplit(".", 1)[0].rpartition("-")
+            word = unicodedata.normalize("NFC", word.replace("_", " "))
+            speakers[speaker] = speakers.get(speaker, 0) + 1
+            if word in words:
+                found.setdefault(word, []).append((speaker, im["name"], im["url"]))
+        more = data.get("continue")
+        if not more:
+            break
+        time.sleep(0.5)
+    best = {w: max(rs, key=lambda r: speakers[r[0]]) for w, rs in found.items()}
+    return {name: (url, w) for w, (_, name, url) in best.items()}
+
+
 def commons_audio():
     for L, name in LANGS.items():
         if not name or done("commons_v3_" + L):
@@ -335,6 +360,14 @@ def commons_audio():
         if os.path.exists(wanted):
             with open(wanted, encoding="utf-8") as f:
                 freq.update({w: 10**9 - i for i, w in enumerate(f.read().split())})
+            if L in LINGUA_LIBRE:
+                have = {unicodedata.normalize("NFC", w) for _, w in files.values()}
+                try:
+                    extra = lingua_libre(LINGUA_LIBRE[L], {w for w in freq if freq[w] > 10**8 and w not in have})
+                except Exception as ex:
+                    log("   Lingua Libre list failed:", ex); extra = {}
+                log(f"  Commons {name}: {len(extra)} more words recorded for Lingua Libre")
+                files.update(extra)
         names = sorted(files, key=lambda fn: -freq.get(unicodedata.normalize("NFC", files[fn][1].lower()), 0))[:COMMONS_CAP]
         log(f"  Commons {name}: {len(names)} pronunciation files listed")
         meta = commons_meta(names)
@@ -408,6 +441,22 @@ def bengali():
     import fetch_ben
     log("  Bengali sentences:", fetch_ben.fetch(OUT, download))
     mark("bengali")
+
+
+def tamil():
+    if "tam" not in LANGS or done("tamil"):
+        return
+    import fetch_tam
+    log("  Tamil sentences:", fetch_tam.fetch(OUT, download))
+    mark("tamil")
+
+
+def thai():
+    if "tha" not in LANGS or done("thai"):
+        return
+    import fetch_tha
+    log("  Thai sentences:", fetch_tha.fetch(OUT, download))
+    mark("thai")
 
 
 def arabic():
@@ -487,6 +536,7 @@ def main():
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
              ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
+             ("More Tamil sentences", tamil), ("More Thai sentences", thai),
              ("More Arabic sentences", arabic)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES

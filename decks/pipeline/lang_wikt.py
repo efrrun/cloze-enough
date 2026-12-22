@@ -1,7 +1,7 @@
 """Alphabet-script languages (Tagalog, Vietnamese, Spanish, French, German): core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
-import brand, persian
+import brand, persian, romanian
 from common import OUT, apply_overrides, load_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
@@ -35,6 +35,10 @@ for _code, _name, _tag in [("hin", "Hindi", "hi")]:
 CFGS["pes"] = {"code": "pes", "name": "Persian", "title": brand.deck_title("Persian", "Core 2000"),
                "file": brand.file_name("Persian", "Core 2000"), "template": "Right-to-left", "bcp47": "fa", "size": 2000,
                "multi": False, "reading": "roman", "morph": persian}
+# Romanian: hyphenated short forms and cedilla spellings are handled in romanian.py.
+CFGS["ron"] = {"code": "ron", "name": "Romanian", "title": brand.deck_title("Romanian", "Core 2000"),
+               "file": brand.file_name("Romanian", "Core 2000"), "template": "Alphabet", "bcp47": "ro", "size": 2000,
+               "multi": False, "spelling": romanian, "min_count": 1}
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
 ELISIONS = {
     "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
@@ -71,6 +75,7 @@ REF_GLOSS = re.compile(r"^(?:[\w-]+ )*(?:active|passive|dative|accusative|geniti
 
 
 TURKISH_CASE = False   # set by build() for Turkish: I and İ lower-case to ı and i
+SPELLING = None        # set by build(): spelling variants and joined words (romanian.py)
 MORPH = None           # set by build(): a language's own spelling and word-form rules (persian.py)
 
 
@@ -81,6 +86,8 @@ def norm(s):
     elif "İ" in s:
         s = s.replace("İ", "i")
     s = JOINERS.sub("", s.lower().replace("’", "'"))
+    if SPELLING:
+        s = SPELLING.fold(s)
     return MORPH.fold(s) if MORPH else s
 
 
@@ -175,6 +182,8 @@ def tokens(text, multi, vocab, maxn=4, elision=False):
     toks = [norm(t) for t in WORD_RE.findall(text)]
     if elision:
         toks = split_elision(toks, elision)
+    if SPELLING:
+        toks = [x for t in toks for x in SPELLING.split(t, vocab)]
     if not multi:
         return toks
     out, i = [], 0
@@ -322,10 +331,10 @@ def add_word_forms(code, pairs, lemmas, form2lemma, raw):
 
 
 def build(code):
-    global TURKISH_CASE, MORPH
+    global TURKISH_CASE, MORPH, SPELLING
     TURKISH_CASE = code in ("tur", "aze")
     cfg = CFGS[code]
-    MORPH = cfg.get("morph")
+    MORPH, SPELLING = cfg.get("morph"), cfg.get("spelling")
     multi = cfg["multi"]
     el = cfg.get("elision", False)
     lemmas, form2lemma = load_wikt(code)
@@ -344,7 +353,15 @@ def build(code):
             p["text"] = MORPH.clean(p["text"])
         all_sents = {k: (MORPH.clean(t), u) for k, (t, u) in all_sents.items()}
         spellings = collections.Counter(w for t, _ in all_sents.values() for w in re.findall(r"[^\W\d_\u064b][\w\u064b-\u0655\u200c]*", t))
+    if SPELLING:
+        add_own_entries(code, lemmas)
     vocab = set(lemmas) | set(form2lemma)
+    if SPELLING:
+        plain = SPELLING.unmarked_words(vocab)
+        all_sents = {k: (SPELLING.clean(t), u) for k, (t, u) in all_sents.items()}
+        all_sents = {k: (t, u) for k, (t, u) in all_sents.items()
+                     if not SPELLING.typed_without_marks(t, tokens(t, multi, vocab), plain)}
+        pairs = [{**p, "text": all_sents[p["id"]][0]} for p in pairs if p["id"] in all_sents]
     raw = collections.Counter()
     for text, _ in all_sents.values():
         raw.update(tokens(text, multi, vocab, elision=el))
@@ -378,6 +395,7 @@ def build(code):
                 form2lemma[t] = w if w in lemmas else form2lemma[w]
     if MORPH:
         add_word_forms(code, pairs, lemmas, form2lemma, raw)
+    linked = SPELLING.link_forms(raw, lemmas, form2lemma, load_form_overrides(code)) if SPELLING else set()
     if code == "tgl":
         # the linker -ng attaches to vowel-final words: pong = po + ng, kong = ko + ng
         # and n-final words take -g: taong = taon + g ("ilang taong gulang"), which can also be tao + ng
@@ -391,7 +409,7 @@ def build(code):
     # A token can be a dictionary word and also a form of another word: French est ('east' / 'is'), German einen
     # ('to unite' / 'a'), Spanish casa ('house' / 'marries'). Decide by how its sentences are translated.
     amb = {t for t in raw if t in lemmas and form2lemma.get(t) in lemmas and form2lemma[t] != t and raw[t] >= 3}
-    prefer_form = {t for t, b in load_form_overrides(code).items() if b not in ("-", t)}
+    prefer_form = {t for t, b in load_form_overrides(code).items() if b not in ("-", t)} | linked
     if amb:
         tok_pairs = collections.defaultdict(list)
         for p in pairs:
@@ -543,6 +561,10 @@ def build(code):
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
     entries = finalize(entries, cfg["size"])
+    if SPELLING:       # the deck's own words, for fetch_data.py to look up recordings of
+        os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)
+        with open(os.path.join(DATA, "wanted", f"{code}.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(e["key"] for e in entries if " " not in e["key"]) + "\n")
     # for reviewing the word list: which sentence tokens were counted as each word
     os.makedirs(os.path.join(OUT, code), exist_ok=True)
     with open(os.path.join(OUT, code, "word_forms.tsv"), "w", encoding="utf-8") as f:

@@ -24,6 +24,12 @@ def one(code):
         elif code == "ben":
             import lang_ben
             cfg, entries, sources, people = lang_ben.build()
+        elif code == "tha":
+            import lang_tha
+            cfg, entries, sources, people = lang_tha.build()
+        elif code == "tam":
+            import lang_tam
+            cfg, entries, sources, people = lang_tam.build()
         elif code == "ara":
             import lang_ara
             cfg, entries, sources, people = lang_ara.build()
