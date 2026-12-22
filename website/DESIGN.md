@@ -80,6 +80,10 @@ to the web fonts' metrics, so nothing moves when the fonts swap in. If a font fi
   (`--dur-short`, after `--dur-micro`); its tiles are dealt again (`deal-again`). Arrow keys and a swipe also step.
   No JS: all three cards listed, no arrows. Reduced motion: crossfade in place, no deal. "More cards" lists the
   rest (cards 4 on).
+- **Anki pictures** (deck pages, `.anki-shots`): "In the Anki app", after "What's on each card". Three real
+  screenshots of the deck in Anki's desktop app (`scripts/anki_shots.py`): a Cloze question, its answer, the deck
+  list. Tracks follow the pictures' widths (920, 920, 1240) so they stand equally tall; hairline, `--radius-card`, no
+  window frame or shadow; a caption under each; each links to its full-size file. One column under 60rem.
 - **Mini cards** (deck pages): ivory field cards in a two-column grid. Same `.reveal-slot`: a "Show the answer"
   cue, replaced by the answer.
 - **Deck rows** (home): name and tagline, then the deck's own words for the same five meanings, from four sets

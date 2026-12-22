@@ -33,6 +33,8 @@ native reviews: Turkish, Indonesian, Greek.
   `website/credits/<slug>.json` (made by `website/scripts/make_credits.py` from the build's
   `CREDITS_AND_LICENCE.txt`; a test requires one per catalog deck). Turkish, Indonesian and
   Greek already have theirs, ready for when they're listed.
+- 22 Dec: "In the Anki app" on every deck page: three real screenshots per deck in `website/static/shots/`, taken by
+  `website/scripts/anki_shots.py`. Swahili, Persian and Hindi need theirs once they have catalog entries and previews.
 
 ## Next tasks
 

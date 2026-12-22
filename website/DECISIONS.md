@@ -422,3 +422,12 @@ fix-layout-shift). The full prioritised audit is `docs/design-pass-2026-12-16/AU
 - **Totals per person, not file names,** because the file names would list the deck's words in a public repo. The full
   list stays on the deck's own credits card.
 - Recordings whose author Wikimedia Commons doesn't give are shown as "Author not named", not left out.
+
+
+## 2026-12-22, pictures of the real Anki app on deck pages (Ethan's request)
+
+- **Real screenshots, nothing mocked.** The final builds run in Anki's desktop app and its window is captured, so
+  buyers see the exact format. No drawn window frame or device around them.
+- **Only public sample cards** appear (from `previews/`), since this repo is public.
+- **Anki's own colours stay**, its orange and blue included: the red rule covers our interface, not a picture of
+  another app.

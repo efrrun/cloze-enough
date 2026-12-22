@@ -1,5 +1,10 @@
 # Changelog (design)
 
+## 2026-12-22, the decks in the Anki app
+
+- `templates/product.html`, `static/style.css`: "In the Anki app" section (`.anki-shots`, `.shots`) on every deck page.
+- `static/shots/`: three pictures per deck, taken by the new `scripts/anki_shots.py`; listed in `catalog.json`.
+
 ## 2026-12-22, sources and credits on deck and study pages
 
 - `templates/_credits.html` (new), `product.html`, `study.html`: a "Sources and credits" table for each deck: word choice,

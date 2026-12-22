@@ -18,7 +18,7 @@
         "after": "飯啦。",
         "translation": "Let's go eat tonight."
       },
-      "screenshots": [],
+      "screenshots": ["shots/cantonese-spoken-2000-question.webp", "shots/cantonese-spoken-2000-answer.webp", "shots/cantonese-spoken-2000-decks.webp"],
       "sample_words": [
         ["食", "水", "朋友", "聽日", "好"],
         ["買", "錢", "今日", "工作", "車"],
@@ -43,7 +43,7 @@
         "after": " ngayon.",
         "translation": "I want to eat now."
       },
-      "screenshots": [],
+      "screenshots": ["shots/tagalog-core-2000-question.webp", "shots/tagalog-core-2000-answer.webp", "shots/tagalog-core-2000-decks.webp"],
       "sample_words": [
         ["kumain", "tubig", "kaibigan", "bukas", "mabuti"],
         ["bumili", "pera", "ngayon", "trabaho", "kotse"],
@@ -68,7 +68,7 @@
         "after": " cơm.",
         "translation": "I want to eat rice."
       },
-      "screenshots": [],
+      "screenshots": ["shots/vietnamese-core-2000-question.webp", "shots/vietnamese-core-2000-answer.webp", "shots/vietnamese-core-2000-decks.webp"],
       "sample_words": [
         ["ăn", "nước", "bạn", "ngày mai", "tốt"],
         ["mua", "tiền", "hôm nay", "việc", "ô tô"],
@@ -94,7 +94,7 @@
         "after": "看了吗？",
         "translation": "Did you show it to your parents?"
       },
-      "screenshots": [],
+      "screenshots": ["shots/mandarin-core-2000-question.webp", "shots/mandarin-core-2000-answer.webp", "shots/mandarin-core-2000-decks.webp"],
       "sample_words": [
         ["吃", "水", "朋友", "明天", "好"],
         ["买", "钱", "今天", "工作", "车"],
@@ -120,7 +120,7 @@
         "after": "前に出たよ。",
         "translation": "He left an hour ago."
       },
-      "screenshots": [],
+      "screenshots": ["shots/japanese-core-2000-question.webp", "shots/japanese-core-2000-answer.webp", "shots/japanese-core-2000-decks.webp"],
       "sample_words": [
         ["食べる", "水", "友達", "明日", "いい"],
         ["買う", "お金", "今日", "仕事", "車"],
@@ -146,7 +146,7 @@
         "after": ".",
         "translation": "This soup is too salty."
       },
-      "screenshots": [],
+      "screenshots": ["shots/korean-core-2000-question.webp", "shots/korean-core-2000-answer.webp", "shots/korean-core-2000-decks.webp"],
       "sample_words": [
         ["먹다", "물", "친구", "내일", "좋다"],
         ["사다", "돈", "오늘", "일", "자동차"],
@@ -171,7 +171,7 @@
         "after": ".",
         "translation": "He told her about his plan."
       },
-      "screenshots": [],
+      "screenshots": ["shots/spanish-core-2000-question.webp", "shots/spanish-core-2000-answer.webp", "shots/spanish-core-2000-decks.webp"],
       "sample_words": [
         ["comer", "agua", "amigo", "mañana", "bueno"],
         ["comprar", "dinero", "hoy", "trabajo", "coche"],
@@ -196,7 +196,7 @@
         "after": " en français.",
         "translation": "I dream in French."
       },
-      "screenshots": [],
+      "screenshots": ["shots/french-core-2000-question.webp", "shots/french-core-2000-answer.webp", "shots/french-core-2000-decks.webp"],
       "sample_words": [
         ["manger", "eau", "ami", "demain", "bon"],
         ["acheter", "argent", "aujourd'hui", "travail", "voiture"],
@@ -221,7 +221,7 @@
         "after": "?",
         "translation": "How often a week do you take a bath?"
       },
-      "screenshots": [],
+      "screenshots": ["shots/german-core-2000-question.webp", "shots/german-core-2000-answer.webp", "shots/german-core-2000-decks.webp"],
       "sample_words": [
         ["essen", "Wasser", "Freund", "morgen", "gut"],
         ["kaufen", "Geld", "heute", "Arbeit", "Auto"],
@@ -246,7 +246,7 @@
         "after": " de rosa.",
         "translation": "This flower is a type of rose."
       },
-      "screenshots": [],
+      "screenshots": ["shots/portuguese-core-2000-question.webp", "shots/portuguese-core-2000-answer.webp", "shots/portuguese-core-2000-decks.webp"],
       "sample_words": [
         ["comer", "água", "amigo", "amanhã", "bom"],
         ["comprar", "dinheiro", "hoje", "trabalho", "carro"],
@@ -271,7 +271,7 @@
         "after": ".",
         "translation": "Ziri joined Rima in the kitchen."
       },
-      "screenshots": [],
+      "screenshots": ["shots/italian-core-2000-question.webp", "shots/italian-core-2000-answer.webp", "shots/italian-core-2000-decks.webp"],
       "sample_words": [
         ["mangiare", "acqua", "amico", "domani", "buono"],
         ["comprare", "soldi", "oggi", "lavoro", "macchina"],
@@ -296,7 +296,7 @@
         "after": " uit.",
         "translation": "Your suit looks very expensive."
       },
-      "screenshots": [],
+      "screenshots": ["shots/dutch-core-2000-question.webp", "shots/dutch-core-2000-answer.webp", "shots/dutch-core-2000-decks.webp"],
       "sample_words": [
         ["eten", "water", "vriend", "morgen", "goed"],
         ["kopen", "geld", "vandaag", "werk", "auto"],
@@ -321,7 +321,7 @@
         "after": " än jag.",
         "translation": "My brother is older than me."
       },
-      "screenshots": [],
+      "screenshots": ["shots/swedish-core-2000-question.webp", "shots/swedish-core-2000-answer.webp", "shots/swedish-core-2000-decks.webp"],
       "sample_words": [
         ["äta", "vatten", "vän", "i morgon", "bra"],
         ["köpa", "pengar", "idag", "arbete", "bil"],
@@ -346,7 +346,7 @@
         "after": " всей её жизни.",
         "translation": "It was her life's work."
       },
-      "screenshots": [],
+      "screenshots": ["shots/russian-core-2000-question.webp", "shots/russian-core-2000-answer.webp", "shots/russian-core-2000-decks.webp"],
       "sample_words": [
         ["есть", "вода", "друг", "завтра", "хороший"],
         ["купить", "деньги", "сегодня", "работа", "машина"],
@@ -371,7 +371,7 @@
         "after": "?",
         "translation": "What kind of tree is this?"
       },
-      "screenshots": [],
+      "screenshots": ["shots/ukrainian-core-2000-question.webp", "shots/ukrainian-core-2000-answer.webp", "shots/ukrainian-core-2000-decks.webp"],
       "sample_words": [
         ["їсти", "вода", "друг", "завтра", "добрий"],
         ["купити", "гроші", "сьогодні", "робота", "машина"],
@@ -396,7 +396,7 @@
         "after": ".",
         "translation": "I don't want to lie any more."
       },
-      "screenshots": [],
+      "screenshots": ["shots/polish-core-2000-question.webp", "shots/polish-core-2000-answer.webp", "shots/polish-core-2000-decks.webp"],
       "sample_words": [
         ["jeść", "woda", "przyjaciel", "jutro", "dobry"],
         ["kupić", "pieniądz", "dzisiaj", "praca", "samochód"],
@@ -421,7 +421,7 @@
         "after": " yağacak.",
         "translation": "It will rain tomorrow."
       },
-      "screenshots": [],
+      "screenshots": ["shots/turkish-core-2000-question.webp", "shots/turkish-core-2000-answer.webp", "shots/turkish-core-2000-decks.webp"],
       "sample_words": [
         ["yemek", "su", "arkadaş", "yarın", "iyi"],
         ["almak", "para", "bugün", "iş", "araba"],
@@ -446,7 +446,7 @@
         "after": " buku.",
         "translation": "I like reading books."
       },
-      "screenshots": [],
+      "screenshots": ["shots/indonesian-core-2000-question.webp", "shots/indonesian-core-2000-answer.webp", "shots/indonesian-core-2000-decks.webp"],
       "sample_words": [
         ["makan", "air", "teman", "besok", "baik"],
         ["membeli", "uang", "sekarang", "bekerja", "mobil"],
@@ -471,7 +471,7 @@
         "after": ".",
         "translation": "I want a glass of water."
       },
-      "screenshots": [],
+      "screenshots": ["shots/greek-core-2000-question.webp", "shots/greek-core-2000-answer.webp", "shots/greek-core-2000-decks.webp"],
       "sample_words": [
         ["τρώω", "νερό", "φίλος", "αύριο", "καλός"],
         ["αγοράζω", "λεφτά", "σήμερα", "δουλειά", "αυτοκίνητο"],
