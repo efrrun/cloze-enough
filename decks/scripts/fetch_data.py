@@ -24,7 +24,7 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "hin": "Hindi", "ben": "Bengali", "pes": "Persian"}
+                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic"}
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -205,7 +205,7 @@ def kaikki():
     for L, name in LANGS.items():
         if not name or done("kaikki_" + L):
             continue
-        url = f"https://kaikki.org/dictionary/{name}/kaikki.org-dictionary-{name}.jsonl"
+        url = f"https://kaikki.org/dictionary/{urllib.parse.quote(name)}/kaikki.org-dictionary-{name.replace(' ', '')}.jsonl"
         raw = download(url, f"{OUT}/_raw/kaikki_{name}.jsonl")
         os.makedirs(f"{OUT}/wiktionary", exist_ok=True)
         n = 0
@@ -410,6 +410,14 @@ def bengali():
     mark("bengali")
 
 
+def egyptian():
+    if "arz" not in LANGS or done("egyptian"):
+        return
+    import fetch_arz
+    fetch_arz.fetch(OUT, download)
+    mark("egyptian")
+
+
 # ---------------------------------------------------------------- helpers
 AUDIO_MINUTES = float(os.environ.get("CLOZE_AUDIO_MINUTES", "600"))   # time limit per source and language
 # Overall audio limit, shared between sources, so the GitHub job (300-minute limit) is not killed when several
@@ -478,7 +486,8 @@ def main():
     steps = [("Tatoeba sentences", tatoeba), ("Tatoeba audio", tatoeba_audio),
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
-             ("More Swahili sentences", swahili), ("More Bengali sentences", bengali)]
+             ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
+             ("More Egyptian Arabic sentences", egyptian)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:
