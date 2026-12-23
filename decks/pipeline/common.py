@@ -65,7 +65,7 @@ OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-"),      # Afghan recordings: the P
                  "pan": re.compile(r"^LL-(?!Q58635\D)"),      # Hindi and Urdu speakers, linked from Punjabi entries
                  "ron": re.compile(r"^(De|Pl|Ru)-"),      # German, Polish and Russian words, linked from Romanian entries
                  "zsm": re.compile(r"^LL-(?!Q9237\D)"),      # an English recording of makan, linked from the Malay entry
-                 "afr": re.compile(r"^Nl-")}      # a Dutch recording of ham, linked from the Afrikaans entry
+                 "afr": re.compile(r"^Nl-|--sel\.")}      # ham said by a Dutch speaker; the ending -sel, not the word sel (cell)
 
 
 # Languages whose Commons recordings are left out when their page names no author
