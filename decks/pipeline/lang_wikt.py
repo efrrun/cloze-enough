@@ -28,6 +28,7 @@ for _code, _name, _tag in [("por", "Portuguese", "pt"), ("tur", "Turkish", "tr")
                    "multi": False, "elision": "ita" if _code == "ita" else False}
 # Hungarian: over a third of the sentences come from one contributor, mostly untranslated and on few topics
 CFGS["hun"]["translated_only"] = True
+CFGS["hun"]["list_words"] = True
 # Indic languages: Wiktionary's romanisation as the reading, spelling variants merged (see indic_key).
 for _code, _name, _tag in [("hin", "Hindi", "hi")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
