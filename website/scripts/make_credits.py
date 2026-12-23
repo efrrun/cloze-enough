@@ -35,7 +35,7 @@ PARTS = [
     (r"to simplified conversion", "Simplified characters"),
 ]
 ORDER = [part for _, part in PARTS]
-UNNAMED = {"", "unknown", "own work", "myself", "[1]"}
+UNNAMED = {"", "unknown", "own work", "myself", "recorded myself", "[1]"}
 
 
 def licence_url(name: str) -> str:
@@ -64,7 +64,7 @@ def person(who: str) -> str:
         who = m[1]
     who = re.sub(r"\s+(?=[.,;)])|(?<=\()\s+", "", who)  # "Project ." and "( Project )", left over from links
     who = re.sub(r"^([Rr]ecorded by |User:|eigen opname\. |Audio sample provided by |https?://\S+:)", "", who)
-    who = re.sub(r"(~commonswiki| at English Wikipedia| \[1\]| \d\d:\d\d, .+ \(UTC\)|(?<=Project)\.)$", "", who)
+    who = re.sub(r"(~commonswiki| \(Wikimedia Commons user\)| at English Wikipedia| \[1\]| \d\d:\d\d, .+ \(UTC\)|(?<=Project)\.)$", "", who)
     return "" if who.lower() in UNNAMED or who.lower().startswith("myself ") else who
 
 

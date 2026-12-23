@@ -72,7 +72,7 @@
   "people": [
    {
     "name": "Jeuwre",
-    "count": 718,
+    "count": 720,
     "licences": [
      "CC BY-SA 4.0",
      "CC BY-SA 3.0"
@@ -111,6 +111,13 @@
     "count": 41,
     "licences": [
      "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Jakob.scholbach",
+    "count": 22,
+    "licences": [
+     "CC BY-SA 3.0"
     ]
    },
    {
@@ -348,7 +355,7 @@
    },
    {
     "name": "",
-    "count": 34,
+    "count": 10,
     "licences": [
      "CC BY-SA 3.0",
      "Public domain",
