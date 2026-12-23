@@ -146,6 +146,9 @@ RUDE = {
     "zsm": re.compile(r"\b(puki\w*|pukimak|butuh|kote|pantat|burit|kontol|memek|ngentot|entot|bangsat|bajingan|celaka|sial(an)?|jubur|"
                       r"konek|tetek|lancau|pelir|sundal|pelacur\w*|babi buta|haram jadah|jahanam|keparat|anjing kau|rogol\w*|merogol|dirogol|seks\w*)\b", re.I),
     "ell": re.compile(r"(γαμ\w*|μαλάκ\w*|πουτάν\w*|σκατ\w*)", re.I),
+    "hun": re.compile(r"\b(\w*kurv[aá]\w*|\w*bas[sz]z?[aáodnu]\w*|\w*bassz\w*|\w*fasz\w*|picsa|picsá\w*|gec[ií]\w*|pin[aá]\w?|segg\w*|szar|szar[tb]\w*|szarul|szaros\w*|"
+                      r"szarok|leszar\w*|fos|pöcs\w*|buzi\w*|ribanc\w*|retardált\w*|köcsög\w*|csöcs\w*|szop(?!r)\w*|baromarc\w*|kúr\w*|"
+                      r"pedofil\w*|néger\w*|cigány\w*|szex\w*|\w*erőszakol\w*|kussolj\w*|háttérhatal\w*|globalist\w*|migráns\w*|cionis\w*)\b", re.I),
     "hin": re.compile(r"(?<![\u0900-\u097f])(चूतिय\S*|चूत|भोसड़\S*|मादरचोद|बहनचोद|भेनचोद|लंड|लौड़\S*|गांड\S*|गाँड\S*|रंडी|"
                       r"सेक्स|यौन|बलात्कार\S*|मैथुन|हस्तमैथुन|शिश्न|योनि|गुदा|स्तन\S*|वीर्य|"      # Tatoeba has many explicit Hindi sentences
                       r"हरामी|हरामज़ाद\S*|हरामजाद\S*|कुतिया|कमीन[ाेी])(?![\u0900-\u097f])"),
