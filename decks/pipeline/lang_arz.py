@@ -7,7 +7,7 @@ dictionary word plus what is attached (see Forms). And much of what is published
 sentences with Standard-only words or endings are neither counted nor shown (see STANDARD)."""
 import collections, csv, functools, gzip, json, os, re
 import brand
-from arabic import WORD_RE, clean, fold, roman
+from arabic import VOWEL_MARKS, WORD_RE, clean, fold, roman
 from common import EN_BASE, OUT, DATA, POOL, EnglishStats, blocked_ids, english_profile, esc, \
     finalize, gloss_score, load_commons_audio, load_tatoeba, load_tatoeba_audio, meaning_words, \
     sentence_ok, word_ok
@@ -433,7 +433,8 @@ def build():
 
     # example sentences
     s_audio, w_audio = load_tatoeba_audio(code), load_commons_audio(code)
-    w_audio = {fold(w): a for w, a in w_audio.items()}
+    # a recording named with vowel marks (نَفَس 'breath') is only for the word written that way, not for نفس 'same'
+    w_audio = {w if VOWEL_MARKS.search(w) else fold(w): a for w, a in w_audio.items()}
     blocked, used, shown = blocked_ids(code), collections.Counter(), {}
 
     def pick(e, again):
@@ -467,8 +468,9 @@ def build():
             e["sentence_en"], e["credit"], e["sid"], e["src"] = p["en"], p["credit"], p["id"], p["src"]
             if p["id"] in s_audio:
                 e["sent_audio"] = s_audio[p["id"]]
-        if w_audio.get(fold(e["word"])) and "#" not in e["key"]:
-            e["word_audio"] = w_audio[fold(e["word"])][0]
+        recorded = w_audio.get(e["word"]) or ("#" not in e["key"] and w_audio.get(fold(e["word"])))
+        if recorded:
+            e["word_audio"] = recorded[0]
         e["tags"] = ([e["pos"].replace(" ", "_")] if e["pos"] else []) + e["tags"]
     out = finalize(out, cfg["size"])
 
