@@ -148,6 +148,13 @@
     ]
    },
    {
+    "name": "Azio",
+    "count": 4,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
     "name": "Kipmaster",
     "count": 4,
     "licences": [
@@ -254,11 +261,11 @@
    },
    {
     "name": "",
-    "count": 23,
+    "count": 19,
     "licences": [
      "CC BY-SA 2.0 FR",
-     "CC BY-SA 3.0",
-     "CC BY-SA 2.5"
+     "CC BY-SA 2.5",
+     "CC BY-SA 3.0"
     ]
    }
   ],

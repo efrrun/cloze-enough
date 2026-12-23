@@ -62,9 +62,10 @@ def person(who: str) -> str:
         return m[1] if m[1] == m[2] else f"{m[1]} (recorded by {m[2]})"
     if m := re.fullmatch(r"No machine-readable author provided\. (.+) assumed \(based on copyright claims\)\.", who):
         who = m[1]
-    who = re.sub(r"^(User:|eigen opname\. |Audio sample provided by |https?://\S+:)", "", who)
+    who = re.sub(r"\s+(?=[.,;)])|(?<=\()\s+", "", who)  # "Project ." and "( Project )", left over from links
+    who = re.sub(r"^([Rr]ecorded by |User:|eigen opname\. |Audio sample provided by |https?://\S+:)", "", who)
     who = re.sub(r"(~commonswiki| at English Wikipedia| \[1\]| \d\d:\d\d, .+ \(UTC\)|(?<=Project)\.)$", "", who)
-    return "" if who.lower() in UNNAMED else who
+    return "" if who.lower() in UNNAMED or who.lower().startswith("myself ") else who
 
 
 def parse(text: str) -> dict:

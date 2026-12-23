@@ -25,18 +25,23 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 | hin | Hindi - Core 2000 | `lang_wikt.py` (Indic: combining marks are part of a word, nukta and nasal-mark spellings merged) | Tatoeba | English Wiktionary, romanisation | Tatoeba sentences, Commons words |
 | swh | Swahili - Core 2000 | `lang_swh.py` (verb analyser: prefixed forms count as their stem, shown as -penda) | Tatoeba, African Storybook, Global Voices, MASSIVE, weighted by kind of text (`fetch_swh.py`) | English Wiktionary | Commons words |
 | ron | Romanian - Core 2000 | `lang_wikt.py` with `romanian.py` (hyphenated short forms split and counted as their full words, participles counted as their verb) | Tatoeba, leaving out sentences typed without ă â î ș ț | English Wiktionary | Commons words |
+| ces | Czech - Core 2000 | `lang_wikt.py` with `czech.py` (negated verbs and joined short forms counted as their full words, aspect partners kept as words of their own) | Tatoeba, leaving out sentences typed without háčky and čárky | English Wiktionary | Commons words |
 | ben | Bengali - Core 2000 | `lang_ben.py` (endings stripped and verb forms generated, so inflected forms count as their base word) | Tatoeba, Global Voices, MASSIVE, weighted by kind of text (`fetch_ben.py`) | English Wiktionary, romanisation from IPA or spelling | Commons words, Tatoeba sentences |
 | tha | Thai - Core 2000 | `lang_tha.py` (sentences without spaces split into dictionary words, never inside a character cluster) | Tatoeba, and dialogues, read-aloud sentences, reviews and Wikipedia from SCB-MT EN-TH 2020, weighted by kind of text (`fetch_tha.py`) | English Wiktionary, romanisation with tone marks | Tatoeba sentences, Commons words |
 | tam | Tamil - Core 2000 | `lang_tam.py` (case endings and joined particles stripped, verb forms generated, so inflected forms count as their base word) | Tatoeba, Pratham Books stories, Wikipedia translations (OPUS), MWTT treebank, MASSIVE, with film subtitles for frequency only (`fetch_tam.py`) | English Wiktionary, romanisation from spelling | Commons words, Tatoeba sentences |
-| ara | Standard Arabic - Core 2000 | `lang_ara.py` with `arabic.py` (spelling); words keep their vowel marks, and every form in Wiktionary's inflection tables counts as its base word | Tatoeba, Global Voices, weighted by kind of text (`fetch_ara.py`) | English Wiktionary, hand-edited; romanisation | Tatoeba sentences, Commons words |
+| ara | Standard Arabic - Core 2000 | `lang_ara.py` with `arabic.py` (spelling); words keep their vowel marks, and every form in Wiktionary's inflection tables counts as its base word; the hand-checked `overrides/ara.tsv` and `ara_forms.tsv` cover most of the deck and are not in the repo | Tatoeba, Global Voices, weighted by kind of text (`fetch_ara.py`) | English Wiktionary, hand-edited; romanisation | Tatoeba sentences, Commons words |
+| pan | Punjabi (Gurmukhi) - Core 2000 | `lang_pan.py` (hand-checked word file `overrides/pan_words.tsv`, which holds the whole deck and is not in the repo) | Common Voice, SMOL, Global Voices, FLEURS, NTREX-128, Tatoeba, weighted by kind of text | hand-written, checked against English Wiktionary; romanisation from spelling | Commons words |
+| zsm | Malay - Core 2000 | `lang_zsm.py` (joined endings and verb prefixes undone, so membaca and dibaca count as baca and the commoner form is shown; meanings from `overrides/zsm.tsv`, which covers most of the deck and is not in the repo) | Tatoeba, Wikipedia translations (OPUS), MASSIVE, TICO-19, with film subtitles for frequency only, weighted by kind of text (`fetch_zsm.py`) | English Wiktionary | Commons words, Tatoeba sentences |
+| afr | Afrikaans - Core 2000 | `lang_afr.py` (endings stripped with spelling changes undone, ge- participles counted as their verb; the reviewed meanings `overrides/afr.tsv` cover most of the deck and are not in the repo) | Tatoeba, film subtitles, Common Voice, African Storybook, SMOL, Wikipedia translations (OPUS), MASSIVE, NTREX-128, weighted by kind of text (`fetch_afr.py`) | English Wiktionary and hand-written | Commons words |
+| apc | Levantine Arabic - Core 2000 | `lang_apc.py` with `arabic.py` (hand-checked word file `overrides/apc_words.tsv`, which holds the whole deck and is not in the repo; urban Palestinian and Jordanian pronunciation) | Maknuune, Tatoeba, English Wiktionary (`fetch_apc.py`) | hand-written, checked against English Wiktionary and Maknuune | Commons words |
 
 Persian builds also write `unmatched.tsv` (the commonest sentence words with no dictionary match). For another
 Arabic-script language, add a module like `persian.py` (`clean`, `fold`, `span_pattern`, `verb_forms`, `bases`, `roman`,
 `phrase`) and point the language's `"morph"` setting at it; the "Right-to-left" template needs no changes.
 
 Unvowelled Arabic spellings are often several words (علم: to know, science, flag). `lang_ara.py` picks one per sentence
-from the English translation; `overrides/ara_forms.tsv` settles the spellings it gets wrong. A word gets a recording only
-when its spelling is unambiguous.
+from the English translation, and `ara_forms.tsv` settles the spellings it gets wrong. A word gets a recording only when
+its spelling is unambiguous.
 
 ## Quality checks built into every deck
 

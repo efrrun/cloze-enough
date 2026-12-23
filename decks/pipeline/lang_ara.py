@@ -4,7 +4,10 @@ tables from English Wiktionary (via kaikki.org), example sentences from the same
 Arabic is written without short vowels and with small words attached (وبكتابهم 'and with their book'), so one written
 token can belong to several dictionary words. Each token is taken apart into every (dictionary word, cost) it could be,
 and the choice is made sentence by sentence: how common each word is, whether its meaning is in the English translation,
-and any vowel marks the writer did put in."""
+and any vowel marks the writer did put in.
+
+The hand-checked word files (overrides/ara.tsv and overrides/ara_forms.tsv) cover most of the deck and this repo is public, so
+they are not committed."""
 import collections, csv, functools, gzip, json, math, os, re, unicodedata
 import brand
 from arabic import VOWEL_MARKS, WORD_RE, clean, fold, roman
@@ -271,7 +274,7 @@ def english_stems(text):
 def rows_of(name):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", name)
     if not os.path.exists(path):
-        return []
+        raise FileNotFoundError(f"overrides/{name} is missing. It holds most of the deck's words, so it is not in the public repo.")
     with open(path, encoding="utf-8") as f:
         return [(line.rstrip("\n").split("\t") + [""] * 4)[:4] for line in f if line.strip() and not line.startswith("#")]
 

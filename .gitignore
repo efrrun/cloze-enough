@@ -6,3 +6,19 @@ cloze_data/
 cloze_data.zip
 *.apkg
 __pycache__/
+
+# holds a whole deck, see decks/pipeline/lang_pan.py
+decks/pipeline/overrides/pan_words.tsv
+
+# holds most of a deck, see decks/pipeline/lang_zsm.py
+decks/pipeline/overrides/zsm.tsv
+
+# holds most of a deck, see decks/pipeline/lang_afr.py
+decks/pipeline/overrides/afr.tsv
+
+# holds a whole deck, see decks/pipeline/lang_apc.py
+decks/pipeline/overrides/apc_words.tsv
+
+# hold most of a deck, see decks/pipeline/lang_ara.py
+decks/pipeline/overrides/ara.tsv
+decks/pipeline/overrides/ara_forms.tsv
