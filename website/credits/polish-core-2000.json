@@ -72,5 +72,13 @@
   "people": [],
   "licences": []
  },
- "sentence_audio": []
+ "sentence_audio": [
+  {
+   "name": "antio",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  }
+ ]
 }
