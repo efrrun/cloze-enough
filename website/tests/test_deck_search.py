@@ -35,7 +35,7 @@ def test_search_finds_decks():
         "espanol": ["Spanish"], "Español": ["Spanish"], "日本語": ["Japanese"], "한국어": ["Korean"], "tieng viet": ["Vietnamese"],
         "hong kong": ["Cantonese"], "cantonese spoken 2000": ["Cantonese"],
         "portugese": ["Portuguese"], "ukranian": ["Ukrainian"], "mandrain": ["Mandarin"],  # typing slips
-        "klingon": ["Klingon"], "welsh": [], "danish": [], "swahili deck": [],
+        "klingon": ["Klingon"], "welsh": [], "danish": [], "zulu deck": [], "kiswahili": ["Swahili"],
     }
     assert dict(zip(cases, search(*cases))) == cases
 
