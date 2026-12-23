@@ -24,7 +24,10 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic"}
+                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic", "ron": "Romanian",
+                "tam": "Tamil", "tha": "Thai",
+                "pan": "Punjabi", "ces": "Czech", "zsm": "Malay", "afr": "Afrikaans",
+                "apc": "South Levantine Arabic"}      # Wiktionary's fuller half of Levantine; the deck teaches that accent
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
 AUDIO_CAP = 4000          # max Tatoeba clips per language
 COMMONS_CAP = 6000        # max Wiktionary pronunciation files per language
@@ -48,10 +51,15 @@ def log(*a):
 LAST_ERROR = [""]
 
 
+def ascii_url(url):
+    """Some Wiktionary recording links hold plain Thai (or other) letters, which urllib refuses: percent-encode those."""
+    return re.sub(r"[^\x00-\x7f]+", lambda m: urllib.parse.quote(m.group()), url)
+
+
 def get(url, tries=4, timeout=120, data=None):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA, data=data)
+            req = urllib.request.Request(ascii_url(url), headers=UA, data=data)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
@@ -75,7 +83,7 @@ def download(url, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     log("  downloading", url)
     tmp = path + ".part"
-    req = urllib.request.Request(url, headers=UA)
+    req = urllib.request.Request(ascii_url(url), headers=UA)
     with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
     os.replace(tmp, path)
@@ -226,7 +234,8 @@ def commons_name(fn):
     return "h" + hashlib.sha1(fn.encode("utf-8")).hexdigest()[:16] + ".mp3"
 
 
-GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader)\.?$")
+GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader|(recorded )?by myself\b.*|myself\b.*)\.?$")
+OWN_WORK = re.compile(r"(?i)^(own work|self[- ]made|own recording|recorded by uploader|(recorded )?by myself\b.*|myself\b.*)\.?$")
 
 
 def plain(v):
@@ -242,6 +251,10 @@ def commons_author(m):
         v = plain(m.get(key, ""))
         if v and not GENERIC_CREDIT.match(v):
             return v
+    # "Own work" with no Artist means the uploader made the recording: credit their Commons user name
+    user = re.sub(r"~\w+$", "", m.get("uploader", "")).strip()
+    if any(OWN_WORK.match(plain(m.get(k, ""))) for k in ("artist", "credit")) and user and not re.search(r"(?i)bot$", user):
+        return f"{user} (Wikimedia Commons user)"
     return ""
 
 
@@ -276,7 +289,7 @@ def commons_credits():
     Before Dec 2026 only the Artist field was read, which left many recordings uncredited."""
     for L, name in LANGS.items():
         meta_path = f"{OUT}/audio_commons/{L}/_meta.tsv"
-        if not name or done("commons_credit_v1_" + L) or not os.path.exists(meta_path):
+        if not name or done("commons_credit_v3_" + L) or not os.path.exists(meta_path):
             continue
         with open(meta_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
@@ -284,13 +297,17 @@ def commons_credits():
         got = sum(1 for r in rows if r["file"] in meta or r["file"].replace("_", " ") in meta)
         if got < len(rows) * 0.98:
             log(f"  Commons {name}: author details for only {got} of {len(rows)} files, will retry"); continue
-        found, nobody, uploaders = {"artist": 0, "attribution": 0, "credit": 0}, 0, {}
+        found, nobody, uploaders, credits = {"artist": 0, "attribution": 0, "credit": 0, "uploader": 0}, 0, {}, {}
         for r in rows:
             m = meta.get(r["file"]) or meta.get(r["file"].replace("_", " ")) or {}
             r["artist"] = m.get("author", "") or r.get("artist", "")
             if not r["artist"]:
                 nobody += 1
                 uploaders[m.get("uploader", "?")] = uploaders.get(m.get("uploader", "?"), 0) + 1
+                c = plain(m.get("credit", ""))[:60] or "(empty)"
+                credits[c] = credits.get(c, 0) + 1
+            elif r["artist"].endswith("(Wikimedia Commons user)"):
+                found["uploader"] += 1
             else:
                 for key in found:
                     if plain(m.get(key, "")) == r["artist"]:
@@ -303,13 +320,17 @@ def commons_credits():
                 o.write("\t".join(plain(r.get(c, "")) if c == "artist" else r.get(c, "") for c in cols) + "\n")
         os.replace(tmp, meta_path)
         top = ", ".join(f"{u} ({n})" for u, n in sorted(uploaders.items(), key=lambda x: -x[1])[:5])
+        ctop = ", ".join(f"{c} ({n})" for c, n in sorted(credits.items(), key=lambda x: -x[1])[:3])
         log(f"  Commons {name}: authors from Artist {found['artist']}, Attribution {found['attribution']}, "
-            f"Credit {found['credit']}; no author named {nobody}" + (f" (uploaded by {top})" if nobody else ""))
-        mark("commons_credit_v1_" + L)
+            f"Credit {found['credit']}, own-work uploader {found['uploader']}; no author named {nobody}"
+            + (f" (uploaded by {top}; Credit: {ctop})" if nobody else ""))
+        mark("commons_credit_v3_" + L)
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
-LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "arz": "LL-Q29919 (arz)-"}
+LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "hin": "LL-Q1568 (hin)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
+                "pan": "LL-Q58635 (pan)-", "ces": "LL-Q9056 (ces)-",
+                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-", "arz": "LL-Q29919 (arz)-"}
 
 
 def lingua_libre(prefix, words):
@@ -334,8 +355,9 @@ def lingua_libre(prefix, words):
 
 
 def commons_audio():
+    # v4: earlier runs could finish with some recordings missing, so check each language once more (saved files are kept)
     for L, name in LANGS.items():
-        if not name or done("commons_v3_" + L):
+        if not name or done("commons_v4_" + L):
             continue
         files = {}
         with gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "rt", encoding="utf-8") as f:
@@ -401,7 +423,7 @@ def commons_audio():
                        workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
                        delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
-            mark("commons_v3_" + L)
+            mark("commons_v4_" + L)
 
 
 # ---------------------------------------------------------------- Chinese dictionaries
@@ -449,6 +471,46 @@ def egyptian():
     import fetch_arz
     fetch_arz.fetch(OUT, download)
     mark("egyptian")
+
+
+def tamil():
+    if "tam" not in LANGS or done("tamil"):
+        return
+    import fetch_tam
+    log("  Tamil sentences:", fetch_tam.fetch(OUT, download))
+    mark("tamil")
+
+
+def thai():
+    if "tha" not in LANGS or done("thai"):
+        return
+    import fetch_tha
+    log("  Thai sentences:", fetch_tha.fetch(OUT, download))
+    mark("thai")
+
+
+def malay():
+    if "zsm" not in LANGS or done("malay"):
+        return
+    import fetch_zsm
+    log("  Malay sentences:", fetch_zsm.fetch(OUT, download))
+    mark("malay")
+
+
+def afrikaans():
+    if "afr" not in LANGS or done("afrikaans"):
+        return
+    import fetch_afr
+    log("  Afrikaans sentences:", fetch_afr.fetch(OUT, download))
+    mark("afrikaans")
+
+
+def levantine():
+    if "apc" not in LANGS or done("levantine"):
+        return
+    import fetch_apc
+    log("  Levantine sentences:", fetch_apc.fetch(OUT, download))
+    mark("levantine")
 
 
 # ---------------------------------------------------------------- helpers
@@ -520,7 +582,10 @@ def main():
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
              ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
-             ("More Egyptian Arabic sentences", egyptian)]
+             ("More Egyptian Arabic sentences", egyptian),
+             ("More Tamil sentences", tamil), ("More Thai sentences", thai), ("More Malay sentences", malay),
+             ("More Afrikaans sentences", afrikaans),
+             ("More Levantine Arabic sentences", levantine)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:

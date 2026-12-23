@@ -454,7 +454,7 @@
       "tagline": "The 2,000 most common Indonesian words, each in a real sentence.",
       "description": "A frequency-ordered core vocabulary for Indonesian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
       "file": "Cloze Enough - Indonesian - Core 2000.apkg",
-      "ready": false,
+      "ready": true,
       "price_cents": 500,
       "card_count": 2000,
       "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],

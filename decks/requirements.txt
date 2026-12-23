@@ -6,3 +6,4 @@ sudachipy==0.7.0
 sudachidict_core==20261015
 kiwipiepy==0.26.0
 imageio-ffmpeg==0.6.0
+pythainlp==5.4.1
