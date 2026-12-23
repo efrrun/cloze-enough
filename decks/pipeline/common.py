@@ -62,7 +62,8 @@ def load_tatoeba_audio(lang):
 
 
 OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-"),      # Afghan recordings: the Persian deck teaches the Tehran accent
-                 "pan": re.compile(r"^LL-(?!Q58635\b)")}      # Hindi and Urdu speakers, linked from Punjabi entries
+                 "pan": re.compile(r"^LL-(?!Q58635\b)"),      # Hindi and Urdu speakers, linked from Punjabi entries
+                 "ron": re.compile(r"^(De|Pl|Ru)-")}      # German, Polish and Russian words, linked from Romanian entries
 
 
 def load_commons_audio(lang):
