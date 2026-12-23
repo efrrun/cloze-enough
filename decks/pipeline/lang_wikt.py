@@ -1,7 +1,7 @@
 """Alphabet-script languages (Tagalog, Vietnamese, Spanish, French, German): core vocabulary ranked by frequency in Tatoeba, meanings and IPA from
 English Wiktionary (via kaikki.org), example sentences from Tatoeba, audio from Wikimedia Commons and Tatoeba."""
 import collections, gzip, json, os, re, unicodedata
-import brand, hungarian, persian, romanian
+import brand, czech, hungarian, persian, romanian
 from common import OUT, apply_overrides, load_overrides, word_ok, finalize, POOL, DATA, esc, load_tatoeba, load_tatoeba_audio, load_commons_audio, pick_sentence, sentence_ok, english_profile, best_meaning, EnglishStats, gloss_score
 
 CFGS = {
@@ -32,7 +32,8 @@ CFGS["hun"]["translated_only"] = True
 for _code, _name, _tag in [("hin", "Hindi", "hi")]:
     CFGS[_code] = {"code": _code, "name": _name, "title": brand.deck_title(_name, "Core 2000"),
                    "file": brand.file_name(_name, "Core 2000"), "template": "Indic / Brahmic", "bcp47": _tag, "size": 2000,
-                   "multi": False, "reading": "roman", "min_count": 1}   # small Tatoeba corpora: rare words count too
+                   "multi": False, "reading": "roman", "min_count": 1,   # small Tatoeba corpora: rare words count too
+                   "list_words": True}
 # Persian: spelling and word forms are handled in persian.py; Arabic-script languages after it can add their own module.
 CFGS["pes"] = {"code": "pes", "name": "Persian", "title": brand.deck_title("Persian", "Core 2000"),
                "file": brand.file_name("Persian", "Core 2000"), "template": "Right-to-left", "bcp47": "fa", "size": 2000,
@@ -41,6 +42,10 @@ CFGS["pes"] = {"code": "pes", "name": "Persian", "title": brand.deck_title("Pers
 CFGS["ron"] = {"code": "ron", "name": "Romanian", "title": brand.deck_title("Romanian", "Core 2000"),
                "file": brand.file_name("Romanian", "Core 2000"), "template": "Alphabet", "bcp47": "ro", "size": 2000,
                "multi": False, "spelling": romanian, "min_count": 1}
+# Czech: negated verbs, joined short forms and related words are handled in czech.py.
+CFGS["ces"] = {"code": "ces", "name": "Czech", "title": brand.deck_title("Czech", "Core 2000"),
+               "file": brand.file_name("Czech", "Core 2000"), "template": "Alphabet", "bcp47": "cs", "size": 2000,
+               "multi": False, "spelling": czech}
 # French elided forms (l'homme, j'ai, qu'il): the clitic is split off and counted as its full word.
 ELISIONS = {
     "fra": {"l'": "le", "d'": "de", "j'": "je", "qu'": "que", "n'": "ne", "s'": "se", "c'": "ce", "m'": "me",
@@ -338,6 +343,8 @@ def add_word_forms(code, pairs, lemmas, form2lemma, raw):
 
 
 def build(code):
+    if code == "hun" and not load_overrides(code):
+        raise FileNotFoundError("overrides/hun.tsv is missing. It holds most of the deck's meanings, so it is not in the public repo.")
     global TURKISH_CASE, MORPH, SPELLING
     TURKISH_CASE = code in ("tur", "aze")
     cfg = CFGS[code]
@@ -497,6 +504,8 @@ def build(code):
         # German: show nouns capitalised (Haus, not haus); the lower-case form stays the key
         # Persian: of the dictionary's spellings (تأثیر, تاثیر), the one the sentences use most
         shown = main.get("word", w) if (cfg.get("keep_case") or MORPH) and norm(main.get("word", "")) == w else w
+        if code == "ces":
+            shown = czech.CAPITAL.get(w, w)
         if MORPH:
             shown = max((MORPH.modern(e["word"]) for e in ents), key=lambda x: (spellings[x], x == MORPH.modern(main["word"])))
         entries.append({"word": shown, "reading": ipa, "pos": POS_NAMES.get(main.get("pos"), main.get("pos", "")),
@@ -509,7 +518,7 @@ def build(code):
     by_word = collections.defaultdict(list)
     for p, toks, lem_toks in pair_toks:
         for t, lt in zip(toks, lem_toks):
-            if lt in rank_of:
+            if lt in rank_of and not (code == "ces" and t != lt and czech.negated(t)):   # nemám counts as mít but is no example of it
                 by_word[lt].append((p, lem_toks, t))
     multi_vocab = {w for w in lemmas if " " in w}
     if indic:     # के लिए, के साथ, की तरफ़: the postposition is taught as its own word, so these don't rule a sentence out
@@ -576,7 +585,7 @@ def build(code):
             e["word_audio"] = wa[0]
         e["tags"] = [f"rank_{(e['rank'] - 1) // 500 + 1}"] + ([e["pos"].replace(" ", "_")] if e["pos"] else [])
     entries = finalize(entries, cfg["size"])
-    if SPELLING:       # the deck's own words, for fetch_data.py to look up recordings of
+    if SPELLING or cfg.get("list_words"):       # the deck's own words, for fetch_data.py to look up recordings of
         os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)
         with open(os.path.join(DATA, "wanted", f"{code}.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(e["key"] for e in entries if " " not in e["key"]) + "\n")

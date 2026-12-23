@@ -71,6 +71,13 @@
   "count": 1880,
   "people": [
    {
+    "name": "The Shtooka Project",
+    "count": 1152,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
     "name": "1640max",
     "count": 283,
     "licences": [
@@ -91,13 +98,6 @@
     "licences": [
      "CC BY 2.0 FR",
      "CC BY 3.0 FR"
-    ]
-   },
-   {
-    "name": "The Shtooka Project",
-    "count": 31,
-    "licences": [
-     "CC BY 2.0 FR"
     ]
    },
    {
@@ -222,13 +222,6 @@
     ]
    },
    {
-    "name": "Recorded by Сергей Сахно (RU / Свердловская область)",
-    "count": 1,
-    "licences": [
-     "CC BY 3.0 US"
-    ]
-   },
-   {
     "name": "Rovdyr",
     "count": 1,
     "licences": [
@@ -278,8 +271,15 @@
     ]
    },
    {
+    "name": "Сергей Сахно (RU / Свердловская область)",
+    "count": 1,
+    "licences": [
+     "CC BY 3.0 US"
+    ]
+   },
+   {
     "name": "",
-    "count": 1343,
+    "count": 222,
     "licences": [
      "CC BY 2.0 FR"
     ]
