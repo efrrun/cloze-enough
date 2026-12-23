@@ -10,6 +10,9 @@ To set up the web app: at script.google.com make a new project, paste in `drive_
 `KEY` and the Drive folder's ID as `ROOT`, then Deploy > New deployment > Web app, execute as Me, access Anyone. Save the web app URL as the
 `DRIVE_UPLOAD_URL` secret and the key as `DRIVE_UPLOAD_KEY`. Run one build at a time.
 
+Word files that hold most of a deck are not in this repo. They live in the Drive folder "Cloze Enough/Deck
+builds/word_files/<code>/", and `scripts/word_files.py` copies them into `pipeline/overrides/` at the start of a build.
+
 ## Languages
 
 | Code | Deck | Builder | Words and frequency | Meanings and readings | Audio |
