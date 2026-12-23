@@ -49,6 +49,8 @@ def test_names_lose_stray_spaces_and_wording():
     assert make_credits.person("Audio sample provided by The Shtooka Project .") == "The Shtooka Project"
     assert make_credits.person("Audio sample provided by The Shtooka Project") == "The Shtooka Project"
     assert make_credits.person("A Goula, Vion Nicolas ( Shtooka Project )") == "A Goula, Vion Nicolas (Shtooka Project)"
+    assert make_credits.person("Recorded by Ann") == "Ann"
+    assert make_credits.person("recorded by myself using Zoom H2 Recorder") == ""  # names nobody
 
 
 def test_unreadable_lines_stop_the_script():
