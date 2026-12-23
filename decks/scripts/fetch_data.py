@@ -330,7 +330,7 @@ def commons_credits():
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
 LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "hin": "LL-Q1568 (hin)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
                 "pan": "LL-Q58635 (pan)-", "ces": "LL-Q9056 (ces)-",
-                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-", "arz": "LL-Q29919 (arz)-"}
+                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-", "arz": "LL-Q29919 (arz)-", "ara": "LL-Q13955 (ara)-"}
 
 
 def lingua_libre(prefix, words):
@@ -357,7 +357,8 @@ def lingua_libre(prefix, words):
 def commons_audio():
     # v4: earlier runs could finish with some recordings missing, so check each language once more (saved files are kept)
     for L, name in LANGS.items():
-        if not name or done("commons_v4_" + L):
+        step = ("commons_ll_" if L in LINGUA_LIBRE else "commons_v4_") + L
+        if not name or done(step):
             continue
         files = {}
         with gzip.open(f"{OUT}/wiktionary/{L}.jsonl.gz", "rt", encoding="utf-8") as f:
@@ -423,7 +424,7 @@ def commons_audio():
                        workers=int(os.environ.get("CLOZE_COMMONS_WORKERS", "1")),
                        delay=float(os.environ.get("CLOZE_COMMONS_DELAY", "1.5")))
         if c["budget"] == 0 and c["failed"] < 50:
-            mark("commons_v4_" + L)
+            mark(step)
 
 
 # ---------------------------------------------------------------- Chinese dictionaries

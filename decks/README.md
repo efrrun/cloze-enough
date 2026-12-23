@@ -46,7 +46,7 @@ Arabic-script language, add a module like `persian.py` (`clean`, `fold`, `span_p
 
 Unvowelled Arabic spellings are often several words (علم: to know, science, flag). `lang_ara.py` picks one per sentence
 from the English translation, and `ara_forms.tsv` settles the spellings it gets wrong. A word gets a recording only when
-its spelling is unambiguous.
+Wiktionary lists it under that very word, its file name has the word's vowels, or its spelling is no other word's.
 
 ## Quality checks built into every deck
 

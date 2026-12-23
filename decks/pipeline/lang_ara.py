@@ -374,6 +374,40 @@ def tokens_of(text):
     return [(m.group(), m.span()) for m in WORD_RE.finditer(text) if bare(m.group())]
 
 
+# ------------------------------------------------------------------ recordings
+SPOKEN_VARIETY = re.compile(r"\((?!ara)[a-z]{3}\)")      # LL-Q29919 (arz): not Standard Arabic
+NOUN_SPEAKER = "Nhaily Mustapha"      # read a list of nouns and particles; Wiktionary puts some of them under a verb (سبب 'cause')
+
+
+def recordings(words, w_audio):
+    """Recordings are named without vowels, and the one for قدم may say qadam 'foot' or qaddama 'to present'. So a word takes
+    a recording that Wiktionary lists under that very word and no look-alike, one named with the word's own vowels, or,
+    when its spelling is unmistakable, any recording of that spelling."""
+    owners = collections.defaultdict(set)
+    for k, w in words.items():
+        for f in w["audio"]:
+            owners[f.replace("_", " ")].add(k.replace("name:", "n:"))
+
+    def find(key, word, alone):
+        for name in (word, bare(word)):
+            for a in w_audio.get(name, []):
+                owner = owners.get(a["file"].replace("_", " "))
+                if SPOKEN_VARIETY.search(a["file"]) or key[0] == "v" and a["artist"].startswith(NOUN_SPEAKER):
+                    continue
+                if owner == {key.replace("name:", "n:")} or not owner and (alone or VOWEL_MARKS.search(name)):
+                    return a
+    return find
+
+
+def unmistakable(words, entries, surfaces):
+    """Keys of the words whose spelling is no other dictionary word's, nor often a form of one."""
+    total, lemmas = collections.Counter(), collections.Counter(w["bare"] for w in words.values() if w["kind"] != "name")
+    for c in surfaces.values():
+        total.update(c)
+    return {e["key"] for e in entries if lemmas[bare(e["word"])] <= 1
+            and surfaces[e["key"]][bare(e["word"])] >= 0.95 * total[bare(e["word"])] > 0}
+
+
 def build():
     code, cfg = "ara", CFG
     words = load_dictionary()
@@ -515,7 +549,8 @@ def build():
 
     # example sentences: rare words choose first, common words have plenty
     s_audio, w_audio = load_tatoeba_audio(code), load_commons_audio(code)
-    spelt = collections.Counter(w["bare"] for w in words.values() if w["audio"] and w["kind"] != "name")
+    recording = recordings(words, w_audio)
+    alone = unmistakable(words, out, surfaces)
     blocked, used, shown = blocked_ids(code), collections.Counter(), {}
 
     def pick(e, again):
@@ -550,14 +585,12 @@ def build():
             e["sentence_en"], e["credit"], e["sid"], e["miss"] = p["en"], p["credit"], p["id"], s >= 5.5
             if p["id"] in s_audio:
                 e["sent_audio"] = s_audio[p["id"]]
-        w = words[e["key"]]
-        if spelt[w["bare"]] <= 1:                 # كتب could be read kataba or kutub: a recording only for unambiguous spellings
-            for a in w_audio.get(w["bare"], []):
-                if not re.search(r"\((?!ara)[a-z]{3}\)", a["file"]):     # LL-Q29919 (arz): recorded in a spoken variety
-                    e["word_audio"] = a
-                    break
+        e["word_audio"] = recording(e["key"], e["word"], e["key"] in alone)
         e["tags"] = ([e["pos"].replace(" ", "_")] if e["pos"] else []) + e["tags"]
     out = finalize(out, cfg["size"])
+    os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)      # the audio step looks for recordings of these
+    with open(os.path.join(DATA, "wanted", "ara.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(x for e in out for x in [e["word"]] + [bare(e["word"])] * (e["key"] in alone)) + "\n")
 
     # for reviewing the word list
     d = os.path.join(OUT, code)
