@@ -83,6 +83,8 @@ def load_commons_audio(lang):
                 continue
             if os.path.exists(p) and os.path.getsize(p) > 1000:
                 artist = re.sub(r"<[^>]+>", "", html.unescape(r.get("artist") or "")).strip()
+                if not re.search(r"[^\W\d_]", artist):   # a leftover footnote such as "[1]" names nobody
+                    artist = ""
                 if not artist and lang in DROP_UNCREDITED_AUDIO:
                     continue
                 out.setdefault(r["word"], []).append({"path": p, "file": r["file"], "licence": r["licence"], "artist": artist})
