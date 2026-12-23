@@ -24,7 +24,8 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "ron": "Romanian", "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "tam": "Tamil", "tha": "Thai",
+                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic", "ron": "Romanian",
+                "tam": "Tamil", "tha": "Thai",
                 "pan": "Punjabi", "ces": "Czech", "zsm": "Malay", "afr": "Afrikaans",
                 "apc": "South Levantine Arabic"}      # Wiktionary's fuller half of Levantine; the deck teaches that accent
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
@@ -329,7 +330,7 @@ def commons_credits():
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
 LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "hin": "LL-Q1568 (hin)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
                 "pan": "LL-Q58635 (pan)-", "ces": "LL-Q9056 (ces)-",
-                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-"}
+                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-", "arz": "LL-Q29919 (arz)-"}
 
 
 def lingua_libre(prefix, words):
@@ -464,6 +465,14 @@ def bengali():
     mark("bengali")
 
 
+def egyptian():
+    if "arz" not in LANGS or done("egyptian"):
+        return
+    import fetch_arz
+    fetch_arz.fetch(OUT, download)
+    mark("egyptian")
+
+
 def tamil():
     if "tam" not in LANGS or done("tamil"):
         return
@@ -573,6 +582,7 @@ def main():
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
              ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
+             ("More Egyptian Arabic sentences", egyptian),
              ("More Tamil sentences", tamil), ("More Thai sentences", thai), ("More Malay sentences", malay),
              ("More Afrikaans sentences", afrikaans),
              ("More Levantine Arabic sentences", levantine)]
