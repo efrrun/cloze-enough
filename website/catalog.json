@@ -497,6 +497,32 @@
         ["διαβάζω", "βιβλίο", "σπίτι", "κοιμάμαι", "νύχτα"],
         ["πηγαίνω", "βλέπω", "βροχή", "πατέρας", "ζεστός"]
       ]
+    },
+    {
+      "slug": "swahili-core-2000",
+      "language": "Swahili",
+      "product": "Core 2000",
+      "search_terms": ["Kiswahili", "Kenya", "Tanzania"],
+      "tagline": "The 2,000 most common Swahili words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Swahili. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Swahili - Core 2000.apkg",
+      "ready": true,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Nilipewa chaguo la chai au ",
+        "word": "kahawa",
+        "after": ".",
+        "translation": "I was offered the choice of tea or coffee."
+      },
+      "screenshots": ["shots/swahili-core-2000-question.webp", "shots/swahili-core-2000-answer.webp", "shots/swahili-core-2000-decks.webp"],
+      "sample_words": [
+        ["kula", "maji", "rafiki", "kesho", "nzuri"],
+        ["kununua", "pesa", "leo", "kazi", "gari"],
+        ["kusoma", "kitabu", "nyumba", "kulala", "usiku"],
+        ["kwenda", "kuona", "mvua", "baba", "joto"]
+      ]
     }
   ]
 }
