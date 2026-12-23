@@ -234,6 +234,7 @@ def commons_name(fn):
 
 
 GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader)\.?$")
+OWN_WORK = re.compile(r"(?i)^(own work|self[- ]made|own recording|recorded by uploader)\.?$")
 
 
 def plain(v):
@@ -249,6 +250,10 @@ def commons_author(m):
         v = plain(m.get(key, ""))
         if v and not GENERIC_CREDIT.match(v):
             return v
+    # "Own work" with no Artist means the uploader made the recording: credit their Commons user name
+    user = re.sub(r"~\w+$", "", m.get("uploader", "")).strip()
+    if OWN_WORK.match(plain(m.get("credit", ""))) and user and not re.search(r"(?i)bot$", user):
+        return f"{user} (Wikimedia Commons user)"
     return ""
 
 
@@ -283,7 +288,7 @@ def commons_credits():
     Before Dec 2026 only the Artist field was read, which left many recordings uncredited."""
     for L, name in LANGS.items():
         meta_path = f"{OUT}/audio_commons/{L}/_meta.tsv"
-        if not name or done("commons_credit_v1_" + L) or not os.path.exists(meta_path):
+        if not name or done("commons_credit_v2_" + L) or not os.path.exists(meta_path):
             continue
         with open(meta_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
@@ -291,13 +296,17 @@ def commons_credits():
         got = sum(1 for r in rows if r["file"] in meta or r["file"].replace("_", " ") in meta)
         if got < len(rows) * 0.98:
             log(f"  Commons {name}: author details for only {got} of {len(rows)} files, will retry"); continue
-        found, nobody, uploaders = {"artist": 0, "attribution": 0, "credit": 0}, 0, {}
+        found, nobody, uploaders, credits = {"artist": 0, "attribution": 0, "credit": 0, "uploader": 0}, 0, {}, {}
         for r in rows:
             m = meta.get(r["file"]) or meta.get(r["file"].replace("_", " ")) or {}
             r["artist"] = m.get("author", "") or r.get("artist", "")
             if not r["artist"]:
                 nobody += 1
                 uploaders[m.get("uploader", "?")] = uploaders.get(m.get("uploader", "?"), 0) + 1
+                c = plain(m.get("credit", ""))[:60] or "(empty)"
+                credits[c] = credits.get(c, 0) + 1
+            elif r["artist"].endswith("(Wikimedia Commons user)"):
+                found["uploader"] += 1
             else:
                 for key in found:
                     if plain(m.get(key, "")) == r["artist"]:
@@ -310,9 +319,11 @@ def commons_credits():
                 o.write("\t".join(plain(r.get(c, "")) if c == "artist" else r.get(c, "") for c in cols) + "\n")
         os.replace(tmp, meta_path)
         top = ", ".join(f"{u} ({n})" for u, n in sorted(uploaders.items(), key=lambda x: -x[1])[:5])
+        ctop = ", ".join(f"{c} ({n})" for c, n in sorted(credits.items(), key=lambda x: -x[1])[:3])
         log(f"  Commons {name}: authors from Artist {found['artist']}, Attribution {found['attribution']}, "
-            f"Credit {found['credit']}; no author named {nobody}" + (f" (uploaded by {top})" if nobody else ""))
-        mark("commons_credit_v1_" + L)
+            f"Credit {found['credit']}, own-work uploader {found['uploader']}; no author named {nobody}"
+            + (f" (uploaded by {top}; Credit: {ctop})" if nobody else ""))
+        mark("commons_credit_v2_" + L)
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
