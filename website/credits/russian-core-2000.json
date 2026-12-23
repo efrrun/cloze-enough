@@ -72,7 +72,7 @@
   "people": [
    {
     "name": "The Shtooka Project",
-    "count": 1152,
+    "count": 1153,
     "licences": [
      "CC BY 2.0 FR"
     ]
@@ -282,13 +282,6 @@
     "count": 1,
     "licences": [
      "CC BY 3.0 US"
-    ]
-   },
-   {
-    "name": "",
-    "count": 1,
-    "licences": [
-     "CC BY 2.0 FR"
     ]
    }
   ],
