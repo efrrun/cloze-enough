@@ -161,6 +161,8 @@ RUDE = {
                       r"ਕੁੱਤੀ|ਕਮੀਨ[ਾੇੀ]|ਸੈਕਸ\S*|ਬਲਾਤਕਾਰ\S*|ਯੌਨ|ਜਿਨਸੀ|ਵੇਸਵਾ\S*)(?![\u0a00-\u0a7f])"),
     "ron": re.compile(r"\b(pul[aăei]|pizd\w*|fut\w*|căca\w*|căcat\w*|rahat\w*|curv\w*|cur|curul\w*|muie|coaie\w*|bou|dracu\w*|naiba|"
                       r"târf\w*|jigodi\w*|nenoroci\w*|sex\w*|viol|violat\w*|penis\w*|vagin\w*)\b", re.I),
+    "ara": re.compile("(?<![\u0621-\u0652])(?:و?(?:ال)?(?:كس|طيز|زب|شرموط\\S*|عاهر\\S*|قحب\\S*|منيوك|نيك|قضيب\\S*|مهبل\\S*|إباحي\\S*|اغتصاب\\S*|انتحار\\S*|استمناء)|"
+                      "[يتأن]?(?:اغتصب|غتصب|انتحر|نتحر)\\S*|(?:[يتأن]?مارس\\S*|ممارسة) الجنس)(?![\u0621-\u0652])"),
     "afr": re.compile(r"\b(kak\w*|gekak|stront\w*|fok\w*|gefok|poes\w*|doos|naai\w*|genaai|hoer\w*|bliksem\w*|donder(?!dag)\w*|moer|"
                       r"kaffer\w*|kaffir\w*|hotnot\w*|piel\w*|drol\w*|neuk\w*|seks\w*|porno\w*|\w*pornografie|verkrag\w*|selfmoord\w*)\b", re.I),
     "apc": re.compile(r"(?<![\u0621-\u064a])(?:[وف]?(?:ال|يا)?)(?:كس\s?(?:ك|ام\w*|أم\w*)|شرموط\w*|منيوك\w*|عرص\w*|زبي?|طيز\w*|نيك|خرا|قحب\w*)(?![\u0621-\u0652])"),
