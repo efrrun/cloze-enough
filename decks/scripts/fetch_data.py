@@ -233,8 +233,8 @@ def commons_name(fn):
     return "h" + hashlib.sha1(fn.encode("utf-8")).hexdigest()[:16] + ".mp3"
 
 
-GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader|(recorded )?by myself\b.*|myself\b.*)\.?$")
-OWN_WORK = re.compile(r"(?i)^(own work|self[- ]made|own recording|recorded by uploader|(recorded )?by myself\b.*|myself\b.*)\.?$")
+GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader|recorded myself\b.*|(recorded )?by myself\b.*|myself\b.*)\.?$")
+OWN_WORK = re.compile(r"(?i)^(own work|self[- ]made|own recording|recorded by uploader|recorded myself\b.*|(recorded )?by myself\b.*|myself\b.*)\.?$")
 
 
 def plain(v):
@@ -288,7 +288,7 @@ def commons_credits():
     Before Dec 2026 only the Artist field was read, which left many recordings uncredited."""
     for L, name in LANGS.items():
         meta_path = f"{OUT}/audio_commons/{L}/_meta.tsv"
-        if not name or done("commons_credit_v3_" + L) or not os.path.exists(meta_path):
+        if not name or done("commons_credit_v4_" + L) or not os.path.exists(meta_path):
             continue
         with open(meta_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
@@ -323,7 +323,7 @@ def commons_credits():
         log(f"  Commons {name}: authors from Artist {found['artist']}, Attribution {found['attribution']}, "
             f"Credit {found['credit']}, own-work uploader {found['uploader']}; no author named {nobody}"
             + (f" (uploaded by {top}; Credit: {ctop})" if nobody else ""))
-        mark("commons_credit_v3_" + L)
+        mark("commons_credit_v4_" + L)
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
