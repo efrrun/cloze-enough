@@ -68,7 +68,7 @@
  ],
  "own_meanings": true,
  "word_audio": {
-  "count": 1880,
+  "count": 1706,
   "people": [
    {
     "name": "The Shtooka Project",
@@ -79,7 +79,7 @@
    },
    {
     "name": "1640max",
-    "count": 283,
+    "count": 284,
     "licences": [
      "CC BY-SA 4.0"
     ]
@@ -93,6 +93,13 @@
     ]
    },
    {
+    "name": "Tatiana Kerbush",
+    "count": 46,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
     "name": "Gulnara Streit",
     "count": 43,
     "licences": [
@@ -102,7 +109,7 @@
    },
    {
     "name": "Aleksey Pogrebnoj-Alexandroff",
-    "count": 15,
+    "count": 16,
     "licences": [
      "CC BY-SA 3.0"
     ]
@@ -131,17 +138,17 @@
     ]
    },
    {
-    "name": "Tatiana Kerbush",
+    "name": "Myrkur",
     "count": 6,
     "licences": [
-     "CC BY-SA 4.0"
+     "CC BY-SA 3.0"
     ]
    },
    {
-    "name": "Myrkur",
-    "count": 5,
+    "name": "Lvova",
+    "count": 4,
     "licences": [
-     "CC BY-SA 3.0"
+     "CC0"
     ]
    },
    {
@@ -166,10 +173,10 @@
     ]
    },
    {
-    "name": "Lvova",
+    "name": "DomesticFrog",
     "count": 2,
     "licences": [
-     "CC0"
+     "CC BY-SA 4.0"
     ]
    },
    {
@@ -177,13 +184,6 @@
     "count": 1,
     "licences": [
      "Public domain"
-    ]
-   },
-   {
-    "name": "DomesticFrog",
-    "count": 1,
-    "licences": [
-     "CC BY-SA 4.0"
     ]
    },
    {
@@ -236,6 +236,13 @@
     ]
    },
    {
+    "name": "Tatiana Kerbush (recorded by Reda Kerbouche)",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
     "name": "Travailen",
     "count": 1,
     "licences": [
@@ -279,7 +286,7 @@
    },
    {
     "name": "",
-    "count": 222,
+    "count": 1,
     "licences": [
      "CC BY 2.0 FR"
     ]
@@ -307,16 +314,16 @@
     "url": "https://creativecommons.org/licenses/by-sa/2.5/"
    },
    {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
     "name": "Public domain",
     "url": ""
    },
    {
     "name": "CC BY 3.0",
     "url": "https://creativecommons.org/licenses/by/3.0/"
-   },
-   {
-    "name": "CC0",
-    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    {
     "name": "CC BY 3.0 FR",
