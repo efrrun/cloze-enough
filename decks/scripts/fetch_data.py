@@ -249,7 +249,7 @@ def commons_author(m):
     Some uploads (e.g. the Shtooka Russian collection) leave Artist empty and name the speaker elsewhere."""
     for key in ("artist", "attribution", "credit"):
         v = plain(m.get(key, ""))
-        if v and not GENERIC_CREDIT.match(v):
+        if re.search(r"[^\W\d_]", v) and not GENERIC_CREDIT.match(v):   # "[1]" and the like name nobody
             return v
     # "Own work" with no Artist means the uploader made the recording: credit their Commons user name
     user = re.sub(r"~\w+$", "", m.get("uploader", "")).strip()
