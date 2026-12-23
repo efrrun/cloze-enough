@@ -24,7 +24,8 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "ron": "Romanian", "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "ara": "Arabic", "tam": "Tamil", "tha": "Thai",
+                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic", "ara": "Arabic", "ron": "Romanian",
+                "tam": "Tamil", "tha": "Thai",
                 "pan": "Punjabi", "ces": "Czech", "zsm": "Malay", "afr": "Afrikaans",
                 "apc": "South Levantine Arabic"}      # Wiktionary's fuller half of Levantine; the deck teaches that accent
 LANGS = {c: KAIKKI_NAMES.get(c) for c in os.environ.get("CLOZE_LANGS", "yue tgl vie").split()}
@@ -233,8 +234,8 @@ def commons_name(fn):
     return "h" + hashlib.sha1(fn.encode("utf-8")).hexdigest()[:16] + ".mp3"
 
 
-GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader|(recorded )?by myself\b.*|myself\b.*)\.?$")
-OWN_WORK = re.compile(r"(?i)^(own work|self[- ]made|own recording|recorded by uploader|(recorded )?by myself\b.*|myself\b.*)\.?$")
+GENERIC_CREDIT = re.compile(r"(?i)^(own work|self[- ]made|own recording|transferred from .*|recorded by uploader|recorded myself\b.*|(recorded )?by myself\b.*|myself\b.*)\.?$")
+OWN_WORK = re.compile(r"(?i)^(own work|self[- ]made|own recording|recorded by uploader|recorded myself\b.*|(recorded )?by myself\b.*|myself\b.*)\.?$")
 
 
 def plain(v):
@@ -288,7 +289,7 @@ def commons_credits():
     Before Dec 2026 only the Artist field was read, which left many recordings uncredited."""
     for L, name in LANGS.items():
         meta_path = f"{OUT}/audio_commons/{L}/_meta.tsv"
-        if not name or done("commons_credit_v3_" + L) or not os.path.exists(meta_path):
+        if not name or done("commons_credit_v4_" + L) or not os.path.exists(meta_path):
             continue
         with open(meta_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
@@ -323,13 +324,13 @@ def commons_credits():
         log(f"  Commons {name}: authors from Artist {found['artist']}, Attribution {found['attribution']}, "
             f"Credit {found['credit']}, own-work uploader {found['uploader']}; no author named {nobody}"
             + (f" (uploaded by {top}; Credit: {ctop})" if nobody else ""))
-        mark("commons_credit_v3_" + L)
+        mark("commons_credit_v4_" + L)
 
 
 # Lingua Libre recordings on Commons, for languages where Wiktionary links only a few of them
 LINGUA_LIBRE = {"ben": "LL-Q9610 (ben)-", "hin": "LL-Q1568 (hin)-", "tam": "LL-Q5885 (tam)-", "ron": "LL-Q7913 (ron)-",
                 "pan": "LL-Q58635 (pan)-", "ces": "LL-Q9056 (ces)-",
-                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-"}
+                "zsm": "LL-Q9237 (msa)-", "afr": "LL-Q14196 (afr)-", "arz": "LL-Q29919 (arz)-"}
 
 
 def lingua_libre(prefix, words):
@@ -464,6 +465,14 @@ def bengali():
     mark("bengali")
 
 
+def egyptian():
+    if "arz" not in LANGS or done("egyptian"):
+        return
+    import fetch_arz
+    fetch_arz.fetch(OUT, download)
+    mark("egyptian")
+
+
 def tamil():
     if "tam" not in LANGS or done("tamil"):
         return
@@ -581,6 +590,7 @@ def main():
              ("Wiktionary (kaikki.org)", kaikki), ("Wikimedia Commons audio", commons_audio), ("Wikimedia Commons authors", commons_credits),
              ("Chinese dictionaries", dictionaries), ("JMdict", jmdict),
              ("More Swahili sentences", swahili), ("More Bengali sentences", bengali),
+             ("More Egyptian Arabic sentences", egyptian),
              ("More Tamil sentences", tamil), ("More Thai sentences", thai), ("More Malay sentences", malay),
              ("More Afrikaans sentences", afrikaans),
              ("More Levantine Arabic sentences", levantine), ("More Arabic sentences", arabic)]
