@@ -24,7 +24,7 @@ UA = {"User-Agent": "ClozeEnoughDeckBuilder/1.1 (https://cloze-enough.clozeenoug
 KAIKKI_NAMES = {"yue": None, "cmn": None, "jpn": None, "kor": "Korean", "tgl": "Tagalog", "vie": "Vietnamese", "spa": "Spanish", "fra": "French", "deu": "German",
                 "por": "Portuguese", "tur": "Turkish", "nld": "Dutch", "swe": "Swedish", "ind": "Indonesian",
                 "rus": "Russian", "swh": "Swahili", "ita": "Italian", "pol": "Polish", "ukr": "Ukrainian", "ell": "Greek",
-                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic", "ron": "Romanian", "hun": "Hungarian",
+                "hin": "Hindi", "ben": "Bengali", "pes": "Persian", "arz": "Egyptian Arabic", "ara": "Arabic", "ron": "Romanian", "hun": "Hungarian",
                 "tam": "Tamil", "tha": "Thai",
                 "pan": "Punjabi", "ces": "Czech", "zsm": "Malay", "afr": "Afrikaans",
                 "apc": "South Levantine Arabic"}      # Wiktionary's fuller half of Levantine; the deck teaches that accent
@@ -489,6 +489,14 @@ def thai():
     mark("thai")
 
 
+def arabic():
+    if "ara" not in LANGS or done("arabic"):
+        return
+    import fetch_ara
+    log("  Arabic sentences:", fetch_ara.fetch(OUT, download))
+    mark("arabic")
+
+
 def malay():
     if "zsm" not in LANGS or done("malay"):
         return
@@ -585,7 +593,7 @@ def main():
              ("More Egyptian Arabic sentences", egyptian),
              ("More Tamil sentences", tamil), ("More Thai sentences", thai), ("More Malay sentences", malay),
              ("More Afrikaans sentences", afrikaans),
-             ("More Levantine Arabic sentences", levantine)]
+             ("More Levantine Arabic sentences", levantine), ("More Arabic sentences", arabic)]
     only = os.environ.get("CLOZE_STEPS", "text audio").split()
     global AUDIO_MINUTES
     if AUDIO_TOTAL_MINUTES and "audio" in only:

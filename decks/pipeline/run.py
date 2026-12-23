@@ -33,6 +33,9 @@ def one(code):
         elif code == "tam":
             import lang_tam
             cfg, entries, sources, people = lang_tam.build()
+        elif code == "ara":
+            import lang_ara
+            cfg, entries, sources, people = lang_ara.build()
         elif code == "pan":
             import lang_pan
             cfg, entries, sources, people = lang_pan.build()

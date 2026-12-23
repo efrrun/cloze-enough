@@ -25,3 +25,6 @@ decks/pipeline/overrides/apc_words.tsv
 
 # holds most of a deck, see decks/pipeline/lang_wikt.py
 decks/pipeline/overrides/hun.tsv
+# hold most of a deck, see decks/pipeline/lang_ara.py
+decks/pipeline/overrides/ara.tsv
+decks/pipeline/overrides/ara_forms.tsv
