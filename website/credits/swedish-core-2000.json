@@ -68,7 +68,7 @@
  ],
  "own_meanings": true,
  "word_audio": {
-  "count": 1581,
+  "count": 1550,
   "people": [
    {
     "name": "M. Kihlstedt, N. Vion",
@@ -80,7 +80,7 @@
    },
    {
     "name": "Moonhouse",
-    "count": 38,
+    "count": 39,
     "licences": [
      "CC0"
     ]
@@ -128,10 +128,10 @@
     ]
    },
    {
-    "name": "",
-    "count": 33,
+    "name": "Salgo60",
+    "count": 1,
     "licences": [
-     "CC BY-SA 3.0"
+     "CC0"
     ]
    }
   ],
@@ -143,10 +143,6 @@
    {
     "name": "CC0",
     "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-   },
-   {
-    "name": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
    },
    {
     "name": "CC BY-SA 4.0",
