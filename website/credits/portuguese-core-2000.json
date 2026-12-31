@@ -68,18 +68,18 @@
  ],
  "own_meanings": true,
  "word_audio": {
-  "count": 1309,
+  "count": 1302,
   "people": [
    {
     "name": "Santamarcanda",
-    "count": 863,
+    "count": 868,
     "licences": [
      "CC BY-SA 4.0"
     ]
    },
    {
     "name": "MedK1",
-    "count": 238,
+    "count": 239,
     "licences": [
      "CC0"
     ]
@@ -322,13 +322,6 @@
     "count": 1,
     "licences": [
      "CC0"
-    ]
-   },
-   {
-    "name": "",
-    "count": 13,
-    "licences": [
-     "CC BY-SA 3.0"
     ]
    }
   ],

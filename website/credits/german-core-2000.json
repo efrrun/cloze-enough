@@ -68,11 +68,11 @@
  ],
  "own_meanings": true,
  "word_audio": {
-  "count": 1384,
+  "count": 1383,
   "people": [
    {
     "name": "Jeuwre",
-    "count": 720,
+    "count": 726,
     "licences": [
      "CC BY-SA 4.0",
      "CC BY-SA 3.0"
@@ -115,7 +115,7 @@
    },
    {
     "name": "Jakob.scholbach",
-    "count": 22,
+    "count": 25,
     "licences": [
      "CC BY-SA 3.0"
     ]
@@ -350,15 +350,6 @@
     "name": "Yeti",
     "count": 1,
     "licences": [
-     "CC BY-SA 4.0"
-    ]
-   },
-   {
-    "name": "",
-    "count": 10,
-    "licences": [
-     "CC BY-SA 3.0",
-     "Public domain",
      "CC BY-SA 4.0"
     ]
    }

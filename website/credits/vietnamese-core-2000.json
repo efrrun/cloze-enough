@@ -68,7 +68,7 @@
  ],
  "own_meanings": true,
  "word_audio": {
-  "count": 701,
+  "count": 689,
   "people": [
    {
     "name": "Penn Zero MSSJ",
@@ -79,7 +79,7 @@
    },
    {
     "name": "Jessica Nguyen (recorded by Pamputt)",
-    "count": 259,
+    "count": 262,
     "licences": [
      "CC0"
     ]
@@ -103,13 +103,6 @@
     "count": 2,
     "licences": [
      "CC0"
-    ]
-   },
-   {
-    "name": "",
-    "count": 15,
-    "licences": [
-     "CC BY-SA 3.0"
     ]
    }
   ],
