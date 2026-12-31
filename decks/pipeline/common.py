@@ -69,7 +69,7 @@ OTHER_ACCENTS = {"pes": re.compile(r"^Fa-afg-"),      # Afghan recordings: the P
 
 
 # Languages whose Commons recordings are left out when their page names no author
-DROP_UNCREDITED_AUDIO = {"rus"}
+DROP_UNCREDITED_AUDIO = {"rus", "swe", "fra", "vie", "por", "deu", "nld"}
 
 
 def load_commons_audio(lang):
