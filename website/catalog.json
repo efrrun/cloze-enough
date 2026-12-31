@@ -558,8 +558,7 @@
       "tagline": "The 2,000 most common Bengali words, each in a real sentence.",
       "description": "A frequency-ordered core vocabulary for Bengali. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
       "file": "Cloze Enough - Bengali - Core 2000.apkg",
-      "ready": false,
-      "hidden": true,
+      "ready": true,
       "price_cents": 500,
       "card_count": 2000,
       "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
@@ -569,7 +568,7 @@
         "after": " শেষ হয়ে যাচ্ছে।",
         "translation": "We're running out of water."
       },
-      "screenshots": [],
+      "screenshots": ["shots/bengali-core-2000-question.webp", "shots/bengali-core-2000-answer.webp", "shots/bengali-core-2000-decks.webp"],
       "sample_words": [
         ["খাওয়া", "পানি", "বন্ধু", "আগামীকাল", "ভালো"],
         ["কেনা", "টাকা", "আজ", "কাজ", "গাড়ি"],
@@ -611,8 +610,7 @@
       "tagline": "The 2,000 most common Tamil words, each in a real sentence.",
       "description": "A frequency-ordered core vocabulary for Tamil. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
       "file": "Cloze Enough - Tamil - Core 2000.apkg",
-      "ready": false,
-      "hidden": true,
+      "ready": true,
       "price_cents": 500,
       "card_count": 2000,
       "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
@@ -622,7 +620,7 @@
         "after": " பெய்யாமல் பயிர் வாடிப் போயிற்று.",
         "translation": "The crops withered for lack of rain."
       },
-      "screenshots": [],
+      "screenshots": ["shots/tamil-core-2000-question.webp", "shots/tamil-core-2000-answer.webp", "shots/tamil-core-2000-decks.webp"],
       "sample_words": [
         ["சாப்பிடு", "தண்ணீர்", "நண்பன்", "நாளை", "நல்ல"],
         ["வாங்கு", "பணம்", "இன்று", "வேலை", "கார்"],
