@@ -523,6 +523,141 @@
         ["kusoma", "kitabu", "nyumba", "kulala", "usiku"],
         ["kwenda", "kuona", "mvua", "baba", "joto"]
       ]
+    },
+    {
+      "slug": "czech-core-2000",
+      "language": "Czech",
+      "product": "Core 2000",
+      "search_terms": ["Čeština", "Cesky", "Czechia", "Czech Republic"],
+      "tagline": "The 2,000 most common Czech words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Czech. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Czech - Core 2000.apkg",
+      "ready": false,
+      "hidden": true,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Podle předpovědi nás večer čeká silný ",
+        "word": "déšť",
+        "after": ".",
+        "translation": "The weather forecast says we're in for heavy rain this evening."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["jíst", "voda", "přítel", "zítra", "dobrý"],
+        ["koupit", "peníze", "dnes", "práce", "auto"],
+        ["číst", "kniha", "dům", "spát", "noc"],
+        ["jít", "vidět", "déšť", "otec", "horký"]
+      ]
+    },
+    {
+      "slug": "bengali-core-2000",
+      "language": "Bengali",
+      "product": "Core 2000",
+      "search_terms": ["বাংলা", "Bangla", "Bangladesh"],
+      "tagline": "The 2,000 most common Bengali words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Bengali. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Bengali - Core 2000.apkg",
+      "ready": false,
+      "hidden": true,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "আমাদের ",
+        "word": "পানি",
+        "after": " শেষ হয়ে যাচ্ছে।",
+        "translation": "We're running out of water."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["খাওয়া", "পানি", "বন্ধু", "আগামীকাল", "ভালো"],
+        ["কেনা", "টাকা", "আজ", "কাজ", "গাড়ি"],
+        ["পড়া", "বই", "বাড়ি", "ঘুমানো", "রাত"],
+        ["যাওয়া", "দেখা", "বৃষ্টি", "বাবা", "গরম"]
+      ]
+    },
+    {
+      "slug": "romanian-core-2000",
+      "language": "Romanian",
+      "product": "Core 2000",
+      "search_terms": ["Română", "Romana", "Romania", "Moldova"],
+      "tagline": "The 2,000 most common Romanian words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Romanian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Romanian - Core 2000.apkg",
+      "ready": false,
+      "hidden": true,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Pot să beau ",
+        "word": "apă",
+        "after": " de la robinet?",
+        "translation": "Can I drink the tap water?"
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["mânca", "apă", "prieten", "mâine", "bun"],
+        ["cumpăra", "bani", "azi", "muncă", "mașină"],
+        ["citi", "carte", "casă", "dormi", "noapte"],
+        ["merge", "vedea", "ploaie", "tată", "cald"]
+      ]
+    },
+    {
+      "slug": "tamil-core-2000",
+      "language": "Tamil",
+      "product": "Core 2000",
+      "search_terms": ["தமிழ்", "Tamizh", "Sri Lanka", "Tamil Nadu"],
+      "tagline": "The 2,000 most common Tamil words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Tamil. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Tamil - Core 2000.apkg",
+      "ready": false,
+      "hidden": true,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "",
+        "word": "மழை",
+        "after": " பெய்யாமல் பயிர் வாடிப் போயிற்று.",
+        "translation": "The crops withered for lack of rain."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["சாப்பிடு", "தண்ணீர்", "நண்பன்", "நாளை", "நல்ல"],
+        ["வாங்கு", "பணம்", "இன்று", "வேலை", "கார்"],
+        ["படி", "புத்தகம்", "வீடு", "தூங்கு", "இரவு"],
+        ["போ", "பார்", "மழை", "அப்பா", "சூடான"]
+      ]
+    },
+    {
+      "slug": "hungarian-core-2000",
+      "language": "Hungarian",
+      "product": "Core 2000",
+      "search_terms": ["Magyar", "Hungary"],
+      "tagline": "The 2,000 most common Hungarian words, each in a real sentence.",
+      "description": "A frequency-ordered core vocabulary for Hungarian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
+      "file": "Cloze Enough - Hungarian - Core 2000.apkg",
+      "ready": false,
+      "hidden": true,
+      "price_cents": 500,
+      "card_count": 2000,
+      "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
+      "sample_sentence": {
+        "before": "Esik az ",
+        "word": "eső",
+        "after": " és fúj a szél.",
+        "translation": "It is raining and the wind is blowing."
+      },
+      "screenshots": [],
+      "sample_words": [
+        ["eszik", "víz", "barát", "holnap", "jó"],
+        ["vesz", "pénz", "ma", "munka", "autó"],
+        ["olvas", "könyv", "ház", "alszik", "éjszaka"],
+        ["megy", "lát", "eső", "apa", "forró"]
+      ]
     }
   ]
 }

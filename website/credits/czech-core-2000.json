@@ -1,0 +1,194 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1695,
+  "people": [
+   {
+    "name": "Veronika Daňková, Vion Nicolas",
+    "count": 798,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "Ghost4Man",
+    "count": 485,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Ivana K, Nicolas Vion",
+    "count": 275,
+    "licences": [
+     "CC BY 2.0 FR"
+    ]
+   },
+   {
+    "name": "HondaCivic175",
+    "count": 57,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Juan de Vojníkov",
+    "count": 48,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Ludek",
+    "count": 7,
+    "licences": [
+     "CC BY 3.0"
+    ]
+   },
+   {
+    "name": "TranslateForFun",
+    "count": 7,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Pohlpiano",
+    "count": 6,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Istafe",
+    "count": 4,
+    "licences": [
+     "CC0",
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Akronos123",
+    "count": 3,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Ordax",
+    "count": 3,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Jan.Kamenicek",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Matojeje",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY 2.0 FR",
+    "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "name": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "name": "Public domain",
+    "url": ""
+   }
+  ]
+ },
+ "sentence_audio": []
+}

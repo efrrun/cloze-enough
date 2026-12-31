@@ -1,0 +1,194 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Pronunciation (IPA)",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1429,
+  "people": [
+   {
+    "name": "Andreea Teodoraa",
+    "count": 717,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Filosoful",
+    "count": 570,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Papaeta",
+    "count": 93,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Debil03311",
+    "count": 21,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "KlaudiuMihaila",
+    "count": 15,
+    "licences": [
+     "CC BY 2.5",
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Gustavo Henrique de Freitas Silva",
+    "count": 3,
+    "licences": [
+     "CC BY 4.0"
+    ]
+   },
+   {
+    "name": "Biolongvistul (recorded by Ktom)",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Calusarul",
+    "count": 2,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "Opiaterein",
+    "count": 2,
+    "licences": [
+     "Public domain"
+    ]
+   },
+   {
+    "name": "AdiJapan",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Clip44",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Monsterofain",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "UbiquitousSwizzy",
+    "count": 1,
+    "licences": [
+     "CC BY 4.0"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   {
+    "name": "Public domain",
+    "url": ""
+   },
+   {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   }
+  ]
+ },
+ "sentence_audio": []
+}

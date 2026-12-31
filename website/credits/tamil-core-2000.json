@@ -1,0 +1,357 @@
+{
+ "rows": [
+  {
+   "part": "Word choice and order",
+   "sources": [
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    },
+    {
+     "name": "Pratham Books stories, from the Global ASP source texts",
+     "url": "https://github.com/global-asp/pb-source",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    {
+     "name": "Modern Written Tamil Treebank (P. Krishnamurthy, K. Sarveswaran), sentences from T. Lehmann, A Grammar of Modern Tamil",
+     "url": "https://github.com/UniversalDependencies/UD_Tamil-MWTT",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    },
+    {
+     "name": "Tamil and English Wikipedia, collected by OPUS (J. Tiedemann, 2012)",
+     "url": "https://opus.nlpl.eu",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    },
+    {
+     "name": "MASSIVE 1.1, Amazon.com Inc., built on SLURP",
+     "url": "https://github.com/alexa/massive",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    {
+     "name": "FrequencyWords by Hermit Dave, from OpenSubtitles",
+     "url": "https://github.com/hermitdave/FrequencyWords",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Meanings",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Parts of speech",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    }
+   ]
+  },
+  {
+   "part": "Example sentences and translations",
+   "sources": [
+    {
+     "name": "English Wiktionary, extracted by Wiktextract / kaikki.org",
+     "url": "https://kaikki.org",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    },
+    {
+     "name": "Tatoeba",
+     "url": "https://tatoeba.org",
+     "licence": {
+      "name": "CC BY 2.0 FR",
+      "url": "https://creativecommons.org/licenses/by/2.0/fr/"
+     }
+    },
+    {
+     "name": "Pratham Books stories, from the Global ASP source texts",
+     "url": "https://github.com/global-asp/pb-source",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    {
+     "name": "Modern Written Tamil Treebank (P. Krishnamurthy, K. Sarveswaran), sentences from T. Lehmann, A Grammar of Modern Tamil",
+     "url": "https://github.com/UniversalDependencies/UD_Tamil-MWTT",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    },
+    {
+     "name": "Tamil and English Wikipedia, collected by OPUS (J. Tiedemann, 2012)",
+     "url": "https://opus.nlpl.eu",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     }
+    },
+    {
+     "name": "MASSIVE 1.1, Amazon.com Inc., built on SLURP",
+     "url": "https://github.com/alexa/massive",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    }
+   ]
+  }
+ ],
+ "own_meanings": true,
+ "word_audio": {
+  "count": 1211,
+  "people": [
+   {
+    "name": "Booradleyp",
+    "count": 605,
+    "licences": [
+     "CC BY-SA 3.0",
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Sriveenkat",
+    "count": 353,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "AMALAN619",
+    "count": 101,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Prasanth Karuppasamy",
+    "count": 65,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Info-farmer",
+    "count": 15,
+    "licences": [
+     "CC0",
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "இ.வாஞ்சூர் முகைதீன்",
+    "count": 15,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "StarlitNocturne",
+    "count": 8,
+    "licences": [
+     "CC BY 4.0"
+    ]
+   },
+   {
+    "name": "Sodabottle",
+    "count": 7,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Neyakkoo",
+    "count": 6,
+    "licences": [
+     "CC BY-SA 4.0",
+     "CC0"
+    ]
+   },
+   {
+    "name": "THA-uzhavan",
+    "count": 5,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Keerthichandran",
+    "count": 4,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Thamizhpparithi Maari",
+    "count": 4,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "தகவலுழவன்",
+    "count": 4,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "Manimaran96",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Plantman",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Rajendran Nallathambi",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "SENTHAMIZHSELVI A",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "கு.மகாலட்சுமி",
+    "count": 2,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "2maniks",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Aarlin Raj A",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "KPSBAHN",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Libreaim",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Manilpt",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "Tkonline19",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 4.0"
+    ]
+   },
+   {
+    "name": "Tshrinivasan",
+    "count": 1,
+    "licences": [
+     "CC BY-SA 3.0"
+    ]
+   },
+   {
+    "name": "தமிழ்மைந்தன் தவசி",
+    "count": 1,
+    "licences": [
+     "CC0"
+    ]
+   },
+   {
+    "name": "",
+    "count": 1,
+    "licences": [
+     "Public domain"
+    ]
+   }
+  ],
+  "licences": [
+   {
+    "name": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   {
+    "name": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "name": "Public domain",
+    "url": ""
+   }
+  ]
+ },
+ "sentence_audio": []
+}

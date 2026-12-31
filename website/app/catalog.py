@@ -146,6 +146,8 @@ LANG_TAGS = {
     "Cantonese": "zh-HK", "Mandarin": "zh-CN", "Japanese": "ja", "Korean": "ko", "Tagalog": "tl",
     "Vietnamese": "vi", "Spanish": "es", "French": "fr", "German": "de", "Portuguese": "pt",
     "Italian": "it", "Dutch": "nl", "Swedish": "sv", "Russian": "ru", "Ukrainian": "uk", "Polish": "pl",
+    "Turkish": "tr", "Indonesian": "id", "Greek": "el", "Swahili": "sw", "Czech": "cs", "Bengali": "bn",
+    "Romanian": "ro", "Tamil": "ta", "Hungarian": "hu",
 }
 
 
