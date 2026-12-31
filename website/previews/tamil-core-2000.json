@@ -2,7 +2,7 @@
  "source": "Cloze Enough - Tamil - Core 2000.apkg",
  "cards": [
   {
-   "rank": 636,
+   "rank": 633,
    "word": "ஆப்பிள்",
    "reading": "āppiḷ",
    "pos": "noun",
@@ -15,7 +15,7 @@
    "lang": "ta"
   },
   {
-   "rank": 321,
+   "rank": 337,
    "word": "பால்",
    "reading": "pāl",
    "pos": "noun",
@@ -41,7 +41,7 @@
    "lang": "ta"
   },
   {
-   "rank": 354,
+   "rank": 351,
    "word": "வானம்",
    "reading": "vānam",
    "pos": "noun",
@@ -54,7 +54,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1095,
+   "rank": 1090,
    "word": "குதிரை",
    "reading": "gudirai",
    "pos": "noun",
@@ -67,7 +67,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1255,
+   "rank": 1247,
    "word": "சைக்கிள்",
    "reading": "saikkiḷ",
    "pos": "noun",
@@ -80,7 +80,7 @@
    "lang": "ta"
   },
   {
-   "rank": 405,
+   "rank": 403,
    "word": "விலை",
    "reading": "vilai",
    "pos": "noun",
@@ -93,7 +93,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1642,
+   "rank": 1639,
    "word": "புதையல்",
    "reading": "pudaiyal",
    "pos": "noun",
@@ -108,7 +108,7 @@
  ],
  "sample": [
   {
-   "rank": 636,
+   "rank": 633,
    "word": "ஆப்பிள்",
    "reading": "āppiḷ",
    "pos": "noun",
@@ -121,7 +121,7 @@
    "lang": "ta"
   },
   {
-   "rank": 321,
+   "rank": 337,
    "word": "பால்",
    "reading": "pāl",
    "pos": "noun",
@@ -147,7 +147,7 @@
    "lang": "ta"
   },
   {
-   "rank": 354,
+   "rank": 351,
    "word": "வானம்",
    "reading": "vānam",
    "pos": "noun",
@@ -160,7 +160,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1095,
+   "rank": 1090,
    "word": "குதிரை",
    "reading": "gudirai",
    "pos": "noun",
@@ -173,7 +173,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1255,
+   "rank": 1247,
    "word": "சைக்கிள்",
    "reading": "saikkiḷ",
    "pos": "noun",
@@ -186,7 +186,7 @@
    "lang": "ta"
   },
   {
-   "rank": 405,
+   "rank": 403,
    "word": "விலை",
    "reading": "vilai",
    "pos": "noun",
@@ -199,7 +199,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1642,
+   "rank": 1639,
    "word": "புதையல்",
    "reading": "pudaiyal",
    "pos": "noun",
@@ -212,7 +212,7 @@
    "lang": "ta"
   },
   {
-   "rank": 82,
+   "rank": 84,
    "word": "ஓடு",
    "reading": "ōḍu",
    "pos": "verb",
@@ -225,7 +225,7 @@
    "lang": "ta"
   },
   {
-   "rank": 1430,
+   "rank": 1425,
    "word": "நீச்சல்",
    "reading": "nīchchal",
    "pos": "noun",
