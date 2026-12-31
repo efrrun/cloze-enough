@@ -532,8 +532,7 @@
       "tagline": "The 2,000 most common Czech words, each in a real sentence.",
       "description": "A frequency-ordered core vocabulary for Czech. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
       "file": "Cloze Enough - Czech - Core 2000.apkg",
-      "ready": false,
-      "hidden": true,
+      "ready": true,
       "price_cents": 500,
       "card_count": 2000,
       "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
@@ -543,7 +542,7 @@
         "after": ".",
         "translation": "The weather forecast says we're in for heavy rain this evening."
       },
-      "screenshots": [],
+      "screenshots": ["shots/czech-core-2000-question.webp", "shots/czech-core-2000-answer.webp", "shots/czech-core-2000-decks.webp"],
       "sample_words": [
         ["jíst", "voda", "přítel", "zítra", "dobrý"],
         ["koupit", "peníze", "dnes", "práce", "auto"],
@@ -586,8 +585,7 @@
       "tagline": "The 2,000 most common Romanian words, each in a real sentence.",
       "description": "A frequency-ordered core vocabulary for Romanian. Every card has the word, its pronunciation, part of speech, English meaning and a natural example sentence with the word blanked out, with audio where open recordings exist.",
       "file": "Cloze Enough - Romanian - Core 2000.apkg",
-      "ready": false,
-      "hidden": true,
+      "ready": true,
       "price_cents": 500,
       "card_count": 2000,
       "features": ["Frequency ordered", "Example sentence on every card", "Audio where available"],
@@ -597,7 +595,7 @@
         "after": " de la robinet?",
         "translation": "Can I drink the tap water?"
       },
-      "screenshots": [],
+      "screenshots": ["shots/romanian-core-2000-question.webp", "shots/romanian-core-2000-answer.webp", "shots/romanian-core-2000-decks.webp"],
       "sample_words": [
         ["mânca", "apă", "prieten", "mâine", "bun"],
         ["cumpăra", "bani", "azi", "muncă", "mașină"],
