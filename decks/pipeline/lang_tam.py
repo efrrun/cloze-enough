@@ -314,6 +314,36 @@ def make_analyser(entries, forms, parts, infs, helper):
     return analyse
 
 
+# ------------------------------------------------------------------ names
+TA_SOUND = {**dict.fromkeys("kgḵ", "K"), **dict.fromkeys("cjsśṣ", "S"), **dict.fromkeys("ṭt", "T"), "p": "P", "m": "M",
+            **dict.fromkeys("nṇṉñṅ", "N"), **dict.fromkeys("rṟ", "R"), **dict.fromkeys("lḷḻ", "L"), "v": "V", "y": "Y"}
+EN_SOUND = [("th", "T"), ("ch", "S"), ("sh", "S"), ("ph", "P"), ("ck", "K"), ("x", "KS"), ("q", "K"), ("c(?=[eiy])", "S"),
+            ("c", "K"), ("[bfp]", "P"), ("[dt]", "T"), ("[gk]", "K"), ("[jsz]", "S"), ("[vw]", "V"), ("^y", "Y"),
+            ("m", "M"), ("n", "N"), ("r", "R"), ("l", "L"), ("[^A-Z]", "")]
+
+
+def squeeze(s):
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def sound(name):
+    """Consonants of an English name, roughly as Tamil writes them: 'TM' for Tom, 'MR' for Mary."""
+    s = name.lower()
+    for a, b in EN_SOUND:
+        s = re.sub(a, b, s)
+    return ("A" if name[0].lower() in "aeiou" else "") + squeeze(s)
+
+
+def sound_ta(word):
+    w = iso(word)
+    return ("A" if w[:1] in V else "") + squeeze("".join(TA_SOUND.get(c, "") for c in w))
+
+
+def sounds_like(name, word):
+    """The Tamil word is the name, maybe with a case ending or clitic: டாமின் 'Tom's'."""
+    return word.startswith(name) and len(word) - len(name) <= 2
+
+
 # ------------------------------------------------------------------ build
 def tsv(name):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", name)
@@ -428,6 +458,32 @@ def build():
         else:
             chosen[t] = k
 
+    # names written in Tamil letters that look like words: தோமும் 'Tom and' is not தோம் 'fault'. In a sentence whose
+    # translation has a capitalised word that sounds like the Tamil word, the Tamil word is that name.
+    def meaning_text(k):
+        return " ".join(g for e in entries[k] for g in e["_glosses"]) + " " + str(written.get(k, ("",))[0])
+
+    lower, upper = collections.Counter(), collections.Counter()
+    for p in usable:
+        lower.update(re.findall(r"\b[a-z]+", p["en"]))
+        upper.update(w.lower() for w in re.findall(r"\b[A-Z][a-z]+", p["en"]))
+    is_name = {w for w, n in upper.items() if lower[w] < 0.15 * n}      # 'Many' and 'When' start sentences; 'Tom' is a name
+    as_name, seen, name_for = collections.Counter(), collections.Counter(), collections.defaultdict(collections.Counter)
+    for p in sents:
+        names = [(w, sound(w)) for w in set(re.findall(r"\b[A-Z][a-z]+", p["en"])) if w.lower() in is_name]
+        p["names"] = set()
+        for i, (t, _) in enumerate(p["spans"]):
+            k = chosen.get(t)
+            if not k:
+                continue
+            seen[k] += 1
+            for w, sw in names:
+                if len(sw) >= 2 and sounds_like(sw, sound_ta(t)) and not re.search(rf"\b{w}\b", meaning_text(k), re.I):
+                    p["names"].add(i)
+                    as_name[k] += 1
+                    name_for[k][w] += 1
+                    break
+
     cnt, surfaces, spread = collections.Counter(), collections.defaultdict(collections.Counter), collections.defaultdict(set)
     for t, k in chosen.items():
         cnt[k] += raw[t]
@@ -435,11 +491,14 @@ def build():
         spread[k] |= {s for s in counts if counts[s][t]}
     for k in cnt:                                    # a word found in one kind of text only is usually a topic word
         cnt[k] *= {1: 0.4, 2: 0.8}.get(len(spread[k]), 1)
+    for k in as_name:                                # the share of its uses that are the name is not the word
+        cnt[k] *= max(0.0, 1 - as_name[k] / seen[k])
     by_key = collections.defaultdict(list)
     for p in sents:
         p["keys"] = [chosen.get(t, t) for t, _ in p["spans"]]
-        for (_, span), k in zip(p["spans"], p["keys"]):
-            by_key[k].append((p, span))
+        for i, ((_, span), k) in enumerate(zip(p["spans"], p["keys"])):
+            if i not in p["names"]:
+                by_key[k].append((p, span))
 
     out, rank_of = [], {}
     for k, c in sorted(cnt.items(), key=lambda x: (-x[1], x[0])):
@@ -522,6 +581,9 @@ def build():
                 f.write(f"unknown\t{t}\t{c:.0f}\t{sum(1 for s in counts if counts[s][t])} sources\n")
         for c, t, best, score in sorted(ambiguous, reverse=True)[:1500]:
             f.write(f"ambiguous\t{t}\t{c:.0f}\t{best} <- " + " ".join(f"{k}:{v:.2f}" for k, v in score.items()) + "\n")
+    with open(f"{d}/names.txt", "w", encoding="utf-8") as f:
+        f.writelines(f"{k}\t{as_name[k]} of {seen[k]}\t" + " ".join(f"{w}:{n}" for w, n in name_for[k].most_common(5)) + "\n"
+                     for k in sorted(as_name, key=lambda k: -as_name[k]))
     os.makedirs(os.path.join(DATA, "wanted"), exist_ok=True)
     with open(os.path.join(DATA, "wanted", "tam.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(e["word"] for e in out) + "\n")
